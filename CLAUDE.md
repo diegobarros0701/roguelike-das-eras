@@ -15,11 +15,21 @@ Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must
 
 ## Engine e convenções
 
-- **Godot 4** (versão estável mais recente), **2D**, **GDScript** com tipagem estática (`var speed: float = 120.0`, `func take_damage(amount: int) -> void`).
+- **Godot 4** (versão estável mais recente), **2D**, **GDScript**.
+- **Código todo em inglês:** nomes de variáveis, funções, classes, nós, cenas, arquivos, sinais e comentários. (As conversas comigo continuam em português.)
+- **Tipagem forte em tudo:** variáveis, constantes, parâmetros, retornos, arrays e dicionários tipados (`var speed: float = 120.0`, `func take_damage(amount: int) -> void`, `var enemies: Array[Enemy] = []`, `var offsets: Dictionary[StringName, Vector2] = {}`). `:=` é aceito quando o tipo é óbvio pela expressão. Nada de `Variant` implícito: o projeto trata declaração sem tipo e acesso inseguro como **erro** (Project Settings → `debug/gdscript/warnings`), então código sem tipo nem abre.
 - Nomes: `snake_case` para arquivos, variáveis e funções; `PascalCase` para `class_name` e nomes de nós.
 - Uma cena por entidade (jogador, inimigo, arma, projétil, pickup de XP). Comunicação entre sistemas por **sinais**, evitando referências diretas entre cenas distantes.
 - **Dados fora do código.** Dano, vida, velocidade, recarga, níveis de armas, ondas de inimigos e eras ficam em **Resources** (`.tres`) com scripts `class_name` próprios (`WeaponData`, `PassiveData`, `EnemyData`, `EraData`). Eu ajusto o balanceamento editando esses arquivos, sem mexer em código.
 - Nada de assets pagos. Onde ainda não houver sprite, use formas simples (círculos, quadrados coloridos, `Polygon2D`) como placeholder.
+
+## Idiomas (i18n)
+
+- O jogo terá inglês, português (Brasil), espanhol, chinês (simplificado), japonês e coreano. **Por enquanto, só o inglês é preenchido**, mas a estrutura de tradução existe desde o primeiro texto.
+- Nenhum texto visível ao jogador fica escrito no código, nas cenas ou nos `.tres`: só **chaves de tradução** em `UPPER_SNAKE_CASE` (`WEAPON_SPEAR_NAME`, `UI_LEVEL_UP_TITLE`). O texto vem de `tr()` ou da tradução automática dos nós de UI do Godot.
+- As traduções ficam numa planilha CSV em `localization/translations.csv`, com as colunas `keys,en,pt_BR,es,zh_CN,ja,ko`, registrada em Project Settings → Localization. Ao criar uma chave, preencha `en` e deixe as outras colunas vazias.
+- Textos com números usam placeholders (`tr("UI_LEVEL").format({"level": level})`), nunca concatenação, porque a ordem das palavras muda entre idiomas.
+- Quando houver UI com texto: a fonte precisa cobrir chinês, japonês e coreano (por exemplo, uma fonte gratuita da família Noto com fallback CJK), e os layouts não devem ter largura fixa para o texto.
 
 ## Rodando o Godot (ambiente: tudo no Windows)
 
@@ -44,6 +54,7 @@ res://
   scenes/
     player/  enemies/  weapons/  pickups/  ui/  levels/
   scripts/                  # scripts compartilhados e autoloads
+  localization/             # translations.csv (chaves + colunas por idioma)
 docs/
   GDD.md
 ```
@@ -52,7 +63,7 @@ docs/
 
 1. **Um passo pequeno e jogável por vez.** Ao terminar cada passo, o jogo precisa abrir e rodar. Diga exatamente o que eu devo testar e o que esperar.
 2. **Não avance para o próximo passo sem eu confirmar** que o atual funciona.
-3. **Commit no Git a cada passo que funcionar**, com mensagem curta em português descrevendo o que mudou.
+3. **Commit no Git a cada passo que funcionar**, com mensagem curta **em inglês** descrevendo o que mudou.
 4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
 5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem.
 6. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
@@ -74,6 +85,7 @@ docs/
 - O chão usa `TileMapLayer` com tiles isométricos (losango 2:1). No começo pode ser uma grade simples desenhada por código ou tiles placeholder.
 - O movimento do jogador é livre (8 direções pelo teclado); o sprite mostra a direção mais próxima entre as disponíveis.
 - O ordenamento de profundidade usa `y_sort_enabled`, para personagens mais abaixo na tela aparecerem na frente.
+- Resolução base de 640×360 com escala inteira (`window/stretch/scale_mode = integer`, aspecto `expand`): a janela amplia os pixels 2x, 3x... e mostra mais mundo quando sobra espaço. A janela abre maximizada.
 
 ## Sprites (gerados no PixelLab)
 

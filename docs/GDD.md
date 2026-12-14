@@ -18,6 +18,7 @@ Um roguelike de sobrevivência contra hordas no qual o jogador atravessa as eras
 | --- | --- |
 | Gênero | Roguelike / survivor contra hordas (waves) |
 | Plataforma | PC (Steam como alvo provável) |
+| Idiomas | Inglês, português (Brasil), espanhol, chinês (simplificado), japonês e coreano. No protótipo, só inglês, mas com a estrutura de tradução pronta desde o início |
 | Visão e arte | Isométrica, pixel art |
 | Duração da run | Cerca de 20 minutos até o último chefe |
 | Referências | Vampire Survivors, Death Must Die, 20 Minutes Till Dawn, Hades, Risk of Rain, Ravenswatch |

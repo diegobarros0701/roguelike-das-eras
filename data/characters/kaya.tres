@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://ds6ietl45xpj3"]
+
+[ext_resource type="Script" uid="uid://cen3d5unjjmob" path="res://scripts/data/character_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+name_key = &"CHARACTER_KAYA_NAME"
+move_speed = 160.0
+sprite_metadata_path = "res://assets/sprites/characters/Kaya/metadata.json"
+move_animation = &"Running"
