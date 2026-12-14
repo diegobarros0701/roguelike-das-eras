@@ -178,6 +178,17 @@ A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfren
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
 | Tecnologia | Pulso EMP | Onda circular periódica que causa dano e atordoa | Raio maior; atordoamento mais longo |
 
+**Níveis da Lança** (valores iniciais, ajustáveis em `data/weapons/spear.tres`). A estocada sai na direção do último movimento e acerta os inimigos em linha, do mais próximo ao mais distante; "perfuração" é quantos inimigos uma estocada atravessa.
+
+| Nível | Dano | Recarga | Alcance | Perfuração |
+| --- | --- | --- | --- | --- |
+| 1 | 10 | 1,0 s | 56 px | 1 |
+| 2 | 12 | 1,0 s | 64 px | 1 |
+| 3 | 12 | 0,9 s | 72 px | 3 |
+| 4 | 15 | 0,9 s | 84 px | 3 |
+| 5 | 15 | 0,8 s | 96 px | 6 |
+| 6 | 20 | 0,8 s | 112 px | todos |
+
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 
 | Armas | Fusão | Como funciona |

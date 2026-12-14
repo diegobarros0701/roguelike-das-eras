@@ -10,3 +10,7 @@ signal player_died
 signal player_god_mode_changed(enabled: bool)
 ## The number of active enemies changed.
 signal enemy_count_changed(count: int)
+## An enemy died at a world position (used later to drop XP).
+signal enemy_killed(at: Vector2, data: EnemyData)
+## A weapon was added or changed level.
+signal weapon_changed(name_key: StringName, level: int)

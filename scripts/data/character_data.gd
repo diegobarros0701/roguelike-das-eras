@@ -17,6 +17,10 @@ extends Resource
 ## Radius of the body around the feet, in pixels. Enemies touching it deal damage.
 @export var body_radius: float = 8.0
 
+@export_group("Weapons")
+## Weapon the character starts the run with.
+@export var starting_weapon: WeaponData
+
 @export_group("Sprites")
 ## metadata.json of the character's PixelLab export.
 @export_file("*.json") var sprite_metadata_path: String = ""

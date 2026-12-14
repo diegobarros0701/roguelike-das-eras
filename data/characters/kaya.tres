@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://ds6ietl45xpj3"]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3 uid="uid://ds6ietl45xpj3"]
 
 [ext_resource type="Script" uid="uid://cen3d5unjjmob" path="res://scripts/data/character_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/weapons/spear.tres" id="2_spear"]
 
 [resource]
 script = ExtResource("1_data")
@@ -9,5 +10,6 @@ max_health = 100
 hurt_invulnerability = 0.5
 move_speed = 160.0
 body_radius = 8.0
+starting_weapon = ExtResource("2_spear")
 sprite_metadata_path = "res://assets/sprites/characters/Kaya/metadata.json"
 move_animation = &"Running"

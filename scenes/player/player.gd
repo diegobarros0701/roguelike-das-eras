@@ -9,6 +9,9 @@ const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45)
 @export var data: CharacterData
 
 var health: int = 0
+## Direction of the last movement (normalized). Weapons that aim "where the
+## player is going" use it; it keeps its value while standing still.
+var aim_direction: Vector2 = Vector2.DOWN
 ## Debug: ignores all damage.
 var god_mode: bool = false:
 	set(value):
@@ -22,6 +25,7 @@ var _invulnerable_time: float = 0.0
 var _flash_tween: Tween
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _weapons: Node2D = $Weapons
 
 
 func _ready() -> void:
@@ -31,6 +35,8 @@ func _ready() -> void:
 	# Deferred so listeners that become ready after the player also get it.
 	Events.player_health_changed.emit.call_deferred(health, data.max_health)
 	_play(data.idle_animation, data.idle_fps)
+	if data.starting_weapon != null:
+		add_weapon(data.starting_weapon)
 
 
 func _physics_process(delta: float) -> void:
@@ -43,12 +49,37 @@ func _physics_process(delta: float) -> void:
 	if input.is_zero_approx():
 		_play(data.idle_animation, data.idle_fps)
 	else:
+		aim_direction = input.normalized()
 		_facing = Directions.from_vector(input)
 		_play(data.move_animation, data.move_fps)
 
 
 func is_alive() -> bool:
 	return health > 0
+
+
+## Gives the player a new weapon at level 1.
+func add_weapon(weapon_data: WeaponData) -> Weapon:
+	var weapon: Weapon = weapon_data.scene.instantiate()
+	weapon.setup(weapon_data, self)
+	_weapons.add_child(weapon)
+	# Deferred so listeners that become ready after the player also get it.
+	Events.weapon_changed.emit.call_deferred(weapon_data.name_key, weapon.level)
+	return weapon
+
+
+func get_weapons() -> Array[Weapon]:
+	var result: Array[Weapon] = []
+	for child: Node in _weapons.get_children():
+		if child is Weapon:
+			result.append(child)
+	return result
+
+
+## Debug: raises every weapon by one level.
+func debug_level_up_weapons() -> void:
+	for weapon: Weapon in get_weapons():
+		weapon.level_up()
 
 
 ## Applies damage unless the player is invulnerable (just hit, god mode or dead).

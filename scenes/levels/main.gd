@@ -19,3 +19,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		_spawner.spawn_burst(DEBUG_HORDE_SIZE)
 	elif event.is_action_pressed(&"debug_god_mode"):
 		_player.god_mode = not _player.god_mode
+	elif event.is_action_pressed(&"debug_level_up"):
+		_player.debug_level_up_weapons()

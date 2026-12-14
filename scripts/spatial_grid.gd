@@ -36,6 +36,21 @@ func rebuild(positions: PackedVector2Array, count: int) -> void:
 		heads[key] = i
 
 
+## Indices of the items in the cells that overlap `rect` (no distance test:
+## the caller filters them by its own shape).
+func query_rect(rect: Rect2) -> PackedInt32Array:
+	var result: PackedInt32Array = PackedInt32Array()
+	var min_cell: Vector2i = cell_of(rect.position)
+	var max_cell: Vector2i = cell_of(rect.end)
+	for cell_y: int in range(min_cell.y, max_cell.y + 1):
+		for cell_x: int in range(min_cell.x, max_cell.x + 1):
+			var i: int = heads.get(make_key(cell_x, cell_y), -1)
+			while i != -1:
+				result.append(i)
+				i = next_index[i]
+	return result
+
+
 ## Indices of the items within `radius` of `center`.
 func query_radius(positions: PackedVector2Array, center: Vector2, radius: float) -> PackedInt32Array:
 	var result: PackedInt32Array = PackedInt32Array()

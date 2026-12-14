@@ -3,7 +3,11 @@ extends Node2D
 ## Visual of one enemy. All logic (movement, health, damage) lives in
 ## EnemyManager; this node only draws the animated sprite. Reused via a pool.
 
+const HIT_FLASH_COLOR: Color = Color(1.0, 0.45, 0.45)
+const HIT_FLASH_TIME: float = 0.15
+
 var _data: EnemyData
+var _flash_tween: Tween
 var _sprite_set: PixelLabSpriteSet
 var _facing: StringName = &""
 
@@ -16,20 +20,34 @@ func activate(data: EnemyData, at: Vector2) -> void:
 		_data = data
 		_sprite_set = PixelLabSpriteSet.load_from_metadata(data.sprite_metadata_path, data.sprite_state_index)
 		_sprite.sprite_frames = _sprite_set.frames
+	# show() must come before the reset: on a hidden node the reset is ignored,
+	# and the pooled node would "fly" from where it died to where it respawns.
+	show()
 	position = at
 	# Don't interpolate from wherever this pooled node was before.
 	reset_physics_interpolation()
 	_facing = &""
+	_sprite.modulate = Color.WHITE
 	set_facing(Directions.DEFAULT)
 	# Random start frame so a pack doesn't run in lockstep.
 	_sprite.frame = randi() % maxi(_sprite_set.frames.get_frame_count(_sprite.animation), 1)
-	show()
 
 
 ## Hides the node so it can go back to the pool.
 func deactivate() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
 	hide()
 	_sprite.stop()
+
+
+## Brief tint to show the enemy was hit.
+func flash() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_sprite.modulate = HIT_FLASH_COLOR
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_sprite, "modulate", Color.WHITE, HIT_FLASH_TIME)
 
 
 ## Turns the sprite to a direction, keeping the current point of the run cycle.

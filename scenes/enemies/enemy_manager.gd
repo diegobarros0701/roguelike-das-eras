@@ -8,6 +8,8 @@ extends Node2D
 ## The Enemy nodes are only visuals, kept in a pool and reused.
 ## Active enemies are always indices 0..count-1 (removal swaps with the last).
 
+## Group used by weapons to find the manager.
+const GROUP: StringName = &"enemy_manager"
 ## Hard cap on active enemies, whatever the waves ask for.
 const MAX_ENEMIES: int = 5000
 ## The cell of an enemy and the 8 around it.
@@ -26,6 +28,8 @@ const NEIGHBOR_CELLS: Array[Vector2i] = [
 @export var max_neighbors: int = 6
 ## Grid cell size in pixels; should be at least twice the largest enemy radius.
 @export var grid_cell_size: float = 32.0
+## Largest body radius among enemy types, used to widen area queries.
+@export var max_enemy_radius: float = 16.0
 ## Separation is recomputed for 1 in N enemies per tick (the others reuse
 ## their last value), to spread the cost.
 @export var separation_update_stride: int = 2
@@ -42,6 +46,12 @@ var _visuals: Array[Enemy] = []
 var _pool: Array[Enemy] = []
 var _grid: SpatialGrid
 var _tick: int = 0
+
+
+func _enter_tree() -> void:
+	# In _enter_tree (not _ready) so weapons can find the manager in their own
+	# _ready: every node of a scene enters the tree before any of them is ready.
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
@@ -83,9 +93,63 @@ func despawn(index: int) -> void:
 	Events.enemy_count_changed.emit(count)
 
 
-## Indices of the enemies within `radius` of `center` (valid until the next tick).
+## Indices of the enemies whose position is within `radius` of `center`.
+## Indices are valid until enemies are damaged, spawned or the next tick.
 func query_radius(center: Vector2, radius: float) -> PackedInt32Array:
-	return _grid.query_radius(_positions, center, radius)
+	return _filter_valid(_grid.query_radius(_positions, center, radius))
+
+
+## Indices of the enemies whose body touches the segment from `from` to `to`
+## widened by `half_width`, sorted from the closest to `from` to the farthest.
+func query_line(from: Vector2, to: Vector2, half_width: float) -> PackedInt32Array:
+	var margin: float = half_width + max_enemy_radius
+	var bounds: Rect2 = Rect2(from, Vector2.ZERO).expand(to).grow(margin)
+	var candidates: PackedInt32Array = _grid.query_rect(bounds)
+	var segment: Vector2 = to - from
+	var length_squared: float = maxf(segment.length_squared(), 0.0001)
+	var hits: Array[Vector2] = []  # x = position along the segment (0..1), y = index
+	for index: int in candidates:
+		if index >= count:
+			continue
+		var point: Vector2 = _positions[index]
+		var along: float = clampf((point - from).dot(segment) / length_squared, 0.0, 1.0)
+		var reach: float = half_width + _types[index].body_radius
+		if point.distance_squared_to(from + segment * along) <= reach * reach:
+			hits.append(Vector2(along, index))
+	hits.sort()
+	var result: PackedInt32Array = PackedInt32Array()
+	for hit: Vector2 in hits:
+		result.append(int(hit.y))
+	return result
+
+
+func position_of(index: int) -> Vector2:
+	return _positions[index]
+
+
+## Damages the enemies at the given indices. Enemies whose health runs out are
+## removed (Events.enemy_killed is emitted for each one). Indices from earlier
+## queries are invalid after this call.
+func apply_damage(indices: PackedInt32Array, amount: float) -> void:
+	var dead: PackedInt32Array = PackedInt32Array()
+	for index: int in indices:
+		if index >= count:
+			continue
+		_health[index] -= amount
+		if _health[index] <= 0.0:
+			dead.append(index)
+		else:
+			_visuals[index].flash()
+	if dead.is_empty():
+		return
+	# Remove from the highest index down: each removal moves the last enemy
+	# into the freed slot, and that enemy is never one still to be removed.
+	dead.sort()
+	for k: int in range(dead.size() - 1, -1, -1):
+		var index: int = dead[k]
+		Events.enemy_killed.emit(_positions[index], _types[index])
+		despawn(index)
+	_grid.rebuild(_positions, count)
 
 
 func _physics_process(delta: float) -> void:
@@ -160,6 +224,14 @@ func _separation(index: int, at: Vector2, radius: float) -> Vector2:
 						return push
 			other = _grid.next_index[other]
 	return push
+
+
+func _filter_valid(indices: PackedInt32Array) -> PackedInt32Array:
+	var result: PackedInt32Array = PackedInt32Array()
+	for index: int in indices:
+		if index < count:
+			result.append(index)
+	return result
 
 
 func _take_visual() -> Enemy:

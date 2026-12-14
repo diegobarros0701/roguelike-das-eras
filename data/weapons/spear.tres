@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/weapon_level.gd" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/spear.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_level")
+damage = 10.0
+cooldown = 1.0
+reach = 56.0
+width = 12.0
+pierce = 1
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_level")
+damage = 12.0
+cooldown = 1.0
+reach = 64.0
+width = 12.0
+pierce = 1
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_level")
+damage = 12.0
+cooldown = 0.9
+reach = 72.0
+width = 14.0
+pierce = 3
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_level")
+damage = 15.0
+cooldown = 0.9
+reach = 84.0
+width = 14.0
+pierce = 3
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_level")
+damage = 15.0
+cooldown = 0.8
+reach = 96.0
+width = 16.0
+pierce = 6
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_level")
+damage = 20.0
+cooldown = 0.8
+reach = 112.0
+width = 16.0
+pierce = 99
+
+[resource]
+script = ExtResource("1_data")
+name_key = &"WEAPON_SPEAR_NAME"
+era = &"stone"
+scene = ExtResource("3_scene")
+levels = Array[ExtResource("2_level")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6")])
