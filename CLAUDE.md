@@ -89,7 +89,7 @@ docs/
 
 ## Sprites (gerados no PixelLab)
 
-- Pixel art: em Project Settings, `rendering/textures/canvas_textures/default_texture_filter = Nearest`. Use escala inteira na tela (2x, 3x...) para os pixels não deformarem.
+- Pixel art: em Project Settings, `rendering/textures/canvas_textures/default_texture_filter = Nearest`. Use escala inteira na tela (2x, 3x...) para os pixels não deformarem. **Não** ative `rendering/2d/snap/snap_2d_transforms_to_pixel`: com a escala inteira ele arredonda as posições para o pixel do jogo (degraus de 2–3 px na tela), e o movimento em diagonal fica tremido/borrado.
 - Os arquivos vêm do export do PixelLab, cada personagem com um `metadata.json` que lista todas as poses e quadros. Leia o `metadata.json` em vez de supor nomes ou quantidades. Mantenha a estrutura de pastas do export como veio; não renomeie nem reorganize os arquivos.
 - **Como o PixelLab organiza:** personagem → *states* (versões visuais, listadas em `"states"` no metadata) → rotações e animações de cada state.
   - A pasta `Base/` é o **state-base** do personagem. O código deve pegar o nome do state (`"folder"`) no metadata, não fixar "Base" no código.
