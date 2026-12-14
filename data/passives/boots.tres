@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"boots"
 name_key = &"PASSIVE_BOOTS_NAME"
 description_key = &"PASSIVE_BOOTS_DESC"
 era = &"universal"

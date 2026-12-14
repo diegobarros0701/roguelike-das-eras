@@ -145,6 +145,17 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
 - **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
+## Wiki
+
+O jogo tem uma wiki dentro do jogo, acessível pelo menu. O foco é **explicar as regras** que o jogador precisa saber (como funcionam a mira, a sorte, as fusões, os espaços de itens, a troca de era); o catálogo de armas, passivas, inimigos e fusões é uma das categorias.
+
+- Organizada em categorias: Básico, Combate, Atributos, Itens, Fusão, Eras.
+- Os números e as teclas citados vêm dos mesmos dados do jogo: se o balanceamento ou os controles mudam, a wiki acompanha.
+- As páginas de itens são montadas a partir do catálogo do jogo (nome, era, efeito por nível e um texto de história opcional), sem um artigo escrito à mão para cada item.
+- Cada mecânica nova entra com o seu artigo.
+
+Artigos escritos até agora: Experiência e níveis, Mira, Projéteis e ricochete, Armas, passivas e espaços.
+
 ## Escopo do MVP (protótipo)
 
 O protótipo responde a uma única pergunta: trocar de era e combinar habilidades de eras diferentes é divertido? Ele usa só 2 eras para manter o escopo pequeno, então o portal ainda não oferece escolha. A escolha entre portais entra no vertical slice, com 3 eras ou mais.
@@ -161,7 +172,7 @@ O protótipo responde a uma única pergunta: trocar de era e combinar habilidade
 - [ ] Morte, tela de resultado e reiniciar
 - [ ] Câmera isométrica com arte provisória (formas simples ou assets gratuitos em pixel art)
 
-**Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final, arte final, eras intermediárias, personagens jogáveis diferentes.
+**Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final, arte final, eras intermediárias, personagens jogáveis diferentes, a tela da wiki (os artigos já são escritos, mas ainda não aparecem no jogo), desbloqueio de artigos por descoberta e busca na wiki.
 
 ## Conteúdo do protótipo
 
@@ -172,7 +183,7 @@ A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfren
 | Era | Arma | Como funciona | Ao subir de nível |
 | --- | --- | --- | --- |
 | Pedra | Lança | Estocada em linha na direção da mira | Mais alcance; passa a perfurar inimigos |
-| Pedra | Funda | Arremessa uma pedra no inimigo mais próximo | Mais pedras por disparo; ricochete |
+| Pedra | Funda | Arremessa pedras na direção da mira (com o ataque automático, no inimigo mais próximo) | Mais pedras por disparo; ricochete |
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
 | Tecnologia | Laser | Feixe contínuo em linha reta que atravessa inimigos | Feixe mais longo e mais grosso |
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
@@ -198,6 +209,17 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 | 4 | 15 | 0,9 s | 84 px | 3 |
 | 5 | 15 | 0,8 s | 96 px | 6 |
 | 6 | 20 | 0,8 s | 112 px | todos |
+
+**Níveis da Funda** (valores iniciais, ajustáveis em `data/weapons/sling.tres`). Arremessa pedras na direção da mira; com mais de uma pedra, elas saem num leque de 12° entre si. Cada pedra voa até 240 px (320 px/s), para no primeiro inimigo que tocar e, com ricochete, salta para o inimigo mais próximo a até 120 px do acerto, uma vez por ricochete.
+
+| Nível | Dano | Recarga | Pedras | Ricochetes |
+| --- | --- | --- | --- | --- |
+| 1 | 8 | 1,2 s | 1 | 0 |
+| 2 | 8 | 1,1 s | 2 | 0 |
+| 3 | 10 | 1,1 s | 2 | 1 |
+| 4 | 10 | 1,0 s | 3 | 1 |
+| 5 | 12 | 1,0 s | 3 | 2 |
+| 6 | 15 | 0,9 s | 4 | 3 |
 
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 

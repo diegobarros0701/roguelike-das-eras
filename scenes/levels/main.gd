@@ -4,6 +4,9 @@ extends Node2D
 ## Enemies spawned at once by the debug horde key.
 const DEBUG_HORDE_SIZE: int = 500
 
+## Checked for broken links and missing texts at startup (debug builds).
+@export var wiki: WikiData
+
 @onready var _player: Player = $World/Player
 @onready var _spawner: EnemySpawner = $EnemySpawner
 @onready var _leveling: LevelingSystem = $LevelingSystem
@@ -11,6 +14,9 @@ const DEBUG_HORDE_SIZE: int = 500
 
 func _ready() -> void:
 	get_window().title = tr("GAME_TITLE")
+	if OS.is_debug_build() and wiki != null:
+		for problem: String in wiki.validate():
+			push_error(problem)
 
 
 func _unhandled_input(event: InputEvent) -> void:

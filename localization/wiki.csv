@@ -1,0 +1,27 @@
+keys,en,pt_BR,es,zh_CN,ja,ko
+WIKI_CATEGORY_BASICS,Basics,,,,,
+WIKI_CATEGORY_COMBAT,Combat,,,,,
+WIKI_CATEGORY_ATTRIBUTES,Attributes,,,,,
+WIKI_CATEGORY_ITEMS,Items,,,,,
+WIKI_CATEGORY_FUSION,Fusion,,,,,
+WIKI_CATEGORY_ERAS,Eras,,,,,
+WIKI_XP_TITLE,Experience and levels,,,,,
+WIKI_XP_BODY,"Defeated enemies drop experience gems. Gems within {pickup_radius} px of you fly to you on their own; walk over the others to collect them.
+
+When the bar at the top of the screen fills up, you level up: the game pauses and offers {choices} choices. Going from level 1 to 2 takes {xp_base} XP, and each level after that takes {xp_growth} XP more than the one before.",,,,,
+WIKI_AIMING_TITLE,Aiming,,,,,
+WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. What changes is where they aim:
+
+- Holding {key_aim_mouse}: toward the mouse cursor.
+- Auto aim on: at the closest enemy within {auto_aim_range} px. With no enemy that close, where you are facing.
+- Auto aim off: where you are facing, that is, the direction you last moved.
+
+Press {key_auto_aim} to turn auto aim on or off. The current mode is shown below your level.",,,,,
+WIKI_ITEMS_TITLE,"Weapons, passives and slots",,,,,
+WIKI_ITEMS_BODY,"You can carry up to {weapon_slots} weapons and {passive_slots} passives. Each level up offers new items or another level of an item you already have. Once your slots are full, only upgrades of what you carry are offered, and an item at its maximum level is no longer offered.
+
+Each era brings its own weapons and passives. New items come from the current era, while universal passives appear in every era. Items you already have keep leveling up in any era.",,,,,
+WIKI_PROJECTILES_TITLE,Projectiles and ricochet,,,,,
+WIKI_PROJECTILES_BODY,"Some weapons throw or shoot projectiles, such as the stones of the Sling. A projectile flies in a straight line toward where the weapon aims, and stops at the first enemy it hits or when it reaches its maximum range.
+
+A projectile that ricochets doesn't stop at its first hit: it jumps to the closest other enemy nearby, once for each ricochet it has left. Ricochets are best against packs.",,,,,

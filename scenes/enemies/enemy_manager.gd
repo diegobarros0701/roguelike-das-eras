@@ -42,6 +42,11 @@ var _positions: PackedVector2Array = PackedVector2Array()
 var _push: PackedVector2Array = PackedVector2Array()
 var _health: PackedFloat32Array = PackedFloat32Array()
 var _types: Array[EnemyData] = []
+## Unique id of each active enemy. Indices change when enemies are removed;
+## ids don't, so systems that must remember an enemy (e.g. "already hit by
+## this stone") keep its id.
+var _ids: PackedInt32Array = PackedInt32Array()
+var _next_id: int = 0
 var _visuals: Array[Enemy] = []
 var _pool: Array[Enemy] = []
 var _grid: SpatialGrid
@@ -68,6 +73,8 @@ func spawn(data: EnemyData, at: Vector2) -> void:
 	_push.append(Vector2.ZERO)
 	_health.append(data.max_health)
 	_types.append(data)
+	_ids.append(_next_id)
+	_next_id += 1
 	_visuals.append(visual)
 	count += 1
 	Events.enemy_count_changed.emit(count)
@@ -83,11 +90,13 @@ func despawn(index: int) -> void:
 	_push[index] = _push[last]
 	_health[index] = _health[last]
 	_types[index] = _types[last]
+	_ids[index] = _ids[last]
 	_visuals[index] = _visuals[last]
 	_positions.resize(last)
 	_push.resize(last)
 	_health.resize(last)
 	_types.resize(last)
+	_ids.resize(last)
 	_visuals.resize(last)
 	count = last
 	Events.enemy_count_changed.emit(count)
@@ -143,6 +152,16 @@ func query_nearest(center: Vector2, max_radius: float) -> int:
 
 func position_of(index: int) -> Vector2:
 	return _positions[index]
+
+
+## Body radius of the enemy at `index`.
+func radius_of(index: int) -> float:
+	return _types[index].body_radius
+
+
+## Stable id of the enemy at `index` (see _ids).
+func id_of(index: int) -> int:
+	return _ids[index]
 
 
 ## Damages the enemies at the given indices. Enemies whose health runs out are

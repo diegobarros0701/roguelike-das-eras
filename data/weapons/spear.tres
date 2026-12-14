@@ -54,6 +54,7 @@ pierce = 99
 
 [resource]
 script = ExtResource("1_data")
+id = &"spear"
 name_key = &"WEAPON_SPEAR_NAME"
 description_key = &"WEAPON_SPEAR_DESC"
 era = &"stone"

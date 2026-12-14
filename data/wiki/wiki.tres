@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WikiData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wiki_data.gd" id="1_wiki"]
+[ext_resource type="Script" path="res://scripts/data/wiki_article.gd" id="2_article"]
+[ext_resource type="Resource" path="res://data/wiki/articles/xp_and_levels.tres" id="3_xp"]
+[ext_resource type="Resource" path="res://data/wiki/articles/aiming.tres" id="4_aiming"]
+[ext_resource type="Resource" path="res://data/wiki/articles/item_slots.tres" id="5_slots"]
+[ext_resource type="Resource" path="res://data/codex.tres" id="6_codex"]
+[ext_resource type="Resource" path="res://data/leveling.tres" id="7_leveling"]
+[ext_resource type="Resource" path="res://data/characters/kaya.tres" id="8_kaya"]
+[ext_resource type="Resource" path="res://data/wiki/articles/projectiles.tres" id="9_projectiles"]
+
+[resource]
+script = ExtResource("1_wiki")
+articles = Array[ExtResource("2_article")]([ExtResource("3_xp"), ExtResource("4_aiming"), ExtResource("9_projectiles"), ExtResource("5_slots")])
+codex = ExtResource("6_codex")
+leveling = ExtResource("7_leveling")
+character = ExtResource("8_kaya")

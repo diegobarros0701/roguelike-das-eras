@@ -2,8 +2,13 @@ class_name EnemyData
 extends Resource
 ## Tunable data of one enemy type. One .tres per enemy in res://data/enemies/.
 
+## Stable id, used for links in the wiki and saved data. Never change it
+## after release (the file name and the name key may change).
+@export var id: StringName = &""
 ## Translation key of the enemy's name (see localization/translations.csv).
 @export var name_key: StringName = &""
+## Translation key of the wiki's flavor text (optional, in localization/wiki.csv).
+@export var lore_key: StringName = &""
 
 @export_group("Stats")
 ## Maximum health points (used once weapons exist).

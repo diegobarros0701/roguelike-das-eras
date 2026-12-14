@@ -27,7 +27,7 @@ Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must
 
 - O jogo terá inglês, português (Brasil), espanhol, chinês (simplificado), japonês e coreano. **Por enquanto, só o inglês é preenchido**, mas a estrutura de tradução existe desde o primeiro texto.
 - Nenhum texto visível ao jogador fica escrito no código, nas cenas ou nos `.tres`: só **chaves de tradução** em `UPPER_SNAKE_CASE` (`WEAPON_SPEAR_NAME`, `UI_LEVEL_UP_TITLE`). O texto vem de `tr()` ou da tradução automática dos nós de UI do Godot.
-- As traduções ficam numa planilha CSV em `localization/translations.csv`, com as colunas `keys,en,pt_BR,es,zh_CN,ja,ko`, registrada em Project Settings → Localization. Ao criar uma chave, preencha `en` e deixe as outras colunas vazias.
+- As traduções ficam numa planilha CSV em `localization/translations.csv`, com as colunas `keys,en,pt_BR,es,zh_CN,ja,ko`, registrada em Project Settings → Localization. Os textos longos da wiki ficam à parte, em `localization/wiki.csv` (mesmas colunas). Ao criar uma chave, preencha `en` e deixe as outras colunas vazias.
 - Textos com números usam placeholders (`tr("UI_LEVEL").format({"level": level})`), nunca concatenação, porque a ordem das palavras muda entre idiomas.
 - Quando houver UI com texto: a fonte precisa cobrir chinês, japonês e coreano (por exemplo, uma fonte gratuita da família Noto com fallback CJK), e os layouts não devem ter largura fixa para o texto.
 
@@ -51,11 +51,11 @@ res://
       characters/Kaya/      # export do PixelLab: metadata.json + Base/ (rotations, animations)
       enemies/Wolf/
     audio/
-  data/                     # Resources .tres: weapons/, passives/, enemies/, eras/
+  data/                     # Resources .tres: weapons/, passives/, enemies/, eras/, wiki/; codex.tres (catálogo)
   scenes/
     player/  enemies/  weapons/  pickups/  ui/  levels/
   scripts/                  # scripts compartilhados e autoloads
-  localization/             # translations.csv (chaves + colunas por idioma)
+  localization/             # translations.csv e wiki.csv (chaves + colunas por idioma)
 docs/
   GDD.md
 ```
@@ -63,10 +63,10 @@ docs/
 ## Como trabalhamos
 
 1. **Um passo pequeno e jogável por vez.** Ao terminar cada passo, o jogo precisa abrir e rodar. Diga exatamente o que eu devo testar e o que esperar.
-2. **Não avance para o próximo passo sem eu confirmar** que o atual funciona.
-3. **Commit no Git a cada passo que funcionar**, com mensagem curta **em inglês** descrevendo o que mudou.
+2. **Um passo só termina quando eu escrever explicitamente "Aprovado".** Elogios ou comentários ("ficou bom", "muito bom") não encerram o passo. Não avance para o próximo antes disso.
+3. **Commit no Git só depois do "Aprovado"**, com mensagem curta **em inglês** descrevendo o que mudou.
 4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
-5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem.
+5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem. **Mecânica nova que o jogador precisa entender ganha (ou atualiza) o seu artigo da wiki no mesmo passo.**
 6. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
 
 ## Ordem do protótipo
@@ -123,11 +123,13 @@ O jogo terá muitos monstros e muitas magias ao mesmo tempo. Desde o passo 2:
 - **Armas e magias consultam a grade** (`EnemyManager.query_radius` e futuras consultas de linha e "mais próximo"), em vez de usar `Area2D`.
 - Os inimigos não bloqueiam o jogador fisicamente: param no corpo dele e causam dano por contato.
 - Caminho futuro, se preciso: desenhar os inimigos em lote (`MultiMesh`) e/ou levar o loop quente para C++ (GDExtension). A lógica de jogo e as armas não mudam.
-- **Medição de referência** (RX 6750 XT, 165 Hz): só lobos, 1000 inimigos a 165 FPS (~7 ms de física por passo), 1500 a ~150 FPS, 2000 a ~55 FPS. Com a Lança no nível 6 e ~1000 lobos: 165 FPS, ~8 ms. O limite é o loop em GDScript (orçamento de 16,6 ms por passo de física). Refaça a medição a cada arma nova.
+- **Medição de referência** (RX 6750 XT, 165 Hz): só lobos, 1000 inimigos a 165 FPS (~7 ms de física por passo), 1500 a ~150 FPS, 2000 a ~55 FPS. Com a Lança no nível 6 e ~1000 lobos: 165 FPS, ~8 ms. Lança e Funda no nível 6 com ~1000 lobos: 165 FPS. O limite é o loop em GDScript (orçamento de 16,6 ms por passo de física). Refaça a medição a cada arma nova.
 - Ainda não otimizado: cada quadro de animação é uma textura separada (cerca de 1 draw call por inimigo). Se a renderização pesar, juntar os quadros num atlas.
 
-**Armas (decidido no passo 3):** cada arma é uma cena cujo script estende `Weapon` (`scenes/weapons/weapon.gd`), filha do nó `Weapons` do jogador. A base cuida da recarga e do nível; cada arma implementa `_attack()`. Os números ficam em `WeaponData` (`data/weapons/*.tres`), com uma lista de `WeaponLevel` (um por nível; o nível máximo é o tamanho da lista). As armas acham o `EnemyManager` pelo grupo `EnemyManager.GROUP` e usam `query_radius`, `query_line`, `query_nearest` e `apply_damage`. A direção de ataque vem de `Weapon.attack_direction()` (mouse segurado > ataque automático no mais próximo > direção do olhar; Q liga e desliga o automático), nunca direto do jogador. Inimigos mortos emitem `Events.enemy_killed`.
+**Armas (decidido no passo 3):** cada arma é uma cena cujo script estende `Weapon` (`scenes/weapons/weapon.gd`), filha do nó `Weapons` do jogador. A base cuida da recarga e do nível; cada arma implementa `_attack()`. Os números ficam em `WeaponData` (`data/weapons/*.tres`), com uma lista de `WeaponLevel` (um por nível; o nível máximo é o tamanho da lista). As armas acham o `EnemyManager` pelo grupo `EnemyManager.GROUP` e usam `query_radius`, `query_line`, `query_nearest` e `apply_damage`. Os índices de inimigos mudam quando algum morre; para lembrar de um inimigo entre passos, use `id_of(index)`, que é estável. **Projéteis** (Funda e futuros) vão para o `ProjectileManager` (grupo `ProjectileManager.GROUP`, nó `Projectiles` da cena principal): arrays, um loop por passo de física, desenho num único nó interpolado entre os dois últimos passos, acerto no primeiro inimigo tocado e ricochete para o mais próximo. Os campos de `WeaponLevel` são compartilhados entre armas (`amount`, `bounces`, `speed`...); cada arma usa os que fazem sentido. A direção de ataque vem de `Weapon.attack_direction()` (mouse segurado > ataque automático no mais próximo > direção do olhar; Q liga e desliga o automático), nunca direto do jogador. Inimigos mortos emitem `Events.enemy_killed`.
 
-**XP e level up (decidido no passo 4):** as gemas de XP seguem o mesmo padrão dos inimigos: um `XpGemManager` guarda todas em arrays e desenha todas num único nó. O `LevelingSystem` conta o XP, pausa o jogo e mostra a `LevelUpScreen`; as opções vêm das listas `weapon_pool` e `passive_pool` dele (na cena principal) até existir `EraData`. Passivas são `PassiveData` (`data/passives/*.tres`) com um atributo (`Stat`) e o bônus total por nível; o `Player` soma os bônus em `max_health()`, `move_speed()` e `damage_multiplier()`. Toda arma deve usar `damage_of()` para o dano já incluir os bônus.
+**XP e level up (decidido no passo 4):** as gemas de XP seguem o mesmo padrão dos inimigos: um `XpGemManager` guarda todas em arrays e desenha todas num único nó. O `LevelingSystem` conta o XP, pausa o jogo e mostra a `LevelUpScreen`; as opções vêm do `Codex` (`data/codex.tres`), o catálogo de tudo o que existe no jogo; arma, passiva ou inimigo novo precisa ser adicionado lá. Passivas são `PassiveData` (`data/passives/*.tres`) com um atributo (`Stat`) e o bônus total por nível; o `Player` soma os bônus em `max_health()`, `move_speed()` e `damage_multiplier()`. Toda arma deve usar `damage_of()` para o dano já incluir os bônus.
+
+**Wiki (decidido no passo 5):** artigos de regras são `WikiArticle` (`data/wiki/articles/*.tres`: id, categoria, ordem, chaves de título e texto, ids relacionados), listados em `data/wiki/wiki.tres` (`WikiData`), com os textos em `localization/wiki.csv`. **Números e teclas nunca vão escritos no texto:** use placeholders (`{weapon_slots}`, `{key_auto_aim}`) e adicione o valor em `WikiData.facts()`, lido dos `.tres` e do InputMap. Weapon/Passive/EnemyData têm `id` estável (não mudar depois de lançado) e `lore_key` opcional. Em builds de debug, a cena principal roda `WikiData.validate()` ao abrir e acusa no log id repetido, link quebrado, texto faltando ou placeholder sem valor. Ainda não há tela da wiki.
 
 **Ferramentas de debug** (só em builds de debug): overlay com FPS, inimigos, abates, vida, nível das armas e god mode; F2 faz nascer 500 lobos; F3 liga/desliga god mode; F4 sobe um nível de todas as armas; F6 ganha o XP que falta para o próximo nível; R reinicia depois da morte.

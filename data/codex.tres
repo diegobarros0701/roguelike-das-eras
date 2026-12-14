@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Codex" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/codex.gd" id="1_codex"]
+[ext_resource type="Resource" path="res://data/weapons/spear.tres" id="2_spear"]
+[ext_resource type="Resource" path="res://data/weapons/sling.tres" id="10_sling"]
+[ext_resource type="Resource" path="res://data/passives/thick_skin.tres" id="3_thick_skin"]
+[ext_resource type="Resource" path="res://data/passives/brute_force.tres" id="4_brute_force"]
+[ext_resource type="Resource" path="res://data/passives/boots.tres" id="5_boots"]
+[ext_resource type="Resource" path="res://data/enemies/wolf.tres" id="6_wolf"]
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="7_weapon_data"]
+[ext_resource type="Script" path="res://scripts/data/passive_data.gd" id="8_passive_data"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="9_enemy_data"]
+
+[resource]
+script = ExtResource("1_codex")
+weapons = Array[ExtResource("7_weapon_data")]([ExtResource("2_spear"), ExtResource("10_sling")])
+passives = Array[ExtResource("8_passive_data")]([ExtResource("3_thick_skin"), ExtResource("4_brute_force"), ExtResource("5_boots")])
+enemies = Array[ExtResource("9_enemy_data")]([ExtResource("6_wolf")])

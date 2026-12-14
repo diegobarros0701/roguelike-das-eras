@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WikiArticle" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wiki_article.gd" id="1_article"]
+
+[resource]
+script = ExtResource("1_article")
+id = &"xp_and_levels"
+category = 0
+order = 0
+title_key = &"WIKI_XP_TITLE"
+body_key = &"WIKI_XP_BODY"
+related = Array[StringName]([&"item_slots"])

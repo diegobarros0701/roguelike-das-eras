@@ -12,10 +12,15 @@ enum Stat {
 ## Era value for passives offered in any era.
 const UNIVERSAL: StringName = &"universal"
 
+## Stable id, used for links in the wiki and saved data. Never change it
+## after release (the file name and the name key may change).
+@export var id: StringName = &""
 ## Translation key of the passive's name.
 @export var name_key: StringName = &""
 ## Translation key of the description; "{value}" is replaced by the bonus.
 @export var description_key: StringName = &""
+## Translation key of the wiki's flavor text (optional, in localization/wiki.csv).
+@export var lore_key: StringName = &""
 ## Era the passive belongs to (e.g. "stone"), or "universal".
 @export var era: StringName = &""
 @export var stat: Stat = Stat.MAX_HEALTH

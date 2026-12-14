@@ -154,7 +154,9 @@ func add_weapon(weapon_data: WeaponData) -> Weapon:
 	weapon.setup(weapon_data, self)
 	_weapons.add_child(weapon)
 	# Deferred so listeners that become ready after the player also get it.
-	Events.weapon_changed.emit.call_deferred(weapon_data.name_key, weapon.level)
+	# Deferred so listeners that aren't ready yet still get it; reads the level
+	# when it runs, in case the weapon leveled up in the meantime.
+	(func() -> void: Events.weapon_changed.emit(weapon_data.name_key, weapon.level)).call_deferred()
 	return weapon
 
 

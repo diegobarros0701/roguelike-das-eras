@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"brute_force"
 name_key = &"PASSIVE_BRUTE_FORCE_NAME"
 description_key = &"PASSIVE_BRUTE_FORCE_DESC"
 era = &"stone"

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"thick_skin"
 name_key = &"PASSIVE_THICK_SKIN_NAME"
 description_key = &"PASSIVE_THICK_SKIN_DESC"
 era = &"stone"

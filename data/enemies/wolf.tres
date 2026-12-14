@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+id = &"wolf"
 name_key = &"ENEMY_WOLF_NAME"
 max_health = 10.0
 move_speed = 110.0

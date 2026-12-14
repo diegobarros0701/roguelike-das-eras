@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scenes/levels/iso_ground.gd" id="2_ground"]
@@ -12,17 +12,15 @@
 [ext_resource type="Script" path="res://scenes/pickups/xp_gem_manager.gd" id="10_gems"]
 [ext_resource type="Script" path="res://scenes/levels/leveling_system.gd" id="11_leveling"]
 [ext_resource type="Resource" path="res://data/leveling.tres" id="12_rules"]
-[ext_resource type="Resource" path="res://data/weapons/spear.tres" id="13_spear"]
-[ext_resource type="Resource" path="res://data/passives/thick_skin.tres" id="14_thick_skin"]
-[ext_resource type="Resource" path="res://data/passives/brute_force.tres" id="15_brute_force"]
-[ext_resource type="Resource" path="res://data/passives/boots.tres" id="16_boots"]
+[ext_resource type="Resource" path="res://data/codex.tres" id="13_codex"]
+[ext_resource type="Resource" path="res://data/wiki/wiki.tres" id="14_wiki"]
+[ext_resource type="Script" path="res://scenes/weapons/projectile_manager.gd" id="15_projectiles"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="18_level_up"]
-[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="19_weapon_data"]
-[ext_resource type="Script" path="res://scripts/data/passive_data.gd" id="20_passive_data"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
+wiki = ExtResource("14_wiki")
 
 [node name="IsoGround" type="Node2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("2_ground")
@@ -43,6 +41,9 @@ script = ExtResource("5_manager")
 target = NodePath("../Player")
 enemy_scene = ExtResource("6_enemy")
 
+[node name="Projectiles" type="Node2D" parent="."]
+script = ExtResource("15_projectiles")
+
 [node name="EnemySpawner" type="Node" parent="." node_paths=PackedStringArray("manager", "target")]
 script = ExtResource("7_spawner")
 wave = ExtResource("8_wave")
@@ -54,8 +55,7 @@ script = ExtResource("11_leveling")
 rules = ExtResource("12_rules")
 player = NodePath("../World/Player")
 screen = NodePath("../LevelUpScreen")
-weapon_pool = Array[ExtResource("19_weapon_data")]([ExtResource("13_spear")])
-passive_pool = Array[ExtResource("20_passive_data")]([ExtResource("14_thick_skin"), ExtResource("15_brute_force"), ExtResource("16_boots")])
+codex = ExtResource("13_codex")
 
 [node name="Hud" parent="." instance=ExtResource("17_hud")]
 

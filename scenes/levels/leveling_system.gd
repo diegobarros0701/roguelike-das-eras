@@ -12,10 +12,8 @@ extends Node
 @export var screen: LevelUpScreen
 ## Era whose new items are offered (will come from EraData once eras exist).
 @export var current_era: StringName = &"stone"
-## Every weapon that can be offered.
-@export var weapon_pool: Array[WeaponData] = []
-## Every passive that can be offered.
-@export var passive_pool: Array[PassiveData] = []
+## Catalog of every weapon and passive that can be offered.
+@export var codex: Codex
 
 var level: int = 1
 var xp: int = 0
@@ -71,14 +69,14 @@ func _on_option_chosen(option: UpgradeOption) -> void:
 
 func _roll_options() -> Array[UpgradeOption]:
 	var candidates: Array[UpgradeOption] = []
-	for weapon: WeaponData in weapon_pool:
+	for weapon: WeaponData in codex.weapons:
 		var owned_level: int = player.weapon_level(weapon)
 		if owned_level >= weapon.max_level():
 			continue
 		if owned_level == 0 and (weapon.era != current_era or player.weapon_count() >= rules.weapon_slots):
 			continue
 		candidates.append(UpgradeOption.for_weapon(weapon, owned_level + 1))
-	for passive: PassiveData in passive_pool:
+	for passive: PassiveData in codex.passives:
 		var owned_level: int = player.passive_level(passive)
 		if owned_level >= passive.max_level():
 			continue

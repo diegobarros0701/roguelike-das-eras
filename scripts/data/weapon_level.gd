@@ -13,3 +13,9 @@ extends Resource
 @export var width: float = 12.0
 ## How many enemies one attack can hit (1 = only the first one).
 @export var pierce: int = 1
+## Projectiles (or other repeated pieces) per attack.
+@export var amount: int = 1
+## Times a projectile jumps to another enemy after a hit (0 = no ricochet).
+@export var bounces: int = 0
+## Projectile speed, in pixels per second.
+@export var speed: float = 300.0
