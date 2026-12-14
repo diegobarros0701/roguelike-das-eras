@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_data")
 name_key = &"CHARACTER_KAYA_NAME"
+max_health = 100
+hurt_invulnerability = 0.5
 move_speed = 160.0
+body_radius = 8.0
 sprite_metadata_path = "res://assets/sprites/characters/Kaya/metadata.json"
 move_animation = &"Running"

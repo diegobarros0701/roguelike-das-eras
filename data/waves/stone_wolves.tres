@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave"]
+[ext_resource type="Resource" path="res://data/enemies/wolf.tres" id="2_wolf"]
+
+[resource]
+script = ExtResource("1_wave")
+enemy = ExtResource("2_wolf")
+spawn_interval_start = 2.0
+spawn_interval_end = 0.5
+ramp_duration = 300.0
+pack_size_min = 2
+pack_size_max = 4
+pack_spread = 24.0
+max_alive = 300
+spawn_margin = 48.0

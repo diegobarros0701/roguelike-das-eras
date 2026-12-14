@@ -142,6 +142,8 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Elites:** mais fortes, com uma mecânica própria (atiram, investem, dão escudo aos outros) e dão recompensa maior.
 - **Chefe da era:** encerra a era, se o avanço for por chefe.
 - **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo.
+- **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
+- **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
 ## Escopo do MVP (protótipo)
 

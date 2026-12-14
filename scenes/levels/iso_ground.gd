@@ -15,10 +15,17 @@ extends Node2D
 @export var color_b: Color = Color("52633f")
 
 
+var _pattern: ImageTexture
+
+
 func _ready() -> void:
 	# The node jumps a whole period at a time; interpolating that jump would
 	# make the floor slide.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# One small texture with one period of the pattern, repeated by the GPU:
+	# the whole floor is a single draw call.
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_pattern = _build_pattern()
 
 
 func _process(_delta: float) -> void:
@@ -30,18 +37,21 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	# Starts at a tile corner so the repeated texture lines up with tile_to_world().
+	var extent: Vector2 = Vector2(tile_size) * radius_tiles
+	draw_texture_rect(_pattern, Rect2(-extent, extent * 2.0), true)
+
+
+## One period of the checkerboard: a diamond of color_b in the middle and
+## quarter diamonds of color_a in the corners (centers of even tiles).
+func _build_pattern() -> ImageTexture:
+	var image: Image = Image.create(tile_size.x, tile_size.y, false, Image.FORMAT_RGBA8)
 	var half: Vector2 = Vector2(tile_size) / 2.0
-	for tile_x: int in range(-radius_tiles, radius_tiles + 1):
-		for tile_y: int in range(-radius_tiles, radius_tiles + 1):
-			var center: Vector2 = tile_to_world(Vector2i(tile_x, tile_y))
-			var diamond: PackedVector2Array = PackedVector2Array([
-				center + Vector2(0.0, -half.y),
-				center + Vector2(half.x, 0.0),
-				center + Vector2(0.0, half.y),
-				center + Vector2(-half.x, 0.0),
-			])
-			var color: Color = color_a if (tile_x + tile_y) % 2 == 0 else color_b
-			draw_colored_polygon(diamond, color)
+	for y: int in tile_size.y:
+		for x: int in tile_size.x:
+			var inside_center: bool = absf(x + 0.5 - half.x) / half.x + absf(y + 0.5 - half.y) / half.y <= 1.0
+			image.set_pixel(x, y, color_b if inside_center else color_a)
+	return ImageTexture.create_from_image(image)
 
 
 func tile_to_world(tile: Vector2i) -> Vector2:

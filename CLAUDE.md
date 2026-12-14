@@ -19,7 +19,7 @@ Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must
 - **Código todo em inglês:** nomes de variáveis, funções, classes, nós, cenas, arquivos, sinais e comentários. (As conversas comigo continuam em português.)
 - **Tipagem forte em tudo:** variáveis, constantes, parâmetros, retornos, arrays e dicionários tipados (`var speed: float = 120.0`, `func take_damage(amount: int) -> void`, `var enemies: Array[Enemy] = []`, `var offsets: Dictionary[StringName, Vector2] = {}`). `:=` é aceito quando o tipo é óbvio pela expressão. Nada de `Variant` implícito: o projeto trata declaração sem tipo e acesso inseguro como **erro** (Project Settings → `debug/gdscript/warnings`), então código sem tipo nem abre.
 - Nomes: `snake_case` para arquivos, variáveis e funções; `PascalCase` para `class_name` e nomes de nós.
-- Uma cena por entidade (jogador, inimigo, arma, projétil, pickup de XP). Comunicação entre sistemas por **sinais**, evitando referências diretas entre cenas distantes.
+- Uma cena por entidade (jogador, inimigo, arma, projétil, pickup de XP). Comunicação entre sistemas por **sinais**, evitando referências diretas entre cenas distantes. Sinais globais ficam no autoload `Events` (`scripts/events.gd`), um barramento de sinais.
 - **Dados fora do código.** Dano, vida, velocidade, recarga, níveis de armas, ondas de inimigos e eras ficam em **Resources** (`.tres`) com scripts `class_name` próprios (`WeaponData`, `PassiveData`, `EnemyData`, `EraData`). Eu ajusto o balanceamento editando esses arquivos, sem mexer em código.
 - Nada de assets pagos. Onde ainda não houver sprite, use formas simples (círculos, quadrados coloridos, `Polygon2D`) como placeholder.
 
@@ -36,6 +36,7 @@ Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must
 - O Claude Code roda no Windows (app desktop, com PowerShell e Git Bash). O projeto fica em `C:\Users\Diego Barros\Documents\Godot\Projects\roguelike-das-eras`.
 - Executável do Godot 4.8: `C:\Godot\Godot_v4.8-stable_win64_console.exe` (no Git Bash: `/c/Godot/Godot_v4.8-stable_win64_console.exe`). Use sempre a versão `_console.exe`, que imprime a saída no terminal. O editor usa a versão sem `_console`, na mesma pasta.
 - Depois de cada mudança, verifique se o projeto abre sem erros de script, rodando o Godot pela linha de comando (por exemplo, `--headless` para checagens rápidas), e leia o log antes de me pedir para testar.
+  - `--check-only --script` e scripts rodados com `-s` **não carregam autoloads** (como `Events`) e acusam falsos erros. Para checar de verdade, rode o jogo: `--headless --path . --quit-after 300`. Para medir desempenho ou tirar capturas, rode uma cena temporária (`--path . res://cena.tscn`), que carrega os autoloads, e apague-a depois.
 - Use uma única instalação do Godot para o projeto (esta), para não bagunçar a pasta de cache `.godot/`.
 - Git pelo Git for Windows (não pelo WSL), para não alternar dois Gits no mesmo repositório. O `.gitattributes` com `* text=auto eol=lf` mantém os fins de linha consistentes.
 - `.gitignore`: ignore a pasta `.godot/` (cache que o Godot recria). Os arquivos `.import` ao lado dos PNGs devem ser commitados.
@@ -112,7 +113,16 @@ docs/
 
 ## Desempenho
 
-O gênero chega a centenas de inimigos na tela. Desde o passo 2:
+O jogo terá muitos monstros e muitas magias ao mesmo tempo. Desde o passo 2:
 - movimento de inimigos simples (seguir o jogador em linha reta, sem pathfinding);
 - reaproveitar inimigos, projéteis e pickups de XP (pool) em vez de criar e destruir a todo momento;
 - colisão leve. Se o desempenho cair, me avise e proponha alternativas antes de reescrever.
+
+**Arquitetura dos inimigos (decidida no passo 2):** um `EnemyManager` central guarda o estado de todos os inimigos em arrays (posição, tipo, vida) e os move num único loop. Inimigos **não usam física do Godot**. Perguntas de "quem está perto" vão para uma `SpatialGrid` (grade espacial reconstruída a cada passo de física). As cenas `Enemy` são só visuais, num pool.
+- **Armas e magias consultam a grade** (`EnemyManager.query_radius` e futuras consultas de linha e "mais próximo"), em vez de usar `Area2D`.
+- Os inimigos não bloqueiam o jogador fisicamente: param no corpo dele e causam dano por contato.
+- Caminho futuro, se preciso: desenhar os inimigos em lote (`MultiMesh`) e/ou levar o loop quente para C++ (GDExtension). A lógica de jogo e as armas não mudam.
+- **Medição de referência** (RX 6750 XT, 165 Hz, só lobos, sem armas): 1000 inimigos a 165 FPS (~7 ms de física por passo), 1500 a ~150 FPS, 2000 a ~55 FPS. O limite é o loop em GDScript (orçamento de 16,6 ms por passo de física). Refaça a medição quando as armas entrarem.
+- Ainda não otimizado: cada quadro de animação é uma textura separada (cerca de 1 draw call por inimigo). Se a renderização pesar, juntar os quadros num atlas.
+
+**Ferramentas de debug** (só em builds de debug): overlay com FPS, inimigos, vida e god mode; F2 faz nascer 500 lobos; F3 liga/desliga god mode; R reinicia depois da morte.

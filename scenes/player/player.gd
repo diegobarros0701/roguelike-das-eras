@@ -1,13 +1,25 @@
 class_name Player
 extends CharacterBody2D
-## Playable character: moves freely in 8 directions and shows the sprite
-## facing the closest available direction.
+## Playable character: moves freely in 8 directions, shows the sprite facing
+## the closest available direction, takes damage and dies.
+
+const HURT_FLASH_COLOR: Color = Color(1.0, 0.35, 0.35)
+const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45)
 
 @export var data: CharacterData
+
+var health: int = 0
+## Debug: ignores all damage.
+var god_mode: bool = false:
+	set(value):
+		god_mode = value
+		Events.player_god_mode_changed.emit(god_mode)
 
 var _sprite_set: PixelLabSpriteSet
 var _facing: StringName = Directions.DEFAULT
 var _current_animation: StringName = &""
+var _invulnerable_time: float = 0.0
+var _flash_tween: Tween
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -15,10 +27,15 @@ var _current_animation: StringName = &""
 func _ready() -> void:
 	_sprite_set = PixelLabSpriteSet.load_from_metadata(data.sprite_metadata_path, data.sprite_state_index)
 	_sprite.sprite_frames = _sprite_set.frames
+	health = data.max_health
+	# Deferred so listeners that become ready after the player also get it.
+	Events.player_health_changed.emit.call_deferred(health, data.max_health)
 	_play(data.idle_animation, data.idle_fps)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
+
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	velocity = input * data.move_speed
 	move_and_slide()
@@ -28,6 +45,39 @@ func _physics_process(_delta: float) -> void:
 	else:
 		_facing = Directions.from_vector(input)
 		_play(data.move_animation, data.move_fps)
+
+
+func is_alive() -> bool:
+	return health > 0
+
+
+## Applies damage unless the player is invulnerable (just hit, god mode or dead).
+func take_damage(amount: int) -> void:
+	if not is_alive() or god_mode or _invulnerable_time > 0.0:
+		return
+	health = maxi(health - amount, 0)
+	_invulnerable_time = data.hurt_invulnerability
+	Events.player_health_changed.emit(health, data.max_health)
+	if health == 0:
+		_die()
+	else:
+		_flash()
+
+
+func _die() -> void:
+	set_physics_process(false)
+	velocity = Vector2.ZERO
+	_sprite.pause()
+	_sprite.modulate = DEAD_COLOR
+	Events.player_died.emit()
+
+
+func _flash() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_sprite.modulate = HURT_FLASH_COLOR
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_sprite, "modulate", Color.WHITE, data.hurt_invulnerability)
 
 
 ## Plays an animation in the current facing direction. When only the direction

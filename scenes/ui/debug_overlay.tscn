@@ -1,16 +1,17 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scenes/ui/fps_counter.gd" id="1_fps"]
+[ext_resource type="Script" path="res://scenes/ui/debug_overlay.gd" id="1_debug"]
 
-[node name="FpsCounter" type="CanvasLayer"]
+[node name="DebugOverlay" type="CanvasLayer"]
+process_mode = 3
 layer = 100
-script = ExtResource("1_fps")
+script = ExtResource("1_debug")
 
 [node name="Label" type="Label" parent="."]
 offset_left = 4.0
 offset_top = 2.0
-offset_right = 84.0
-offset_bottom = 16.0
+offset_right = 124.0
+offset_bottom = 60.0
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)

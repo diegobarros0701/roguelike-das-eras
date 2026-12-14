@@ -5,9 +5,17 @@ extends Resource
 ## Translation key of the character's name (see localization/translations.csv).
 @export var name_key: StringName = &""
 
+@export_group("Health")
+## Maximum health points.
+@export var max_health: int = 100
+## Seconds of invulnerability after taking a hit.
+@export var hurt_invulnerability: float = 0.5
+
 @export_group("Movement")
 ## Movement speed in pixels per second.
 @export var move_speed: float = 130.0
+## Radius of the body around the feet, in pixels. Enemies touching it deal damage.
+@export var body_radius: float = 8.0
 
 @export_group("Sprites")
 ## metadata.json of the character's PixelLab export.

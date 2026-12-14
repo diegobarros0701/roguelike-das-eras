@@ -1,0 +1,27 @@
+class_name EnemyData
+extends Resource
+## Tunable data of one enemy type. One .tres per enemy in res://data/enemies/.
+
+## Translation key of the enemy's name (see localization/translations.csv).
+@export var name_key: StringName = &""
+
+@export_group("Stats")
+## Maximum health points (used once weapons exist).
+@export var max_health: float = 10.0
+## Movement speed in pixels per second.
+@export var move_speed: float = 100.0
+## Damage dealt to the player on contact.
+@export var contact_damage: int = 5
+## Radius of the body around the feet, in pixels: used for contact with the
+## player and to keep enemies from piling on top of each other.
+@export var body_radius: float = 10.0
+
+@export_group("Sprites")
+## metadata.json of the enemy's PixelLab export.
+@export_file("*.json") var sprite_metadata_path: String = ""
+## Which state of the export to use (index in "states" of the metadata).
+@export var sprite_state_index: int = 0
+## PixelLab animation used while chasing the player.
+@export var move_animation: StringName = &"Running"
+## Frames per second of the move animation.
+@export var move_fps: float = 12.0
