@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scenes/levels/iso_ground.gd" id="2_ground"]
@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/codex.tres" id="13_codex"]
 [ext_resource type="Resource" path="res://data/wiki/wiki.tres" id="14_wiki"]
 [ext_resource type="Script" path="res://scenes/weapons/projectile_manager.gd" id="15_projectiles"]
+[ext_resource type="Script" path="res://scenes/vfx/pixel_effects.gd" id="16_effects"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="18_level_up"]
 
@@ -25,6 +26,8 @@ wiki = ExtResource("14_wiki")
 [node name="IsoGround" type="Node2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("2_ground")
 target = NodePath("../World/Player")
+
+[node name="GroundEffects" type="Node2D" parent="."]
 
 [node name="XpGems" type="Node2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("10_gems")
@@ -41,8 +44,13 @@ script = ExtResource("5_manager")
 target = NodePath("../Player")
 enemy_scene = ExtResource("6_enemy")
 
-[node name="Projectiles" type="Node2D" parent="."]
+[node name="Projectiles" type="Node2D" parent="." node_paths=PackedStringArray("ground_layer")]
 script = ExtResource("15_projectiles")
+ground_layer = NodePath("../GroundEffects")
+
+[node name="Effects" type="Node2D" parent="." node_paths=PackedStringArray("ground_layer")]
+script = ExtResource("16_effects")
+ground_layer = NodePath("../GroundEffects")
 
 [node name="EnemySpawner" type="Node" parent="." node_paths=PackedStringArray("manager", "target")]
 script = ExtResource("7_spawner")

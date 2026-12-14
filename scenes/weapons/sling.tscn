@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/weapons/sling.gd" id="1_sling"]
+[ext_resource type="Resource" path="res://data/vfx/sling_stone.tres" id="2_style"]
 
 [node name="Sling" type="Node2D"]
 script = ExtResource("1_sling")
+style = ExtResource("2_style")

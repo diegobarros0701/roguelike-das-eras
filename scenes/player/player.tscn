@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/characters/kaya.tres" id="2_kaya"]
+[ext_resource type="Script" path="res://scenes/player/camera_shake.gd" id="3_camera"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 8.0
@@ -20,5 +21,6 @@ centered = false
 shape = SubResource("CircleShape2D_feet")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+script = ExtResource("3_camera")
 offset = Vector2(0, -24)
 process_callback = 0

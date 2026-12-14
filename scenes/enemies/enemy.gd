@@ -3,11 +3,17 @@ extends Node2D
 ## Visual of one enemy. All logic (movement, health, damage) lives in
 ## EnemyManager; this node only draws the animated sprite. Reused via a pool.
 
-const HIT_FLASH_COLOR: Color = Color(1.0, 0.45, 0.45)
-const HIT_FLASH_TIME: float = 0.15
+## Above 1 brightens the sprite: light tones go white, the dark outline
+## stays visible, so the enemy flashes white without losing its shape.
+const HIT_FLASH_COLOR: Color = Color(3.0, 3.0, 3.0)
+const HIT_FLASH_TIME: float = 0.12
+## Recoil: pushed back quickly, then returns more slowly (seconds).
+const RECOIL_OUT_TIME: float = 0.05
+const RECOIL_BACK_TIME: float = 0.12
 
 var _data: EnemyData
 var _flash_tween: Tween
+var _recoil_tween: Tween
 var _sprite_set: PixelLabSpriteSet
 var _facing: StringName = &""
 
@@ -37,6 +43,9 @@ func activate(data: EnemyData, at: Vector2) -> void:
 func deactivate() -> void:
 	if _flash_tween != null:
 		_flash_tween.kill()
+	if _recoil_tween != null:
+		_recoil_tween.kill()
+	_sprite.position = Vector2.ZERO
 	hide()
 	_sprite.stop()
 
@@ -48,6 +57,20 @@ func flash() -> void:
 	_sprite.modulate = HIT_FLASH_COLOR
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_sprite, "modulate", Color.WHITE, HIT_FLASH_TIME)
+
+
+## Visual knockback: the sprite moves `distance` px along `direction` and
+## comes back. The enemy's real position (in EnemyManager) doesn't change.
+func recoil(direction: Vector2, distance: float) -> void:
+	if distance <= 0.0:
+		return
+	if _recoil_tween != null:
+		_recoil_tween.kill()
+	_recoil_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_recoil_tween.tween_property(_sprite, "position", direction * distance, RECOIL_OUT_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_recoil_tween.tween_property(_sprite, "position", Vector2.ZERO, RECOIL_BACK_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Turns the sprite to a direction, keeping the current point of the run cycle.

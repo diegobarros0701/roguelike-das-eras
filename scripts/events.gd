@@ -22,3 +22,5 @@ signal passive_changed(name_key: StringName, level: int)
 signal xp_collected(amount: int)
 ## XP or character level changed.
 signal experience_changed(current: int, required: int, level: int)
+## Asks the camera to shake; `amount` (0..1) adds up and fades quickly.
+signal screen_shake(amount: float)

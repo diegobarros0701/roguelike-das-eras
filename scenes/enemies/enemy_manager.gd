@@ -164,6 +164,12 @@ func id_of(index: int) -> int:
 	return _ids[index]
 
 
+## Visual knockback of the enemy at `index` (its position doesn't change).
+func recoil(index: int, direction: Vector2, distance: float) -> void:
+	if index < count:
+		_visuals[index].recoil(direction, distance)
+
+
 ## Damages the enemies at the given indices. Enemies whose health runs out are
 ## removed (Events.enemy_killed is emitted for each one). Indices from earlier
 ## queries are invalid after this call.

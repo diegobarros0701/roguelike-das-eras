@@ -226,6 +226,14 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 | 5 | 12 | 1,0 s | 3 | 2 |
 | 6 | 15 | 0,9 s | 4 | 3 |
 
+**Visual da Funda (teste de espetáculo, só com recursos do Godot).** Paleta da Pedra: cinzas, marrons e ocre, nada neon. Tudo em blocos do tamanho do pixel do jogo. Valores em `data/vfx/sling_stone.tres`.
+
+- **Arremesso:** antes de cada disparo, a funda gira acima da cabeça da Kaya por 0,15 s. As pedras saem no fim do giro (a recarga não muda).
+- **Voo:** pedra irregular girando, num arco leve de altura, com a sombra separada no chão e um rastro curto de poeira.
+- **Impacto:** o inimigo pisca em branco e recua um pouco (só visual); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
+- **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
+- **Progressão:** pedras e fragmentos maiores a cada nível; no nível 6, um brilho ocre pulsante, uma rachadura no chão que some com o tempo e uma leve tremida de tela.
+
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 
 | Armas | Fusão | Como funciona |
