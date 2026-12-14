@@ -158,25 +158,30 @@ Artigos escritos até agora: Experiência e níveis, Mira, Projéteis e ricochet
 
 ## Escopo do MVP (protótipo)
 
-O protótipo responde a uma única pergunta: trocar de era e combinar habilidades de eras diferentes é divertido? Ele usa só 2 eras para manter o escopo pequeno, então o portal ainda não oferece escolha. A escolha entre portais entra no vertical slice, com 3 eras ou mais.
+O protótipo responde a uma única pergunta: trocar de era e combinar habilidades de eras diferentes é divertido? Para chegar a essa resposta o quanto antes, ele foca no menor conjunto que exercita esse ciclo: **duas armas de eras diferentes, a fusão delas e a troca de era**. Ele usa só 2 eras, então o portal ainda não oferece escolha. A escolha entre portais entra no vertical slice, com 3 eras ou mais.
 
 **Entra no protótipo**
 
-- [ ] 1 personagem jogável, com movimento e ataques automáticos
+- [x] 1 personagem jogável, com movimento e ataques automáticos
+- [x] XP, level up com escolha de 1 entre 3
 - [ ] 2 eras: Pedra e Tecnologia (o maior contraste possível)
-- [ ] 3 armas e 3 passivas por era
-- [ ] 2 fusões entre as duas eras
-- [ ] 2 a 3 tipos de inimigo comum por era e 1 elite
-- [ ] XP, level up com escolha de 1 entre 3
-- [ ] 1 chefe simples por era; ao derrotá-lo, abre o portal para a outra era
+- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto)
+- [ ] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
+- [ ] 1 fusão: Lança + Laser = Lança de plasma
+- [ ] Passivas: as já prontas (Pele grossa, Força bruta, Botas) e pelo menos 1 da Tecnologia para o level up dessa era ter o que oferecer
+- [ ] Inimigos: o Lobo na Pedra e 1 inimigo comum provisório na Tecnologia (forma simples, sem sprite)
 - [ ] Morte, tela de resultado e reiniciar
 - [ ] Câmera isométrica com arte provisória (formas simples ou assets gratuitos em pixel art)
+
+**Depois do núcleo validado** (ainda dentro do protótipo, se o núcleo for divertido): as outras armas e passivas das duas eras (Clava, Drone, Pulso EMP, Instinto, Escudo de energia, Trevo...), a segunda fusão (Funda + Drone), mais tipos de inimigo e elites, e os chefes de era abrindo o portal.
 
 **Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final, arte final, eras intermediárias, personagens jogáveis diferentes, a tela da wiki (os artigos já são escritos, mas ainda não aparecem no jogo), desbloqueio de artigos por descoberta e busca na wiki.
 
 ## Conteúdo do protótipo
 
-A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfrenta o chefe, passa pelo portal para a Tecnologia e termina ao derrotar o segundo chefe. Cada era tem 3 armas com papéis diferentes (linha, projétil automático, área), então o jogador sente a troca de estilo.
+A run do protótipo começa na Pedra. Depois de cerca de 5 minutos (ajustável), aparece um portal; ao entrar nele, o jogador vai para a Tecnologia, levando as armas e passivas que já tem, e segue até morrer. O chefe de cada era, e a vitória ao derrotar o último, entram depois do núcleo validado (ver "Escopo do MVP").
+
+As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **No núcleo do protótipo entram só** a Lança, a Funda, o Laser, a Lança de plasma, as passivas já prontas e 1 passiva da Tecnologia, o Lobo e 1 inimigo provisório da Tecnologia. O resto fica para depois. Cada era terá 3 armas com papéis diferentes (linha, projétil automático, área), para o jogador sentir a troca de estilo.
 
 **Armas** (nível máximo 6; o jogador tem 4 espaços para 6 armas)
 
@@ -366,7 +371,7 @@ São quatro fases sem datas fixas, porque o ritmo é livre. Cada uma termina num
 3. Demo e Steam         -> [demo bem recebida?] ->
 4. Lançamento
 
-1. Protótipo: 2 eras e 2 chefes, fusões básicas, teste de arte com IA
+1. Protótipo: 2 eras, troca de era por portal, 1 fusão (depois: chefes e mais fusões), teste de arte com IA
 2. Vertical slice: 3 eras, chefes, portais; arte e som próprios; meta-progressão
 3. Demo e Steam: página na Steam, demo pública, ouvir jogadores
 4. Lançamento: todas as eras, polimento, Early Access ou 1.0
@@ -379,4 +384,4 @@ O portão mais importante é o primeiro. Se o protótipo com 2 eras não for div
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
-- [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar no passo 7.)
+- [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar ao testar a troca de era.)

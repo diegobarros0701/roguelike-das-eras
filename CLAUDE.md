@@ -75,10 +75,10 @@ docs/
 2. Inimigos que nascem fora da tela e perseguem o jogador; colisão e dano; morte do jogador
 3. Uma arma automática (a Lança)
 4. XP que cai dos inimigos, barra de XP, level up com escolha de 1 entre 3
-5. As outras armas e passivas das eras Pedra e Tecnologia (ver "Conteúdo do protótipo")
-6. Fusão: duas armas no nível 6 viram uma nova e liberam um espaço
-7. Chefe da era, portal e troca de era (Pedra -> Tecnologia)
-8. Tela de resultado e reiniciar
+5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) e o Laser
+6. Fusão: Lança + Laser no nível 6 viram a Lança de plasma e liberam um espaço
+7. Tela de resultado e reiniciar
+8. Depois do núcleo validado: as outras armas, passivas e inimigos das duas eras, e os chefes abrindo o portal (ver "Escopo do MVP" no GDD)
 
 ## Câmera e visão
 
