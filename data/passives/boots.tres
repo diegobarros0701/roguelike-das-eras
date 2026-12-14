@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PassiveData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/passive_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+name_key = &"PASSIVE_BOOTS_NAME"
+description_key = &"PASSIVE_BOOTS_DESC"
+era = &"universal"
+stat = 2
+values = Array[float]([8.0, 16.0, 24.0, 32.0, 40.0])

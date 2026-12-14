@@ -171,14 +171,24 @@ A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfren
 
 | Era | Arma | Como funciona | Ao subir de nível |
 | --- | --- | --- | --- |
-| Pedra | Lança | Estocada em linha na direção do movimento | Mais alcance; passa a perfurar inimigos |
+| Pedra | Lança | Estocada em linha na direção da mira | Mais alcance; passa a perfurar inimigos |
 | Pedra | Funda | Arremessa uma pedra no inimigo mais próximo | Mais pedras por disparo; ricochete |
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
 | Tecnologia | Laser | Feixe contínuo em linha reta que atravessa inimigos | Feixe mais longo e mais grosso |
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
 | Tecnologia | Pulso EMP | Onda circular periódica que causa dano e atordoa | Raio maior; atordoamento mais longo |
 
-**Níveis da Lança** (valores iniciais, ajustáveis em `data/weapons/spear.tres`). A estocada sai na direção do último movimento e acerta os inimigos em linha, do mais próximo ao mais distante; "perfuração" é quantos inimigos uma estocada atravessa.
+**Mira das armas** (vale para todas as armas que atacam numa direção)
+
+| Situação | Para onde a arma mira |
+| --- | --- |
+| Botão esquerdo do mouse segurado | Na direção do mouse (com o ataque automático ligado ou desligado) |
+| Ataque automático ligado (padrão) | No inimigo mais próximo, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando |
+| Ataque automático desligado | Para onde a Kaya está olhando (a direção do último movimento) |
+
+A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`.
+
+**Níveis da Lança** (valores iniciais, ajustáveis em `data/weapons/spear.tres`). A estocada sai na direção da mira (ver "Mira das armas") e acerta os inimigos em linha, do mais próximo ao mais distante; "perfuração" é quantos inimigos uma estocada atravessa.
 
 | Nível | Dano | Recarga | Alcance | Perfuração |
 | --- | --- | --- | --- | --- |
@@ -196,7 +206,7 @@ A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfren
 | Lança + Laser | Lança de plasma | Cada estocada dispara um feixe que atravessa a tela |
 | Funda + Drone | Drone de pedregulhos | Drones disparam pedras que ricocheteiam entre inimigos |
 
-**Passivas** (3 por era e 2 universais; níveis a definir, sugestão de 5)
+**Passivas** (3 por era e 2 universais; 5 níveis cada)
 
 | Origem | Passiva | Efeito |
 | --- | --- | --- |
@@ -208,6 +218,14 @@ A run do protótipo tem 2 etapas de cerca de 5 minutos: começa na Pedra, enfren
 | Tecnologia | Ímã | Maior alcance de coleta de XP |
 | Universal | Botas | Mais velocidade de movimento |
 | Universal | Trevo | Mais chance de opções raras no level up |
+
+Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajustáveis em `data/passives/`): Pele grossa +20 → +100 de vida máxima (o ganho também cura); Força bruta +10% → +50% de dano em todas as armas; Botas +8% → +40% de velocidade.
+
+**XP e level up (protótipo)**
+
+- Cada inimigo solta uma gema de XP ao morrer (lobo: 1 XP). Gemas a até 40 px da Kaya voam até ela e são coletadas; as outras ficam no chão.
+- XP para o próximo nível: 5 no nível 1, e +6 a cada nível (5, 11, 17, 23...). Valores em `data/leveling.tres`.
+- O jogo pausa e oferece 3 opções sorteadas entre: armas e passivas **novas da era atual** (e passivas universais) e **níveis a mais de qualquer item que o jogador já tem**, de qualquer era. Itens no nível máximo e itens novos com os espaços cheios (4 armas, 3 passivas) não aparecem.
 
 **Inimigos**
 
@@ -339,3 +357,4 @@ O portão mais importante é o primeiro. Se o protótipo com 2 eras não for div
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
+- [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar no passo 7.)

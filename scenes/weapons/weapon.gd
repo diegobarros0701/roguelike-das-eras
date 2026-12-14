@@ -24,8 +24,32 @@ func _ready() -> void:
 		push_error("Weapon %s found no EnemyManager" % data.name_key)
 
 
+## Direction of the next attack, from the player's position:
+## 1. holding the mouse button: toward the mouse;
+## 2. auto aim on: toward the closest enemy (if any is in range);
+## 3. otherwise: where the player is looking.
+func attack_direction() -> Vector2:
+	var origin: Vector2 = player.global_position
+	if Input.is_action_pressed(&"aim_with_mouse"):
+		var to_mouse: Vector2 = player.get_global_mouse_position() - origin
+		if not to_mouse.is_zero_approx():
+			return to_mouse.normalized()
+	if player.auto_aim:
+		var nearest: int = enemies.query_nearest(origin, player.data.auto_aim_range)
+		if nearest != -1:
+			var to_enemy: Vector2 = enemies.position_of(nearest) - origin
+			if not to_enemy.is_zero_approx():
+				return to_enemy.normalized()
+	return player.facing_direction
+
+
 func stats() -> WeaponLevel:
 	return data.level_stats(level)
+
+
+## Final damage of one hit: the level's damage times the player's multiplier.
+func damage_of(current: WeaponLevel) -> float:
+	return current.damage * player.damage_multiplier()
 
 
 func can_level_up() -> bool:

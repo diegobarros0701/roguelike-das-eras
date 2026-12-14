@@ -4,6 +4,8 @@ extends Resource
 
 ## Translation key of the weapon's name (see localization/translations.csv).
 @export var name_key: StringName = &""
+## Translation key of the weapon's description (shown on level up cards).
+@export var description_key: StringName = &""
 ## Era the weapon belongs to (e.g. "stone", "technology").
 @export var era: StringName = &""
 ## Scene with the weapon's behavior (a script that extends Weapon).

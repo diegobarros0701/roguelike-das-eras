@@ -6,6 +6,8 @@ extends Node
 signal player_health_changed(current: int, maximum: int)
 ## The player's health reached zero.
 signal player_died
+## Auto aim was turned on or off.
+signal auto_aim_changed(enabled: bool)
 ## Debug: invulnerability toggled.
 signal player_god_mode_changed(enabled: bool)
 ## The number of active enemies changed.
@@ -14,3 +16,9 @@ signal enemy_count_changed(count: int)
 signal enemy_killed(at: Vector2, data: EnemyData)
 ## A weapon was added or changed level.
 signal weapon_changed(name_key: StringName, level: int)
+## A passive was added or changed level.
+signal passive_changed(name_key: StringName, level: int)
+## The player picked up XP gems worth `amount`.
+signal xp_collected(amount: int)
+## XP or character level changed.
+signal experience_changed(current: int, required: int, level: int)

@@ -1,7 +1,7 @@
 class_name Spear
 extends Weapon
-## Lança: a quick thrust in a straight line, in the direction the player is
-## facing. Hits the first `pierce` enemies along the line, closest first.
+## Lança: a quick thrust in a straight line toward Weapon.attack_direction().
+## Hits the first `pierce` enemies along the line, closest first.
 ## The thrust effect is a placeholder shape drawn in code.
 
 ## Height of the hands above the feet, where the thrust effect starts.
@@ -17,12 +17,12 @@ var _thrust_width: float = 0.0
 
 
 func _attack(current: WeaponLevel) -> void:
-	var direction: Vector2 = player.aim_direction
+	var direction: Vector2 = attack_direction()
 	var origin: Vector2 = player.global_position
 	var hits: PackedInt32Array = enemies.query_line(origin, origin + direction * current.reach, current.width * 0.5)
 	if hits.size() > current.pierce:
 		hits.resize(current.pierce)
-	enemies.apply_damage(hits, current.damage)
+	enemies.apply_damage(hits, damage_of(current))
 
 	_thrust_left = THRUST_TIME
 	_thrust_direction = direction

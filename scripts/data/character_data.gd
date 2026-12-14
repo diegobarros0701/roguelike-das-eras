@@ -16,6 +16,10 @@ extends Resource
 @export var move_speed: float = 130.0
 ## Radius of the body around the feet, in pixels. Enemies touching it deal damage.
 @export var body_radius: float = 8.0
+## XP gems closer than this (in pixels) fly to the character.
+@export var pickup_radius: float = 40.0
+## With auto aim on, weapons aim at the closest enemy within this distance (px).
+@export var auto_aim_range: float = 320.0
 
 @export_group("Weapons")
 ## Weapon the character starts the run with.

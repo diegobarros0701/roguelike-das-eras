@@ -15,6 +15,8 @@ extends Resource
 ## Radius of the body around the feet, in pixels: used for contact with the
 ## player and to keep enemies from piling on top of each other.
 @export var body_radius: float = 10.0
+## XP dropped on death.
+@export var xp_value: int = 1
 
 @export_group("Sprites")
 ## metadata.json of the enemy's PixelLab export.

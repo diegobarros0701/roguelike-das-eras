@@ -10,7 +10,7 @@ var _health: int = 0
 var _max_health: int = 0
 var _god_mode: bool = false
 var _kills: int = 0
-## Weapon name key -> level, in the order the weapons were added.
+## Weapon or passive name key -> level, in the order they were added.
 var _weapons: Dictionary[StringName, int] = {}
 
 @onready var _label: Label = $Label
@@ -26,6 +26,7 @@ func _ready() -> void:
 	Events.player_god_mode_changed.connect(_on_player_god_mode_changed)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.weapon_changed.connect(_on_weapon_changed)
+	Events.passive_changed.connect(_on_weapon_changed)
 
 
 func _process(_delta: float) -> void:

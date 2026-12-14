@@ -123,6 +123,24 @@ func query_line(from: Vector2, to: Vector2, half_width: float) -> PackedInt32Arr
 	return result
 
 
+## Index of the enemy closest to `center` within `max_radius`, or -1.
+## Searches growing circles, so a close enemy is found without scanning far.
+func query_nearest(center: Vector2, max_radius: float) -> int:
+	var radius: float = minf(64.0, max_radius)
+	while true:
+		var best: int = -1
+		var best_distance: float = INF
+		for index: int in query_radius(center, radius):
+			var distance: float = center.distance_squared_to(_positions[index])
+			if distance < best_distance:
+				best_distance = distance
+				best = index
+		if best != -1 or radius >= max_radius:
+			return best
+		radius = minf(radius * 2.0, max_radius)
+	return -1
+
+
 func position_of(index: int) -> Vector2:
 	return _positions[index]
 

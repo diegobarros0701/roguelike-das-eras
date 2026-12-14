@@ -6,6 +6,7 @@ const DEBUG_HORDE_SIZE: int = 500
 
 @onready var _player: Player = $World/Player
 @onready var _spawner: EnemySpawner = $EnemySpawner
+@onready var _leveling: LevelingSystem = $LevelingSystem
 
 
 func _ready() -> void:
@@ -21,3 +22,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		_player.god_mode = not _player.god_mode
 	elif event.is_action_pressed(&"debug_level_up"):
 		_player.debug_level_up_weapons()
+	elif event.is_action_pressed(&"debug_gain_level"):
+		_leveling.debug_gain_level()
