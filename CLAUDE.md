@@ -1,0 +1,106 @@
+# Roguelike das Eras — instruções para o Claude Code
+
+## Sobre o projeto
+
+Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must Die) para PC, com a temática de Eras: o jogador atravessa eras da humanidade (Pedra, Fogo, Metal, Pólvora, Tecnologia...), cada uma com armas, passivas e inimigos próprios, e combina habilidades de eras diferentes em fusões.
+
+- **O design completo está em `docs/GDD.md`.** Ele é a fonte da verdade para regras, números e escopo. Leia a seção relevante antes de implementar qualquer sistema.
+- **Fase atual: protótipo.** O único objetivo é responder "trocar de era e combinar habilidades é divertido?". O escopo está em `docs/GDD.md`, nas seções "Escopo do MVP" e "Conteúdo do protótipo". Não implemente nada que esteja em "Fica de fora por enquanto" sem eu pedir.
+
+## Sobre mim
+
+- Sou desenvolvedor web e é meu primeiro projeto sério de jogo. Já brinquei com Unity e Godot há anos, mas não domino nenhum dos dois.
+- Explique decisões específicas de Godot (nós, cenas, sinais, recursos) em poucas linhas quando aparecerem pela primeira vez. Não precisa explicar programação em geral.
+- Respostas em português.
+
+## Engine e convenções
+
+- **Godot 4** (versão estável mais recente), **2D**, **GDScript** com tipagem estática (`var speed: float = 120.0`, `func take_damage(amount: int) -> void`).
+- Nomes: `snake_case` para arquivos, variáveis e funções; `PascalCase` para `class_name` e nomes de nós.
+- Uma cena por entidade (jogador, inimigo, arma, projétil, pickup de XP). Comunicação entre sistemas por **sinais**, evitando referências diretas entre cenas distantes.
+- **Dados fora do código.** Dano, vida, velocidade, recarga, níveis de armas, ondas de inimigos e eras ficam em **Resources** (`.tres`) com scripts `class_name` próprios (`WeaponData`, `PassiveData`, `EnemyData`, `EraData`). Eu ajusto o balanceamento editando esses arquivos, sem mexer em código.
+- Nada de assets pagos. Onde ainda não houver sprite, use formas simples (círculos, quadrados coloridos, `Polygon2D`) como placeholder.
+
+## Rodando o Godot (ambiente: tudo no Windows)
+
+- O Claude Code roda no Windows (app desktop, com PowerShell e Git Bash). O projeto fica em `C:\Users\Diego Barros\Documents\Godot\Projects\roguelike-das-eras`.
+- Executável do Godot 4.8: `C:\Godot\Godot_v4.8-stable_win64_console.exe` (no Git Bash: `/c/Godot/Godot_v4.8-stable_win64_console.exe`). Use sempre a versão `_console.exe`, que imprime a saída no terminal. O editor usa a versão sem `_console`, na mesma pasta.
+- Depois de cada mudança, verifique se o projeto abre sem erros de script, rodando o Godot pela linha de comando (por exemplo, `--headless` para checagens rápidas), e leia o log antes de me pedir para testar.
+- Use uma única instalação do Godot para o projeto (esta), para não bagunçar a pasta de cache `.godot/`.
+- Git pelo Git for Windows (não pelo WSL), para não alternar dois Gits no mesmo repositório. O `.gitattributes` com `* text=auto eol=lf` mantém os fins de linha consistentes.
+- `.gitignore`: ignore a pasta `.godot/` (cache que o Godot recria). Os arquivos `.import` ao lado dos PNGs devem ser commitados.
+- Para o teste de jogabilidade, sou eu quem joga: diga o que testar e o que esperar.
+
+## Estrutura de pastas
+
+```
+res://
+  assets/
+    sprites/
+      characters/Kaya/      # export do PixelLab: metadata.json + Base/ (rotations, animations)
+      enemies/Wolf/
+    audio/
+  data/                     # Resources .tres: weapons/, passives/, enemies/, eras/
+  scenes/
+    player/  enemies/  weapons/  pickups/  ui/  levels/
+  scripts/                  # scripts compartilhados e autoloads
+docs/
+  GDD.md
+```
+
+## Como trabalhamos
+
+1. **Um passo pequeno e jogável por vez.** Ao terminar cada passo, o jogo precisa abrir e rodar. Diga exatamente o que eu devo testar e o que esperar.
+2. **Não avance para o próximo passo sem eu confirmar** que o atual funciona.
+3. **Commit no Git a cada passo que funcionar**, com mensagem curta em português descrevendo o que mudou.
+4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
+5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem.
+6. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
+
+## Ordem do protótipo
+
+1. Personagem se movendo (WASD) com câmera seguindo, chão isométrico simples
+2. Inimigos que nascem fora da tela e perseguem o jogador; colisão e dano; morte do jogador
+3. Uma arma automática (a Lança)
+4. XP que cai dos inimigos, barra de XP, level up com escolha de 1 entre 3
+5. As outras armas e passivas das eras Pedra e Tecnologia (ver "Conteúdo do protótipo")
+6. Fusão: duas armas no nível 6 viram uma nova e liberam um espaço
+7. Chefe da era, portal e troca de era (Pedra -> Tecnologia)
+8. Tela de resultado e reiniciar
+
+## Câmera e visão
+
+- Visão **isométrica com câmera alta**, como em Death Must Die, Hades e Path of Exile.
+- O chão usa `TileMapLayer` com tiles isométricos (losango 2:1). No começo pode ser uma grade simples desenhada por código ou tiles placeholder.
+- O movimento do jogador é livre (8 direções pelo teclado); o sprite mostra a direção mais próxima entre as disponíveis.
+- O ordenamento de profundidade usa `y_sort_enabled`, para personagens mais abaixo na tela aparecerem na frente.
+
+## Sprites (gerados no PixelLab)
+
+- Pixel art: em Project Settings, `rendering/textures/canvas_textures/default_texture_filter = Nearest`. Use escala inteira na tela (2x, 3x...) para os pixels não deformarem.
+- Os arquivos vêm do export do PixelLab, cada personagem com um `metadata.json` que lista todas as poses e quadros. Leia o `metadata.json` em vez de supor nomes ou quantidades. Mantenha a estrutura de pastas do export como veio; não renomeie nem reorganize os arquivos.
+- **Como o PixelLab organiza:** personagem → *states* (versões visuais, listadas em `"states"` no metadata) → rotações e animações de cada state.
+  - A pasta `Base/` é o **state-base** do personagem. O código deve pegar o nome do state (`"folder"`) no metadata, não fixar "Base" no código.
+  - As `rotations/` do state são poses estáticas de referência (uma por direção, 64×64). As animações ficam em `animations/<Nome>/<direção>/frame_NNN.png`.
+  - Os nomes das animações podem ser renomeados por mim no export (pasta e `metadata.json` juntos), como foi feito com `Idle`. O código lê os nomes do metadata e liga cada estado do jogo (parado, em movimento) a um nome de animação num único lugar.
+  - Futuramente pode haver mais states (por exemplo, a Kaya com visual de outra era). Cada state terá o mesmo conjunto de animações; trocar de state é trocar de conjunto de animações.
+- **Kaya** (personagem jogável), em `assets/sprites/characters/Kaya/`:
+  - Parada (`Base/animations/Idle/`): respiração, 9 quadros por direção, 8 direções.
+  - Andar (`Base/animations/Walking/`): 8 quadros por direção, 8 direções.
+  - Correr (`Base/animations/Running/`): 8 quadros por direção, 8 direções.
+  - Telas das animações: 92×92, exceto 88×88 em north-east e north-west (em Running, só north-east).
+  - O jogo não terá mecânica de correr (velocidade única, como em survivors). Comece com andar para o movimento; depois do passo 1 vou testar se andar ou correr combina melhor com a velocidade da Kaya. Deixe fácil trocar qual animação é usada para "em movimento".
+- **Lobo** (inimigo comum da Pedra), em `assets/sprites/enemies/Wolf/`:
+  - Parado (`Base/animations/Idle/`) e correr (`Base/animations/Running/`): 8 direções, 8 quadros cada, telas de 84×84 ou 88×88 conforme a direção.
+  - Está grande demais em relação à Kaya; isso será resolvido depois. Não ajuste a escala dele por código sem eu pedir.
+- **Alinhamento:** as telas têm tamanhos diferentes entre rotações (64) e animações (84 a 92), e entre direções (84, 88, 92). Alinhe tudo por um ponto fixo nos pés: calcule um offset por animação e direção a partir da linha dos pés (o ponto mais baixo típico dos quadros), e não quadro a quadro, para preservar o balanço natural da passada.
+- Animações a **10–12 quadros por segundo** (as prévias do PixelLab rodam mais devagar).
+- Direções nos arquivos: `south`, `south-east`, `east`, `north-east`, `north`, `north-west`, `west`, `south-west`. Talvez o jogo use só 4 diagonais no futuro; deixe o código preparado para trocar a quantidade de direções num lugar só.
+- Monte as animações com `AnimatedSprite2D` + `SpriteFrames`, uma animação por estado e direção (por exemplo `walk_south_east`).
+
+## Desempenho
+
+O gênero chega a centenas de inimigos na tela. Desde o passo 2:
+- movimento de inimigos simples (seguir o jogador em linha reta, sem pathfinding);
+- reaproveitar inimigos, projéteis e pickups de XP (pool) em vez de criar e destruir a todo momento;
+- colisão leve. Se o desempenho cair, me avise e proponha alternativas antes de reescrever.

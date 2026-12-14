@@ -1,0 +1,201 @@
+{
+  "group_id": "c18758f3-fa06-4718-bfd7-ac439e07f11b",
+  "states": [
+    {
+      "character": {
+        "id": "9e0c6224-7836-45d6-bd91-1c0df54cb08a",
+        "name": "Base",
+        "prompt": "A lean, hungry prehistoric wolf on four legs, slightly stylized proportions with a large head and big paws. Shaggy grey-brown fur, with a darker stripe along the back and a light cream-grey muzzle, chest and belly. Thick ruff of fur around the neck. Glowing yellow eyes, bared white fangs, ears pinned back. Low, hunched, aggressive stance, ready to pounce. Long bushy tail. Colors: greys, browns and cream, with the yellow eyes as the brightest detail. Clean, readable silhouette.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "dog",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-14T05:18:33.395905+00:00"
+      },
+      "folder": "Base",
+      "frames": {
+        "rotations": {
+          "south": "Base/rotations/south.png",
+          "south-east": "Base/rotations/south-east.png",
+          "east": "Base/rotations/east.png",
+          "north-east": "Base/rotations/north-east.png",
+          "north": "Base/rotations/north.png",
+          "north-west": "Base/rotations/north-west.png",
+          "west": "Base/rotations/west.png",
+          "south-west": "Base/rotations/south-west.png"
+        },
+        "animations": {
+          "Running": {
+            "north-east": [
+              "Base/animations/Running/north-east/frame_000.png",
+              "Base/animations/Running/north-east/frame_001.png",
+              "Base/animations/Running/north-east/frame_002.png",
+              "Base/animations/Running/north-east/frame_003.png",
+              "Base/animations/Running/north-east/frame_004.png",
+              "Base/animations/Running/north-east/frame_005.png",
+              "Base/animations/Running/north-east/frame_006.png",
+              "Base/animations/Running/north-east/frame_007.png"
+            ],
+            "east": [
+              "Base/animations/Running/east/frame_000.png",
+              "Base/animations/Running/east/frame_001.png",
+              "Base/animations/Running/east/frame_002.png",
+              "Base/animations/Running/east/frame_003.png",
+              "Base/animations/Running/east/frame_004.png",
+              "Base/animations/Running/east/frame_005.png",
+              "Base/animations/Running/east/frame_006.png",
+              "Base/animations/Running/east/frame_007.png"
+            ],
+            "south-west": [
+              "Base/animations/Running/south-west/frame_000.png",
+              "Base/animations/Running/south-west/frame_001.png",
+              "Base/animations/Running/south-west/frame_002.png",
+              "Base/animations/Running/south-west/frame_003.png",
+              "Base/animations/Running/south-west/frame_004.png",
+              "Base/animations/Running/south-west/frame_005.png",
+              "Base/animations/Running/south-west/frame_006.png",
+              "Base/animations/Running/south-west/frame_007.png"
+            ],
+            "north-west": [
+              "Base/animations/Running/north-west/frame_000.png",
+              "Base/animations/Running/north-west/frame_001.png",
+              "Base/animations/Running/north-west/frame_002.png",
+              "Base/animations/Running/north-west/frame_003.png",
+              "Base/animations/Running/north-west/frame_004.png",
+              "Base/animations/Running/north-west/frame_005.png",
+              "Base/animations/Running/north-west/frame_006.png",
+              "Base/animations/Running/north-west/frame_007.png"
+            ],
+            "west": [
+              "Base/animations/Running/west/frame_000.png",
+              "Base/animations/Running/west/frame_001.png",
+              "Base/animations/Running/west/frame_002.png",
+              "Base/animations/Running/west/frame_003.png",
+              "Base/animations/Running/west/frame_004.png",
+              "Base/animations/Running/west/frame_005.png",
+              "Base/animations/Running/west/frame_006.png",
+              "Base/animations/Running/west/frame_007.png"
+            ],
+            "north": [
+              "Base/animations/Running/north/frame_000.png",
+              "Base/animations/Running/north/frame_001.png",
+              "Base/animations/Running/north/frame_002.png",
+              "Base/animations/Running/north/frame_003.png",
+              "Base/animations/Running/north/frame_004.png",
+              "Base/animations/Running/north/frame_005.png",
+              "Base/animations/Running/north/frame_006.png",
+              "Base/animations/Running/north/frame_007.png"
+            ],
+            "south-east": [
+              "Base/animations/Running/south-east/frame_000.png",
+              "Base/animations/Running/south-east/frame_001.png",
+              "Base/animations/Running/south-east/frame_002.png",
+              "Base/animations/Running/south-east/frame_003.png",
+              "Base/animations/Running/south-east/frame_004.png",
+              "Base/animations/Running/south-east/frame_005.png",
+              "Base/animations/Running/south-east/frame_006.png",
+              "Base/animations/Running/south-east/frame_007.png"
+            ],
+            "south": [
+              "Base/animations/Running/south/frame_000.png",
+              "Base/animations/Running/south/frame_001.png",
+              "Base/animations/Running/south/frame_002.png",
+              "Base/animations/Running/south/frame_003.png",
+              "Base/animations/Running/south/frame_004.png",
+              "Base/animations/Running/south/frame_005.png",
+              "Base/animations/Running/south/frame_006.png",
+              "Base/animations/Running/south/frame_007.png"
+            ]
+          },
+          "Idle": {
+            "south": [
+              "Base/animations/Idle/south/frame_000.png",
+              "Base/animations/Idle/south/frame_001.png",
+              "Base/animations/Idle/south/frame_002.png",
+              "Base/animations/Idle/south/frame_003.png",
+              "Base/animations/Idle/south/frame_004.png",
+              "Base/animations/Idle/south/frame_005.png",
+              "Base/animations/Idle/south/frame_006.png",
+              "Base/animations/Idle/south/frame_007.png"
+            ],
+            "east": [
+              "Base/animations/Idle/east/frame_000.png",
+              "Base/animations/Idle/east/frame_001.png",
+              "Base/animations/Idle/east/frame_002.png",
+              "Base/animations/Idle/east/frame_003.png",
+              "Base/animations/Idle/east/frame_004.png",
+              "Base/animations/Idle/east/frame_005.png",
+              "Base/animations/Idle/east/frame_006.png",
+              "Base/animations/Idle/east/frame_007.png"
+            ],
+            "north-west": [
+              "Base/animations/Idle/north-west/frame_000.png",
+              "Base/animations/Idle/north-west/frame_001.png",
+              "Base/animations/Idle/north-west/frame_002.png",
+              "Base/animations/Idle/north-west/frame_003.png",
+              "Base/animations/Idle/north-west/frame_004.png",
+              "Base/animations/Idle/north-west/frame_005.png",
+              "Base/animations/Idle/north-west/frame_006.png",
+              "Base/animations/Idle/north-west/frame_007.png"
+            ],
+            "north-east": [
+              "Base/animations/Idle/north-east/frame_000.png",
+              "Base/animations/Idle/north-east/frame_001.png",
+              "Base/animations/Idle/north-east/frame_002.png",
+              "Base/animations/Idle/north-east/frame_003.png",
+              "Base/animations/Idle/north-east/frame_004.png",
+              "Base/animations/Idle/north-east/frame_005.png",
+              "Base/animations/Idle/north-east/frame_006.png",
+              "Base/animations/Idle/north-east/frame_007.png"
+            ],
+            "south-east": [
+              "Base/animations/Idle/south-east/frame_000.png",
+              "Base/animations/Idle/south-east/frame_001.png",
+              "Base/animations/Idle/south-east/frame_002.png",
+              "Base/animations/Idle/south-east/frame_003.png",
+              "Base/animations/Idle/south-east/frame_004.png",
+              "Base/animations/Idle/south-east/frame_005.png",
+              "Base/animations/Idle/south-east/frame_006.png",
+              "Base/animations/Idle/south-east/frame_007.png"
+            ],
+            "north": [
+              "Base/animations/Idle/north/frame_000.png",
+              "Base/animations/Idle/north/frame_001.png",
+              "Base/animations/Idle/north/frame_002.png",
+              "Base/animations/Idle/north/frame_003.png",
+              "Base/animations/Idle/north/frame_004.png",
+              "Base/animations/Idle/north/frame_005.png",
+              "Base/animations/Idle/north/frame_006.png",
+              "Base/animations/Idle/north/frame_007.png"
+            ],
+            "south-west": [
+              "Base/animations/Idle/south-west/frame_000.png",
+              "Base/animations/Idle/south-west/frame_001.png",
+              "Base/animations/Idle/south-west/frame_002.png",
+              "Base/animations/Idle/south-west/frame_003.png",
+              "Base/animations/Idle/south-west/frame_004.png",
+              "Base/animations/Idle/south-west/frame_005.png",
+              "Base/animations/Idle/south-west/frame_006.png",
+              "Base/animations/Idle/south-west/frame_007.png"
+            ],
+            "west": [
+              "Base/animations/Idle/west/frame_000.png",
+              "Base/animations/Idle/west/frame_001.png",
+              "Base/animations/Idle/west/frame_002.png",
+              "Base/animations/Idle/west/frame_003.png",
+              "Base/animations/Idle/west/frame_004.png",
+              "Base/animations/Idle/west/frame_005.png",
+              "Base/animations/Idle/west/frame_006.png",
+              "Base/animations/Idle/west/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-14T08:46:58.905437"
+}
