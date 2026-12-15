@@ -1,7 +1,7 @@
 class_name PixelEffects
 extends Node2D
 ## Owns every short-lived visual effect: pixel particles (dust, fragments,
-## sparks) and ground cracks. Same pattern as the other managers: state in
+## sparks), ground cracks and damage numbers. Same pattern as the other managers: state in
 ## flat arrays, one loop per frame, everything drawn by this node (particles,
 ## above the characters) and by `ground_layer` (cracks, under them).
 ##
@@ -13,6 +13,9 @@ extends Node2D
 ## Group used by weapons and managers to find this node.
 const GROUP: StringName = &"pixel_effects"
 const MAX_PARTICLES: int = 4000
+## Above this many live particles, new bursts emit half as many: when lots of
+## things explode at once, each one gets subtler instead of the screen filling up.
+const SOFT_PARTICLE_LIMIT: int = 1500
 const MAX_CRACKS: int = 64
 ## Opacity steps while fading out.
 const FADE_STEPS: float = 4.0
@@ -22,6 +25,20 @@ const BOUNCE: float = 0.35
 const GROUND_FRICTION: float = 8.0
 ## Different crack shapes generated per length.
 const CRACK_VARIANTS: int = 6
+## 3x5 pixel font for damage numbers: one string per digit, 5 rows of 3,
+## "#" = lit pixel.
+const DIGITS: Array[String] = [
+	"####.##.##.####",
+	".#.##..#..#.###",
+	"###..#####..###",
+	"###..####..####",
+	"#.##.####..#..#",
+	"####..###..####",
+	"####..####.####",
+	"###..#.#..#..#.",
+	"####.#####.####",
+	"####.####..####",
+]
 
 ## Node drawn under the characters (cracks). Placed before World in the scene.
 @export var ground_layer: Node2D
@@ -49,6 +66,12 @@ var _crack_texture: Array[Texture2D] = []
 ## Crack shapes: key (length, variant).
 var _crack_shapes: Dictionary[Vector2i, Texture2D] = {}
 
+var _number_at: PackedVector2Array = PackedVector2Array()
+var _number_value: PackedInt32Array = PackedInt32Array()
+var _number_age: PackedFloat32Array = PackedFloat32Array()
+## Look of the numbers (from the last show_number call).
+var _number_style: CombatFeedback
+
 var _drawn_last_frame: bool = false
 var _ground_drawn_last_frame: bool = false
 
@@ -71,7 +94,10 @@ func emit(burst: ParticleBurst, at: Vector2, height: float, level: int,
 		direction: Vector2 = Vector2.ZERO, color_override: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	if burst == null:
 		return
-	var amount: int = mini(burst.random_count(), MAX_PARTICLES - count)
+	var amount: int = burst.random_count()
+	if count > SOFT_PARTICLE_LIMIT:
+		amount = ceili(amount / 2.0)
+	amount = mini(amount, MAX_PARTICLES - count)
 	var size: int = burst.size_at(level)
 	var spread: float = deg_to_rad(burst.spread_degrees)
 	var aimed: bool = not direction.is_zero_approx() and burst.spread_degrees < 180.0
@@ -101,6 +127,20 @@ func emit(burst: ParticleBurst, at: Vector2, height: float, level: int,
 		count += 1
 
 
+## Shows a damage number rising from a ground point. Past the style's limit,
+## the oldest number gives way.
+func show_number(at: Vector2, height: float, value: int, style: CombatFeedback) -> void:
+	_number_style = style
+	if _number_at.size() >= maxi(style.damage_number_limit, 1):
+		_number_at.remove_at(0)
+		_number_value.remove_at(0)
+		_number_age.remove_at(0)
+	# A little sideways scatter so numbers on the same enemy don't stack.
+	_number_at.append(at + Vector2(randf_range(-4.0, 4.0), -height))
+	_number_value.append(maxi(value, 0))
+	_number_age.append(0.0)
+
+
 ## Leaves a crack on the ground that fades away after `lifetime` seconds.
 func add_crack(at: Vector2, length: int, color: Color, lifetime: float) -> void:
 	if crack_count >= MAX_CRACKS:
@@ -121,7 +161,8 @@ func add_crack(at: Vector2, length: int, color: Color, lifetime: float) -> void:
 func _process(delta: float) -> void:
 	_update_particles(delta)
 	_update_cracks(delta)
-	if count > 0 or _drawn_last_frame:
+	_update_numbers(delta)
+	if count > 0 or not _number_at.is_empty() or _drawn_last_frame:
 		queue_redraw()
 	if ground_layer != null and (crack_count > 0 or _ground_drawn_last_frame):
 		ground_layer.queue_redraw()
@@ -151,6 +192,21 @@ func _update_particles(delta: float) -> void:
 		i += 1
 
 
+func _update_numbers(delta: float) -> void:
+	if _number_at.is_empty():
+		return
+	var lifetime: float = _number_style.damage_number_lifetime
+	var i: int = 0
+	while i < _number_at.size():
+		_number_age[i] += delta
+		if _number_age[i] >= lifetime:
+			_number_at.remove_at(i)
+			_number_value.remove_at(i)
+			_number_age.remove_at(i)
+			continue
+		i += 1
+
+
 func _update_cracks(delta: float) -> void:
 	var i: int = 0
 	while i < crack_count:
@@ -162,7 +218,7 @@ func _update_cracks(delta: float) -> void:
 
 
 func _draw() -> void:
-	_drawn_last_frame = count > 0
+	_drawn_last_frame = count > 0 or not _number_at.is_empty()
 	for i: int in count:
 		var size: int = _size[i]
 		var color: Color = _color[i]
@@ -171,6 +227,36 @@ func _draw() -> void:
 			continue
 		var at: Vector2 = _ground[i] - Vector2(size / 2.0, size / 2.0 + _height[i])
 		draw_rect(Rect2(at.floor(), Vector2(size, size)), color)
+	_draw_numbers()
+
+
+## Numbers in the 3x5 pixel font with a 1 px shadow; they rise with an
+## ease-out and fade in hard steps at the end.
+func _draw_numbers() -> void:
+	if _number_at.is_empty():
+		return
+	var style: CombatFeedback = _number_style
+	for i: int in _number_at.size():
+		var progress: float = _number_age[i] / style.damage_number_lifetime
+		var rise: float = style.damage_number_rise * (1.0 - (1.0 - progress) * (1.0 - progress))
+		var alpha: float = _fade_alpha(style.damage_number_lifetime - _number_age[i], style.damage_number_lifetime, 0.4)
+		var text: String = str(_number_value[i])
+		var width: int = text.length() * 4 - 1
+		var origin: Vector2 = (_number_at[i] - Vector2(width / 2.0, rise + 5.0)).floor()
+		var shadow: Color = style.damage_number_shadow
+		shadow.a *= alpha
+		var color: Color = style.damage_number_color
+		color.a *= alpha
+		_draw_digits(text, origin + Vector2.ONE, shadow)
+		_draw_digits(text, origin, color)
+
+
+func _draw_digits(text: String, origin: Vector2, color: Color) -> void:
+	for c: int in text.length():
+		var glyph: String = DIGITS[text.unicode_at(c) - 48]
+		for pixel: int in glyph.length():
+			if glyph[pixel] == "#":
+				draw_rect(Rect2(origin + Vector2(c * 4 + pixel % 3, pixel / 3), Vector2.ONE), color)
 
 
 func _draw_ground() -> void:

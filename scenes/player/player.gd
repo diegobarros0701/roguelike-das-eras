@@ -4,10 +4,11 @@ extends CharacterBody2D
 ## the closest available direction, takes damage and dies. Owns the weapons
 ## (child nodes) and the passive levels, and computes the final attributes.
 
-const HURT_FLASH_COLOR: Color = Color(1.0, 0.35, 0.35)
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45)
 
 @export var data: CharacterData
+## Look of the hurt reaction (flash, blinking, shake).
+@export var feedback: CombatFeedback
 
 var health: int = 0
 ## Direction the player is looking: the last movement (normalized). It keeps
@@ -29,7 +30,8 @@ var _sprite_set: PixelLabSpriteSet
 var _facing: StringName = Directions.DEFAULT
 var _current_animation: StringName = &""
 var _invulnerable_time: float = 0.0
-var _flash_tween: Tween
+## Seconds since the last hit (drives the red flash and the blinking).
+var _hurt_age: float = INF
 ## Level of each owned passive.
 var _passive_levels: Dictionary[PassiveData, int] = {}
 
@@ -44,6 +46,7 @@ func _ready() -> void:
 	# Deferred so listeners that become ready after the player also get it.
 	Events.player_health_changed.emit.call_deferred(health, max_health())
 	_play(data.idle_animation, data.idle_fps)
+	set_process(false)
 	Events.auto_aim_changed.emit.call_deferred(auto_aim)
 	if data.starting_weapon != null:
 		add_weapon(data.starting_weapon)
@@ -174,33 +177,46 @@ func debug_level_up_weapons() -> void:
 		weapon.level_up()
 
 
-## Applies damage unless the player is invulnerable (just hit, god mode or dead).
-func take_damage(amount: int) -> void:
+## Applies damage unless the player is invulnerable (just hit, god mode or
+## dead). Returns whether the hit landed.
+func take_damage(amount: int) -> bool:
 	if not is_alive() or god_mode or _invulnerable_time > 0.0:
-		return
+		return false
 	health = maxi(health - amount, 0)
 	_invulnerable_time = data.hurt_invulnerability
 	Events.player_health_changed.emit(health, max_health())
+	if feedback != null:
+		Events.screen_shake.emit(feedback.hurt_shake)
 	if health == 0:
 		_die()
 	else:
-		_flash()
+		_hurt_age = 0.0
+		set_process(true)
+	return true
 
 
 func _die() -> void:
 	set_physics_process(false)
+	set_process(false)
 	velocity = Vector2.ZERO
 	_sprite.pause()
 	_sprite.modulate = DEAD_COLOR
 	Events.player_died.emit()
 
 
-func _flash() -> void:
-	if _flash_tween != null:
-		_flash_tween.kill()
-	_sprite.modulate = HURT_FLASH_COLOR
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_sprite, "modulate", Color.WHITE, data.hurt_invulnerability)
+## Hurt reaction: a short red flash, then blinking (alternating opacity) for
+## the rest of the invulnerability, so it's clear when hits count again.
+func _process(delta: float) -> void:
+	_hurt_age += delta
+	if _hurt_age >= data.hurt_invulnerability or feedback == null:
+		_sprite.modulate = Color.WHITE
+		set_process(false)
+		return
+	if _hurt_age < feedback.hurt_flash_time:
+		_sprite.modulate = feedback.hurt_flash_color
+		return
+	var faded: bool = int((_hurt_age - feedback.hurt_flash_time) / feedback.hurt_blink_interval) % 2 == 0
+	_sprite.modulate = Color(1.0, 1.0, 1.0, feedback.hurt_blink_alpha if faded else 1.0)
 
 
 ## Plays an animation in the current facing direction. When only the direction

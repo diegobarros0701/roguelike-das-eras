@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
-## In-game HUD: XP bar across the top of the screen, the character level and
-## whether auto aim is on.
+## In-game HUD: XP bar across the top of the screen, the health bar under it,
+## the character level and whether auto aim is on. The health bar updates
+## itself from Events.player_health_changed.
 
 @onready var _xp_bar: ProgressBar = $XpBar
 @onready var _level_label: Label = $LevelLabel

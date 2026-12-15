@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DeathEffect" format=3 uid="uid://b2dtiorvuw0pg"]
+
+[ext_resource type="Script" uid="uid://cl3c134kovy8p" path="res://scripts/data/death_effect.gd" id="1_death"]
+[ext_resource type="Script" uid="uid://dse4wt0njs5ly" path="res://scripts/data/particle_burst.gd" id="2_burst"]
+
+[sub_resource type="Resource" id="Resource_burst"]
+script = ExtResource("2_burst")
+count_min = 10
+count_max = 14
+size_by_level = PackedInt32Array(2)
+colors = PackedColorArray(0.62, 0.59, 0.53, 1, 0.48, 0.45, 0.41, 1, 0.82, 0.78, 0.68, 1, 0.27, 0.24, 0.22, 1)
+speed = Vector2(30, 80)
+jitter = 6.0
+lift = Vector2(30, 80)
+lifetime = Vector2(0.45, 0.7)
+gravity = 320.0
+drag = 1.0
+fade_fraction = 0.4
+
+[sub_resource type="Resource" id="Resource_dust"]
+script = ExtResource("2_burst")
+count_min = 6
+count_max = 9
+size_by_level = PackedInt32Array(2)
+colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.6, 0.52, 0.4, 1, 0.82, 0.76, 0.62, 1)
+speed = Vector2(10, 28)
+jitter = 6.0
+lift = Vector2(2, 10)
+lifetime = Vector2(0.35, 0.55)
+gravity = -12.0
+drag = 2.5
+fade_fraction = 0.6
+
+[resource]
+script = ExtResource("1_death")
+burst = SubResource("Resource_burst")
+dust = SubResource("Resource_dust")

@@ -1,8 +1,13 @@
 extends Node2D
-## Root of the game scene. Also handles debug keys (debug builds only).
+## Root of the game scene. Loads the player options, runs hit stops (short
+## pauses for heavy events) and handles debug keys (debug builds only).
 
 ## Enemies spawned at once by the debug horde key.
 const DEBUG_HORDE_SIZE: int = 500
+## Debug keys for player options, until there is an options menu. Physical
+## keys, read directly (not input actions) since they are temporary.
+const DEBUG_DAMAGE_NUMBERS_KEY: Key = KEY_F7
+const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F8
 
 ## Checked for broken links and missing texts at startup (debug builds).
 @export var wiki: WikiData
@@ -12,8 +17,13 @@ const DEBUG_HORDE_SIZE: int = 500
 @onready var _leveling: LevelingSystem = $LevelingSystem
 
 
+func _enter_tree() -> void:
+	GameSettings.load_settings()
+
+
 func _ready() -> void:
 	get_window().title = tr("GAME_TITLE")
+	Events.hit_stop.connect(_on_hit_stop)
 	if OS.is_debug_build() and wiki != null:
 		for problem: String in wiki.validate():
 			push_error(problem)
@@ -30,3 +40,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_player.debug_level_up_weapons()
 	elif event.is_action_pressed(&"debug_gain_level"):
 		_leveling.debug_gain_level()
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+		var key: Key = (event as InputEventKey).physical_keycode
+		if key == DEBUG_DAMAGE_NUMBERS_KEY:
+			GameSettings.toggle_damage_numbers()
+		elif key == DEBUG_SCREEN_SHAKE_KEY:
+			GameSettings.cycle_screen_shake()
+
+
+## Freezes the game for `duration` real seconds (time scale 0), then resumes.
+func _on_hit_stop(duration: float) -> void:
+	Engine.time_scale = 0.0
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0

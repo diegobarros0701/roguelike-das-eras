@@ -58,6 +58,7 @@ func facts() -> Dictionary[String, String]:
 		"auto_aim_range": str(roundi(character.auto_aim_range)),
 		"key_auto_aim": input_name(&"toggle_auto_aim"),
 		"key_aim_mouse": input_name(&"aim_with_mouse"),
+		"hurt_invulnerability": str(character.hurt_invulnerability),
 	}
 
 

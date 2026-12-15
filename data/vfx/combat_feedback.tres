@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="CombatFeedback" format=3 uid="uid://wk2gk1lb4y0u"]
+
+[ext_resource type="Script" uid="uid://c7j385ncl1ulc" path="res://scripts/data/combat_feedback.gd" id="1_feedback"]
+
+[resource]
+script = ExtResource("1_feedback")

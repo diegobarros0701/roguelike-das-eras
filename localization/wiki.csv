@@ -25,3 +25,9 @@ WIKI_PROJECTILES_TITLE,Projectiles and ricochet,,,,,
 WIKI_PROJECTILES_BODY,"Some weapons throw or shoot projectiles, such as the stones of the Sling. A projectile flies in a straight line toward where the weapon aims, and stops at the first enemy it hits or when it reaches its maximum range.
 
 A projectile that ricochets doesn't stop at its first hit: it jumps to the closest other enemy nearby, once for each ricochet it has left. Ricochets are best against packs.",,,,,
+WIKI_DAMAGE_TITLE,Taking damage,,,,,
+WIKI_DAMAGE_BODY,"Enemies hurt you by touching you. The enemy that lands the hit lunges at you, so you can see where it came from. When several touch you at once, only the strongest hit counts.
+
+After a hit you are invulnerable for {hurt_invulnerability} s: while it lasts, your character blinks, and enemies touching you deal no damage.",,,,,
+WIKI_KNOCKBACK_TITLE,Knockback,,,,,
+WIKI_KNOCKBACK_BODY,"Your hits push enemies back a little, in the direction of the hit. Each weapon pushes with its own strength, and heavier enemies resist part of the push or all of it.",,,,,

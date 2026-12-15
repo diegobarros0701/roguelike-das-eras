@@ -63,8 +63,6 @@ extends Resource
 	Color(0.7, 0.67, 0.62), Color(0.8, 0.64, 0.38), Color(0.86, 0.5, 0.22), Color(0.93, 0.4, 0.15)])
 
 @export_group("Impact")
-## How far a hit enemy's sprite is pushed back (visual only).
-@export var hit_recoil: float = 3.0
 ## Pieces of the stone when it breaks.
 @export var fragments: ParticleBurst
 ## Dust cloud when the stone breaks.

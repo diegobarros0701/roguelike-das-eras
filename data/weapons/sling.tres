@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dmdeyhjjd0pi4"]
 
-[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://scripts/data/weapon_level.gd" id="2_level"]
+[ext_resource type="Script" uid="uid://fwwy38ml2spe" path="res://scripts/data/weapon_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://g75krbu2jodx" path="res://scripts/data/weapon_level.gd" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/sling.tscn" id="3_scene"]
 
 [sub_resource type="Resource" id="Level_1"]
@@ -10,9 +10,6 @@ damage = 8.0
 cooldown = 1.2
 reach = 240.0
 width = 6.0
-pierce = 1
-amount = 1
-bounces = 0
 speed = 320.0
 
 [sub_resource type="Resource" id="Level_2"]
@@ -21,29 +18,22 @@ damage = 8.0
 cooldown = 1.1
 reach = 240.0
 width = 6.0
-pierce = 1
 amount = 2
-bounces = 0
 speed = 320.0
 
 [sub_resource type="Resource" id="Level_3"]
 script = ExtResource("2_level")
-damage = 10.0
 cooldown = 1.1
 reach = 240.0
 width = 6.0
-pierce = 1
 amount = 2
 bounces = 1
 speed = 320.0
 
 [sub_resource type="Resource" id="Level_4"]
 script = ExtResource("2_level")
-damage = 10.0
-cooldown = 1.0
 reach = 240.0
 width = 6.0
-pierce = 1
 amount = 3
 bounces = 1
 speed = 320.0
@@ -51,10 +41,8 @@ speed = 320.0
 [sub_resource type="Resource" id="Level_5"]
 script = ExtResource("2_level")
 damage = 12.0
-cooldown = 1.0
 reach = 240.0
 width = 6.0
-pierce = 1
 amount = 3
 bounces = 2
 speed = 320.0
@@ -65,7 +53,6 @@ damage = 15.0
 cooldown = 0.9
 reach = 240.0
 width = 6.0
-pierce = 1
 amount = 4
 bounces = 3
 speed = 320.0
@@ -76,5 +63,6 @@ id = &"sling"
 name_key = &"WEAPON_SLING_NAME"
 description_key = &"WEAPON_SLING_DESC"
 era = &"stone"
+knockback = 4.0
 scene = ExtResource("3_scene")
 levels = Array[ExtResource("2_level")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6")])

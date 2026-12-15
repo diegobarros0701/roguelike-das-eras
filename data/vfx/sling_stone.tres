@@ -1,7 +1,58 @@
-[gd_resource type="Resource" script_class="ProjectileStyle" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="ProjectileStyle" format=3 uid="uid://bjrbqs8cdb58x"]
 
-[ext_resource type="Script" path="res://scripts/data/projectile_style.gd" id="1_style"]
-[ext_resource type="Script" path="res://scripts/data/particle_burst.gd" id="2_burst"]
+[ext_resource type="Script" uid="uid://b23xwqgaeaua2" path="res://scripts/data/projectile_style.gd" id="1_style"]
+[ext_resource type="Script" uid="uid://dse4wt0njs5ly" path="res://scripts/data/particle_burst.gd" id="2_burst"]
+
+[sub_resource type="Resource" id="Resource_dust"]
+script = ExtResource("2_burst")
+count_min = 10
+count_max = 14
+size_by_level = PackedInt32Array(2, 2, 2, 2, 3, 3)
+colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.6, 0.52, 0.4, 1, 0.82, 0.76, 0.62, 1)
+speed = Vector2(15, 40)
+jitter = 4.0
+lift = Vector2(2, 12)
+lifetime = Vector2(0.4, 0.65)
+gravity = -12.0
+drag = 2.5
+fade_fraction = 0.6
+
+[sub_resource type="Resource" id="Resource_fragments"]
+script = ExtResource("2_burst")
+size_by_level = PackedInt32Array(2, 2, 2, 3, 3, 4)
+colors = PackedColorArray(0.8, 0.77, 0.7, 1, 0.58, 0.55, 0.5, 1, 0.36, 0.33, 0.3, 1)
+speed = Vector2(50, 110)
+jitter = 2.0
+lift = Vector2(40, 90)
+lifetime = Vector2(0.55, 0.85)
+gravity = 320.0
+drag = 1.0
+spread_degrees = 75.0
+fade_fraction = 0.4
+
+[sub_resource type="Resource" id="Resource_ricochet_dust"]
+script = ExtResource("2_burst")
+count_min = 3
+count_max = 4
+size_by_level = PackedInt32Array(2)
+colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.82, 0.76, 0.62, 1)
+speed = Vector2(8, 20)
+lift = Vector2(2, 8)
+lifetime = Vector2(0.25, 0.4)
+gravity = -10.0
+drag = 2.0
+fade_fraction = 0.6
+
+[sub_resource type="Resource" id="Resource_sparks"]
+script = ExtResource("2_burst")
+size_by_level = PackedInt32Array(1, 1, 1, 2, 2, 2)
+colors = PackedColorArray(1, 0.92, 0.7, 1, 0.95, 0.72, 0.35, 1, 0.88, 0.5, 0.2, 1)
+speed = Vector2(80, 150)
+lift = Vector2(10, 40)
+lifetime = Vector2(0.1, 0.18)
+gravity = 200.0
+drag = 4.0
+spread_degrees = 70.0
 
 [sub_resource type="Resource" id="Resource_trail"]
 script = ExtResource("2_burst")
@@ -18,100 +69,14 @@ drag = 4.0
 spread_degrees = 70.0
 fade_fraction = 1.0
 
-[sub_resource type="Resource" id="Resource_fragments"]
-script = ExtResource("2_burst")
-count_min = 4
-count_max = 6
-size_by_level = PackedInt32Array(2, 2, 2, 3, 3, 4)
-colors = PackedColorArray(0.8, 0.77, 0.7, 1, 0.58, 0.55, 0.5, 1, 0.36, 0.33, 0.3, 1)
-speed = Vector2(50, 110)
-jitter = 2.0
-lift = Vector2(40, 90)
-lifetime = Vector2(0.55, 0.85)
-gravity = 320.0
-drag = 1.0
-spread_degrees = 75.0
-fade_fraction = 0.4
-
-[sub_resource type="Resource" id="Resource_dust"]
-script = ExtResource("2_burst")
-count_min = 10
-count_max = 14
-size_by_level = PackedInt32Array(2, 2, 2, 2, 3, 3)
-colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.6, 0.52, 0.4, 1, 0.82, 0.76, 0.62, 1)
-speed = Vector2(15, 40)
-jitter = 4.0
-lift = Vector2(2, 12)
-lifetime = Vector2(0.4, 0.65)
-gravity = -12.0
-drag = 2.5
-spread_degrees = 180.0
-fade_fraction = 0.6
-
-[sub_resource type="Resource" id="Resource_sparks"]
-script = ExtResource("2_burst")
-count_min = 4
-count_max = 6
-size_by_level = PackedInt32Array(1, 1, 1, 2, 2, 2)
-colors = PackedColorArray(1, 0.92, 0.7, 1, 0.95, 0.72, 0.35, 1, 0.88, 0.5, 0.2, 1)
-speed = Vector2(80, 150)
-lift = Vector2(10, 40)
-lifetime = Vector2(0.1, 0.18)
-gravity = 200.0
-drag = 4.0
-spread_degrees = 70.0
-fade_fraction = 0.5
-
-[sub_resource type="Resource" id="Resource_ricochet_dust"]
-script = ExtResource("2_burst")
-count_min = 3
-count_max = 4
-size_by_level = PackedInt32Array(2)
-colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.82, 0.76, 0.62, 1)
-speed = Vector2(8, 20)
-lift = Vector2(2, 8)
-lifetime = Vector2(0.25, 0.4)
-gravity = -10.0
-drag = 2.0
-spread_degrees = 180.0
-fade_fraction = 0.6
-
 [resource]
 script = ExtResource("1_style")
-swing_duration = 0.15
-swing_arc_degrees = 300.0
-swing_radius = Vector2(12, 4)
-swing_height = 60.0
-swing_tail = 5
-swing_tail_step_degrees = 24.0
-swing_strap_color = Color(0.42, 0.28, 0.17, 1)
-swing_tail_color = Color(0.82, 0.78, 0.7, 0.8)
 size_by_level = PackedInt32Array(4, 4, 5, 5, 6, 7)
 colors = PackedColorArray(0.8, 0.77, 0.7, 1, 0.58, 0.55, 0.5, 1, 0.36, 0.33, 0.3, 1)
-outline_color = Color(0.16, 0.14, 0.12, 1)
-shape_points = 7
-shape_irregularity = 0.3
-spin_frames = 8
-spin_turns_per_second = 2.5
-launch_height = 44.0
-flight_height = 14.0
-arc_height = 8.0
-bounce_arc_height = 5.0
-shadow_color = Color(0, 0, 0, 0.3)
 trail_spacing = 2.5
 trail = SubResource("Resource_trail")
 trail_heat_colors = PackedColorArray(0.7, 0.67, 0.62, 1, 0.8, 0.64, 0.38, 1, 0.86, 0.5, 0.22, 1, 0.93, 0.4, 0.15, 1)
-hit_recoil = 3.0
 fragments = SubResource("Resource_fragments")
 dust = SubResource("Resource_dust")
 sparks = SubResource("Resource_sparks")
 ricochet_dust = SubResource("Resource_ricochet_dust")
-glow_from_level = 6
-glow_color = Color(0.86, 0.62, 0.25, 1)
-glow_pulse_speed = 3.0
-crack_from_level = 6
-crack_color = Color(0.2, 0.14, 0.09, 0.85)
-crack_length = 7
-crack_lifetime = 1.6
-shake_from_level = 6
-shake_amount = 0.12

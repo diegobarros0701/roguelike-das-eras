@@ -22,7 +22,7 @@ func _attack(current: WeaponLevel) -> void:
 	var hits: PackedInt32Array = enemies.query_line(origin, origin + direction * current.reach, current.width * 0.5)
 	if hits.size() > current.pierce:
 		hits.resize(current.pierce)
-	enemies.apply_damage(hits, damage_of(current))
+	enemies.apply_damage(hits, damage_of(current), direction, data.knockback)
 
 	_thrust_left = THRUST_TIME
 	_thrust_direction = direction

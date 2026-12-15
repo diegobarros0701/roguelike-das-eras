@@ -1,7 +1,7 @@
 class_name DebugOverlay
 extends CanvasLayer
 ## Debug info in the top-left corner: FPS, enemies, kills, player health,
-## weapon levels and god mode.
+## weapon levels, god mode and the options changed by debug keys.
 ## Only shown in debug builds (running from the editor or a debug export).
 
 var _fps: int = -1
@@ -12,6 +12,9 @@ var _god_mode: bool = false
 var _kills: int = 0
 ## Weapon or passive name key -> level, in the order they were added.
 var _weapons: Dictionary[StringName, int] = {}
+## The text is rebuilt at most once per frame (hundreds of kills can arrive
+## in one frame).
+var _dirty: bool = false
 
 @onready var _label: Label = $Label
 
@@ -27,13 +30,17 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.weapon_changed.connect(_on_weapon_changed)
 	Events.passive_changed.connect(_on_weapon_changed)
+	Events.settings_changed.connect(_refresh)
 
 
 func _process(_delta: float) -> void:
 	var fps: int = roundi(Engine.get_frames_per_second())
 	if fps != _fps:
 		_fps = fps
-		_refresh()
+		_dirty = true
+	if _dirty:
+		_dirty = false
+		_rebuild()
 
 
 func _on_enemy_count_changed(count: int) -> void:
@@ -63,6 +70,10 @@ func _on_weapon_changed(name_key: StringName, level: int) -> void:
 
 
 func _refresh() -> void:
+	_dirty = true
+
+
+func _rebuild() -> void:
 	var lines: PackedStringArray = PackedStringArray([
 		tr("DEBUG_FPS").format({"fps": _fps}),
 		tr("DEBUG_ENEMIES").format({"count": _enemy_count}),
@@ -73,4 +84,6 @@ func _refresh() -> void:
 		lines.append(tr("DEBUG_WEAPON").format({"name": tr(name_key), "level": _weapons[name_key]}))
 	if _god_mode:
 		lines.append(tr("DEBUG_GOD_MODE"))
+	lines.append(tr("DEBUG_DAMAGE_NUMBERS_ON" if GameSettings.damage_numbers else "DEBUG_DAMAGE_NUMBERS_OFF"))
+	lines.append(tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}))
 	_label.text = "\n".join(lines)

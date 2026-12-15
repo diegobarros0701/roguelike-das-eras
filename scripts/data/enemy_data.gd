@@ -22,6 +22,18 @@ extends Resource
 @export var body_radius: float = 10.0
 ## XP dropped on death.
 @export var xp_value: int = 1
+## 0 = takes the full knockback of hits, 1 = never pushed back.
+@export_range(0.0, 1.0) var knockback_resistance: float = 0.0
+
+@export_group("Death")
+## How the death looks (fall, blinks, burst; shake and pause for rare enemies).
+@export var death_effect: DeathEffect
+## PixelLab animation to play instead of the fall drawn by code, when it
+## exists in the export. It plays in the direction the enemy was facing; with
+## only 2 or 4 directions exported, the closest one is used. Empty = fall drawn
+## by code.
+@export var death_animation: StringName = &""
+@export var death_fps: float = 12.0
 
 @export_group("Sprites")
 ## metadata.json of the enemy's PixelLab export.

@@ -22,6 +22,8 @@ const NEIGHBOR_CELLS: Array[Vector2i] = [
 @export var target: Player
 ## Scene used to draw one enemy.
 @export var enemy_scene: PackedScene
+## Look of hits, knockback, lunges and damage numbers.
+@export var feedback: CombatFeedback
 ## How strongly overlapping enemies push each other apart (1/s).
 @export var separation_strength: float = 8.0
 ## At most this many overlapping neighbors are considered per enemy and tick.
@@ -40,6 +42,8 @@ var count: int = 0
 
 var _positions: PackedVector2Array = PackedVector2Array()
 var _push: PackedVector2Array = PackedVector2Array()
+## Knockback velocity of each enemy (px/s); fades every tick.
+var _knock: PackedVector2Array = PackedVector2Array()
 var _health: PackedFloat32Array = PackedFloat32Array()
 var _types: Array[EnemyData] = []
 ## Unique id of each active enemy. Indices change when enemies are removed;
@@ -50,6 +54,7 @@ var _next_id: int = 0
 var _visuals: Array[Enemy] = []
 var _pool: Array[Enemy] = []
 var _grid: SpatialGrid
+var _effects: PixelEffects
 var _tick: int = 0
 
 
@@ -61,6 +66,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_grid = SpatialGrid.new(grid_cell_size)
+	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
+	if feedback == null:
+		push_error("EnemyManager has no CombatFeedback")
 
 
 ## Activates an enemy of the given type at a world position.
@@ -71,6 +79,7 @@ func spawn(data: EnemyData, at: Vector2) -> void:
 	visual.activate(data, at)
 	_positions.append(at)
 	_push.append(Vector2.ZERO)
+	_knock.append(Vector2.ZERO)
 	_health.append(data.max_health)
 	_types.append(data)
 	_ids.append(_next_id)
@@ -80,20 +89,37 @@ func spawn(data: EnemyData, at: Vector2) -> void:
 	Events.enemy_count_changed.emit(count)
 
 
-## Removes the enemy at `index` and returns its visual to the pool.
+## Removes the enemy at `index` and returns its visual to the pool at once.
 func despawn(index: int) -> void:
-	var last: int = count - 1
 	var visual: Enemy = _visuals[index]
 	visual.deactivate()
 	_pool.append(visual)
+	_remove(index)
+
+
+## Removes the enemy at `index` from the game at once (no more damage, hits
+## or grid presence); its visual plays the death and returns to the pool
+## when it ends (see _on_death_finished).
+func kill(index: int, direction: Vector2) -> void:
+	var visual: Enemy = _visuals[index]
+	Events.enemy_killed.emit(_positions[index], _types[index])
+	_remove(index)
+	visual.die(direction)
+
+
+## Removes the enemy at `index` from the arrays, moving the last one into its slot.
+func _remove(index: int) -> void:
+	var last: int = count - 1
 	_positions[index] = _positions[last]
 	_push[index] = _push[last]
+	_knock[index] = _knock[last]
 	_health[index] = _health[last]
 	_types[index] = _types[last]
 	_ids[index] = _ids[last]
 	_visuals[index] = _visuals[last]
 	_positions.resize(last)
 	_push.resize(last)
+	_knock.resize(last)
 	_health.resize(last)
 	_types.resize(last)
 	_ids.resize(last)
@@ -164,34 +190,37 @@ func id_of(index: int) -> int:
 	return _ids[index]
 
 
-## Visual knockback of the enemy at `index` (its position doesn't change).
-func recoil(index: int, direction: Vector2, distance: float) -> void:
-	if index < count:
-		_visuals[index].recoil(direction, distance)
-
-
-## Damages the enemies at the given indices. Enemies whose health runs out are
-## removed (Events.enemy_killed is emitted for each one). Indices from earlier
-## queries are invalid after this call.
-func apply_damage(indices: PackedInt32Array, amount: float) -> void:
+## Damages the enemies at the given indices. `direction` is where the hit is
+## going (for the knockback and the death fall); `knockback` is the weapon's
+## push in px. Enemies whose health runs out are killed (Events.enemy_killed
+## is emitted for each one). Indices from earlier queries are invalid after
+## this call.
+func apply_damage(indices: PackedInt32Array, amount: float, direction: Vector2 = Vector2.ZERO,
+		knockback: float = 0.0) -> void:
 	var dead: PackedInt32Array = PackedInt32Array()
+	var push: Vector2 = Vector2.ZERO
+	if knockback > 0.0 and not direction.is_zero_approx():
+		# A push of v0 fading at rate k travels v0 / k pixels in total.
+		push = direction.normalized() * knockback * feedback.knockback_decay
+	var numbers: bool = GameSettings.damage_numbers and _effects != null
 	for index: int in indices:
 		if index >= count:
 			continue
 		_health[index] -= amount
+		if numbers:
+			_effects.show_number(_positions[index], feedback.damage_number_height, roundi(amount), feedback)
 		if _health[index] <= 0.0:
 			dead.append(index)
 		else:
-			_visuals[index].flash()
+			_visuals[index].hit()
+			_knock[index] += push * (1.0 - _types[index].knockback_resistance)
 	if dead.is_empty():
 		return
 	# Remove from the highest index down: each removal moves the last enemy
 	# into the freed slot, and that enemy is never one still to be removed.
 	dead.sort()
 	for k: int in range(dead.size() - 1, -1, -1):
-		var index: int = dead[k]
-		Events.enemy_killed.emit(_positions[index], _types[index])
-		despawn(index)
+		kill(dead[k], direction)
 	_grid.rebuild(_positions, count)
 
 
@@ -204,6 +233,8 @@ func _physics_process(delta: float) -> void:
 	var target_position: Vector2 = target.global_position
 	var target_radius: float = target.data.body_radius
 	var contact_damage: int = 0
+	var attacker: int = -1
+	var knock_fade: float = exp(-feedback.knockback_decay * delta)
 	var facing_stride: int = maxi(facing_update_stride, 1)
 	var separation_stride: int = maxi(separation_update_stride, 1)
 
@@ -220,6 +251,11 @@ func _physics_process(delta: float) -> void:
 		if (i + _tick) % separation_stride == 0:
 			_push[i] = _separation(i, position_now, data.body_radius)
 		velocity += _push[i] * separation_strength
+		var knock: Vector2 = _knock[i]
+		if knock != Vector2.ZERO:
+			velocity += knock
+			knock *= knock_fade
+			_knock[i] = knock if knock.length_squared() > 1.0 else Vector2.ZERO
 		position_now += velocity * delta
 
 		# Enemies stop at the player's body instead of walking over it.
@@ -227,8 +263,9 @@ func _physics_process(delta: float) -> void:
 		var new_distance: float = offset_from_target.length()
 		if new_distance < contact_distance and new_distance > 0.001:
 			position_now = target_position + offset_from_target / new_distance * contact_distance
-		if new_distance <= contact_distance + 1.0:
-			contact_damage = maxi(contact_damage, data.contact_damage)
+		if new_distance <= contact_distance + 1.0 and data.contact_damage > contact_damage:
+			contact_damage = data.contact_damage
+			attacker = i
 
 		_positions[i] = position_now
 		var visual: Enemy = _visuals[i]
@@ -236,8 +273,9 @@ func _physics_process(delta: float) -> void:
 		if (i + _tick) % facing_stride == 0:
 			visual.set_facing(Directions.from_vector(to_target))
 
-	if contact_damage > 0:
-		target.take_damage(contact_damage)
+	if contact_damage > 0 and target.take_damage(contact_damage):
+		# The enemy that dealt the hit lunges at the player: shows where it came from.
+		_visuals[attacker].lunge(target_position - _positions[attacker])
 
 
 ## Push away from overlapping neighbors, in pixels of overlap.
@@ -281,5 +319,12 @@ func _take_visual() -> Enemy:
 	if not _pool.is_empty():
 		return _pool.pop_back()
 	var visual: Enemy = enemy_scene.instantiate()
+	visual.feedback = feedback
+	visual.effects = _effects
+	visual.death_finished.connect(_on_death_finished)
 	add_child(visual)
 	return visual
+
+
+func _on_death_finished(visual: Enemy) -> void:
+	_pool.append(visual)

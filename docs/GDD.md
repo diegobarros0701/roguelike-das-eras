@@ -143,6 +143,21 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Chefe da era:** encerra a era, se o avanço for por chefe.
 - **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo.
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
+- **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
+
+### Retorno visual do combate
+
+**Princípio:** a intensidade é proporcional à importância do evento. O que acontece centenas de vezes por segundo é sutil; o que é raro e importante é forte. Golpes comuns nunca tremem a tela nem pausam o jogo. Todos os efeitos são em blocos do tamanho do pixel do jogo e funcionam com ~1000 inimigos. Os valores ficam em `data/vfx/combat_feedback.tres` e, para a morte de cada inimigo, em `data/vfx/death_*.tres`.
+
+| Evento | Frequência | Retorno |
+| --- | --- | --- |
+| Monstro leva dano | Centenas por segundo | Flash branco curto (0,08 s), pequeno "pulo" de escala, recuo (ver Recuo). Números de dano opcionais, com no máximo 30 na tela |
+| Monstro comum morre | Dezenas por segundo | Animação de 0,36 s: o sprite tomba para longe do golpe, achata, pisca e estoura em partículas de pixel nas cores dele, com poeira (sem sangue). O corpo deixa de contar na hora (sem dano, sem receber golpes); a gema de XP salta com um quique no início da queda. Com muitas partículas na tela, cada estouro fica menor |
+| Elite ou chefe morre (quando existirem) | Raro | Estouro maior, tremida curta e micro-pausa de ~0,05 s (campos do `DeathEffect`) |
+| Jogador leva dano | Algumas vezes por minuto | A Kaya pisca em vermelho e, durante a invulnerabilidade, pisca com transparência alternada; tremida pequena; a barra de vida treme e mostra o pedaço perdido sumindo devagar. O inimigo que causou o dano faz uma pequena investida na direção dela |
+
+- **Animação de morte do PixelLab (opcional).** O `EnemyData` aceita uma animação de morte do PixelLab (`death_animation`; o lobo usa `Death`). Ela toca na direção para onde o inimigo estava olhando, e pode ter só 2 ou 4 direções: o jogo usa a exportada mais próxima. Depois dela vêm o piscar e o estouro. Sem animação, vale a queda desenhada por código, que tomba para longe do golpe.
+- **Opções do jogador:** números de dano (ligar/desligar) e intensidade da tremida de tela (desligada, 50%, 100%, 150%), salvos em `user://settings.cfg`. Enquanto não há menu de opções, F7 e F8 trocam esses valores.
 - **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
 ## Wiki
@@ -154,7 +169,7 @@ O jogo tem uma wiki dentro do jogo, acessível pelo menu. O foco é **explicar a
 - As páginas de itens são montadas a partir do catálogo do jogo (nome, era, efeito por nível e um texto de história opcional), sem um artigo escrito à mão para cada item.
 - Cada mecânica nova entra com o seu artigo.
 
-Artigos escritos até agora: Experiência e níveis, Mira, Projéteis e ricochete, Armas, passivas e espaços.
+Artigos escritos até agora: Experiência e níveis, Mira, Projéteis e ricochete, Levar dano, Recuo, Armas, passivas e espaços.
 
 ## Escopo do MVP (protótipo)
 
@@ -266,7 +281,7 @@ Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajust�
 
 | Era | Inimigo | Tipo | Comportamento |
 | --- | --- | --- | --- |
-| Pedra | Lobo | Comum | Rápido e frágil, chega em bando |
+| Pedra | Lobo | Comum | Rápido e frágil, chega em bando. **Valor de teste:** 30 de vida (3 golpes da Lança no nível 1), para dar para ver as reações de dano antes da morte |
 | Pedra | Guerreiro tribal | Comum | Lento e resistente, corpo a corpo |
 | Pedra | Arremessador | Comum | Mantém distância e joga pedras |
 | Pedra | Mamute | Elite | Investe em linha reta depois de um aviso |

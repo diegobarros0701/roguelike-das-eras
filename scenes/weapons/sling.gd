@@ -66,7 +66,7 @@ func _launch(current: WeaponLevel) -> void:
 	var first_angle: float = -deg_to_rad(SPREAD_DEGREES) * (current.amount - 1) / 2.0
 	for stone: int in current.amount:
 		var stone_direction: Vector2 = direction.rotated(first_angle + deg_to_rad(SPREAD_DEGREES) * stone)
-		_projectiles.spawn(origin, stone_direction * current.speed, current.reach, damage,
+		_projectiles.spawn(origin, stone_direction * current.speed, current.reach, damage, data.knockback,
 				current.width / 2.0, current.bounces, style, level)
 
 

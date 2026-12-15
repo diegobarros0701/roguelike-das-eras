@@ -32,6 +32,7 @@ var _previous: PackedVector2Array = PackedVector2Array()
 var _velocities: PackedVector2Array = PackedVector2Array()
 var _range_left: PackedFloat32Array = PackedFloat32Array()
 var _damage: PackedFloat32Array = PackedFloat32Array()
+var _knockback: PackedFloat32Array = PackedFloat32Array()
 var _radius: PackedFloat32Array = PackedFloat32Array()
 var _bounces_left: PackedInt32Array = PackedInt32Array()
 ## Id of the enemy hit last (-1 = none): a ricochet never hits it again at once.
@@ -74,9 +75,10 @@ func _ready() -> void:
 		ground_layer.draw.connect(_draw_shadows)
 
 
-## Launches a projectile from a ground point. `level` only changes the look.
-func spawn(at: Vector2, velocity: Vector2, max_range: float, damage: float, radius: float,
-		bounces: int, style: ProjectileStyle, level: int) -> void:
+## Launches a projectile from a ground point. `knockback` is the push of each
+## hit (px); `level` only changes the look.
+func spawn(at: Vector2, velocity: Vector2, max_range: float, damage: float, knockback: float,
+		radius: float, bounces: int, style: ProjectileStyle, level: int) -> void:
 	if count >= MAX_PROJECTILES or style == null:
 		return
 	_positions.append(at)
@@ -84,6 +86,7 @@ func spawn(at: Vector2, velocity: Vector2, max_range: float, damage: float, radi
 	_velocities.append(velocity)
 	_range_left.append(max_range)
 	_damage.append(damage)
+	_knockback.append(knockback)
 	_radius.append(radius)
 	_bounces_left.append(bounces)
 	_last_hit.append(-1)
@@ -214,7 +217,6 @@ func _resolve_hit(i: int) -> bool:
 
 	var style: ProjectileStyle = _styles[i]
 	var direction: Vector2 = _velocities[i].normalized()
-	_enemies.recoil(hit, direction, style.hit_recoil)
 
 	# Pick the ricochet target before damaging: damage can remove enemies,
 	# which changes the indices.
@@ -231,7 +233,7 @@ func _resolve_hit(i: int) -> bool:
 		_ricochet_effects(i, direction, to_next.length())
 	else:
 		_break_apart(i, direction, true)
-	_enemies.apply_damage(PackedInt32Array([hit]), _damage[i])
+	_enemies.apply_damage(PackedInt32Array([hit]), _damage[i], direction, _knockback[i])
 	return next_target != -1
 
 
@@ -289,6 +291,7 @@ func _remove(index: int) -> void:
 	_velocities[index] = _velocities[last]
 	_range_left[index] = _range_left[last]
 	_damage[index] = _damage[last]
+	_knockback[index] = _knockback[last]
 	_radius[index] = _radius[last]
 	_bounces_left[index] = _bounces_left[last]
 	_last_hit[index] = _last_hit[last]
@@ -308,6 +311,7 @@ func _remove(index: int) -> void:
 	_velocities.resize(last)
 	_range_left.resize(last)
 	_damage.resize(last)
+	_knockback.resize(last)
 	_radius.resize(last)
 	_bounces_left.resize(last)
 	_last_hit.resize(last)

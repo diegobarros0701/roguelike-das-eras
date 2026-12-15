@@ -4,8 +4,10 @@ extends Node2D
 ## gem state lives in flat arrays, gems are moved in one loop, and all of them
 ## are drawn by this single node (one small texture, batched by the GPU).
 ##
-## Gems drop where an enemy dies. Once the player gets within the pickup
-## radius, a gem flies to the player, speeding up, and is collected on contact.
+## Gems drop where an enemy dies, with a small hop: they jump up, bounce once
+## and settle (only the drawing; the gem's ground point is where it counts).
+## Once the player gets within the pickup radius, a gem flies to the player,
+## speeding up, and is collected on contact.
 
 ## Above this many gems on the ground, new XP is added to an existing gem.
 const MAX_GEMS: int = 3000
@@ -17,6 +19,13 @@ const MAX_GEMS: int = 3000
 @export var attract_acceleration: float = 900.0
 ## Top speed of a flying gem (px/s); must be above the player's speed.
 @export var max_speed: float = 480.0
+## Upward speed of the drop hop (px/s) and the gravity that brings it down.
+@export var hop_speed: float = 95.0
+@export var hop_gravity: float = 560.0
+## Part of the fall speed kept on the bounce.
+@export var hop_bounce: float = 0.35
+## Sideways scatter during the hop (px/s), so gems from one spot spread a bit.
+@export var hop_scatter: float = 18.0
 @export var gem_color: Color = Color("5ec8f2")
 @export var gem_outline: Color = Color("1b3b6f")
 
@@ -26,6 +35,10 @@ var _positions: PackedVector2Array = PackedVector2Array()
 var _values: PackedInt32Array = PackedInt32Array()
 ## 0 while resting on the ground; current speed once flying to the player.
 var _speeds: PackedFloat32Array = PackedFloat32Array()
+## Drop hop: height above the ground point, vertical speed, sideways drift.
+var _heights: PackedFloat32Array = PackedFloat32Array()
+var _rise: PackedFloat32Array = PackedFloat32Array()
+var _drift: PackedVector2Array = PackedVector2Array()
 var _texture: ImageTexture
 var _texture_offset: Vector2 = Vector2.ZERO
 
@@ -47,6 +60,10 @@ func spawn(at: Vector2, value: int) -> void:
 	_positions.append(at)
 	_values.append(value)
 	_speeds.append(0.0)
+	_heights.append(0.0)
+	_rise.append(hop_speed * randf_range(0.85, 1.15))
+	var angle: float = randf() * TAU
+	_drift.append(Vector2(cos(angle), sin(angle) * 0.5) * hop_scatter * randf())
 	count += 1
 
 
@@ -61,6 +78,9 @@ func _process(delta: float) -> void:
 	var i: int = 0
 	while i < count:
 		var gem: Vector2 = _positions[i]
+		if _rise[i] != 0.0 or _heights[i] > 0.0:
+			_hop(i, delta)
+			gem += _drift[i] * delta
 		var to_target: Vector2 = target_position - gem
 		var distance: float = to_target.length()
 		var speed: float = _speeds[i]
@@ -85,7 +105,20 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for i: int in count:
-		draw_texture(_texture, _positions[i] + _texture_offset)
+		draw_texture(_texture, (_positions[i] + _texture_offset - Vector2(0.0, _heights[i])).floor())
+
+
+## Advances the drop hop of gem i: up, down, one bounce, rest.
+func _hop(i: int, delta: float) -> void:
+	_rise[i] -= hop_gravity * delta
+	var height: float = _heights[i] + _rise[i] * delta
+	if height <= 0.0:
+		height = 0.0
+		var fall: float = -_rise[i]
+		_rise[i] = fall * hop_bounce if fall > hop_speed * 0.5 else 0.0
+		if _rise[i] == 0.0:
+			_drift[i] = Vector2.ZERO
+	_heights[i] = height
 
 
 func _on_enemy_killed(at: Vector2, data: EnemyData) -> void:
@@ -98,7 +131,13 @@ func _remove(index: int) -> void:
 	_positions[index] = _positions[last]
 	_values[index] = _values[last]
 	_speeds[index] = _speeds[last]
+	_heights[index] = _heights[last]
+	_rise[index] = _rise[last]
+	_drift[index] = _drift[last]
 	_positions.resize(last)
+	_heights.resize(last)
+	_rise.resize(last)
+	_drift.resize(last)
 	_values.resize(last)
 	_speeds.resize(last)
 	count = last

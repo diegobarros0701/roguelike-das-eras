@@ -121,16 +121,6 @@
               "Base/animations/Idle/south/frame_006.png",
               "Base/animations/Idle/south/frame_007.png"
             ],
-            "east": [
-              "Base/animations/Idle/east/frame_000.png",
-              "Base/animations/Idle/east/frame_001.png",
-              "Base/animations/Idle/east/frame_002.png",
-              "Base/animations/Idle/east/frame_003.png",
-              "Base/animations/Idle/east/frame_004.png",
-              "Base/animations/Idle/east/frame_005.png",
-              "Base/animations/Idle/east/frame_006.png",
-              "Base/animations/Idle/east/frame_007.png"
-            ],
             "north-west": [
               "Base/animations/Idle/north-west/frame_000.png",
               "Base/animations/Idle/north-west/frame_001.png",
@@ -160,6 +150,16 @@
               "Base/animations/Idle/south-east/frame_005.png",
               "Base/animations/Idle/south-east/frame_006.png",
               "Base/animations/Idle/south-east/frame_007.png"
+            ],
+            "east": [
+              "Base/animations/Idle/east/frame_000.png",
+              "Base/animations/Idle/east/frame_001.png",
+              "Base/animations/Idle/east/frame_002.png",
+              "Base/animations/Idle/east/frame_003.png",
+              "Base/animations/Idle/east/frame_004.png",
+              "Base/animations/Idle/east/frame_005.png",
+              "Base/animations/Idle/east/frame_006.png",
+              "Base/animations/Idle/east/frame_007.png"
             ],
             "north": [
               "Base/animations/Idle/north/frame_000.png",
@@ -191,11 +191,101 @@
               "Base/animations/Idle/west/frame_006.png",
               "Base/animations/Idle/west/frame_007.png"
             ]
+          },
+          "Death": {
+            "west": [
+              "Base/animations/Death/west/frame_000.png",
+              "Base/animations/Death/west/frame_001.png",
+              "Base/animations/Death/west/frame_002.png",
+              "Base/animations/Death/west/frame_003.png",
+              "Base/animations/Death/west/frame_004.png",
+              "Base/animations/Death/west/frame_005.png",
+              "Base/animations/Death/west/frame_006.png",
+              "Base/animations/Death/west/frame_007.png",
+              "Base/animations/Death/west/frame_008.png"
+            ],
+            "south-west": [
+              "Base/animations/Death/south-west/frame_000.png",
+              "Base/animations/Death/south-west/frame_001.png",
+              "Base/animations/Death/south-west/frame_002.png",
+              "Base/animations/Death/south-west/frame_003.png",
+              "Base/animations/Death/south-west/frame_004.png",
+              "Base/animations/Death/south-west/frame_005.png",
+              "Base/animations/Death/south-west/frame_006.png",
+              "Base/animations/Death/south-west/frame_007.png",
+              "Base/animations/Death/south-west/frame_008.png"
+            ],
+            "north-east": [
+              "Base/animations/Death/north-east/frame_000.png",
+              "Base/animations/Death/north-east/frame_001.png",
+              "Base/animations/Death/north-east/frame_002.png",
+              "Base/animations/Death/north-east/frame_003.png",
+              "Base/animations/Death/north-east/frame_004.png",
+              "Base/animations/Death/north-east/frame_005.png",
+              "Base/animations/Death/north-east/frame_006.png",
+              "Base/animations/Death/north-east/frame_007.png",
+              "Base/animations/Death/north-east/frame_008.png"
+            ],
+            "south-east": [
+              "Base/animations/Death/south-east/frame_000.png",
+              "Base/animations/Death/south-east/frame_001.png",
+              "Base/animations/Death/south-east/frame_002.png",
+              "Base/animations/Death/south-east/frame_003.png",
+              "Base/animations/Death/south-east/frame_004.png",
+              "Base/animations/Death/south-east/frame_005.png",
+              "Base/animations/Death/south-east/frame_006.png",
+              "Base/animations/Death/south-east/frame_007.png",
+              "Base/animations/Death/south-east/frame_008.png"
+            ],
+            "north": [
+              "Base/animations/Death/north/frame_000.png",
+              "Base/animations/Death/north/frame_001.png",
+              "Base/animations/Death/north/frame_002.png",
+              "Base/animations/Death/north/frame_003.png",
+              "Base/animations/Death/north/frame_004.png",
+              "Base/animations/Death/north/frame_005.png",
+              "Base/animations/Death/north/frame_006.png",
+              "Base/animations/Death/north/frame_007.png",
+              "Base/animations/Death/north/frame_008.png"
+            ],
+            "south": [
+              "Base/animations/Death/south/frame_000.png",
+              "Base/animations/Death/south/frame_001.png",
+              "Base/animations/Death/south/frame_002.png",
+              "Base/animations/Death/south/frame_003.png",
+              "Base/animations/Death/south/frame_004.png",
+              "Base/animations/Death/south/frame_005.png",
+              "Base/animations/Death/south/frame_006.png",
+              "Base/animations/Death/south/frame_007.png",
+              "Base/animations/Death/south/frame_008.png"
+            ],
+            "north-west": [
+              "Base/animations/Death/north-west/frame_000.png",
+              "Base/animations/Death/north-west/frame_001.png",
+              "Base/animations/Death/north-west/frame_002.png",
+              "Base/animations/Death/north-west/frame_003.png",
+              "Base/animations/Death/north-west/frame_004.png",
+              "Base/animations/Death/north-west/frame_005.png",
+              "Base/animations/Death/north-west/frame_006.png",
+              "Base/animations/Death/north-west/frame_007.png",
+              "Base/animations/Death/north-west/frame_008.png"
+            ],
+            "east": [
+              "Base/animations/Death/east/frame_000.png",
+              "Base/animations/Death/east/frame_001.png",
+              "Base/animations/Death/east/frame_002.png",
+              "Base/animations/Death/east/frame_003.png",
+              "Base/animations/Death/east/frame_004.png",
+              "Base/animations/Death/east/frame_005.png",
+              "Base/animations/Death/east/frame_006.png",
+              "Base/animations/Death/east/frame_007.png",
+              "Base/animations/Death/east/frame_008.png"
+            ]
           }
         }
       }
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-14T08:46:58.905437"
+  "export_date": "2026-12-14T21:22:54.075880"
 }

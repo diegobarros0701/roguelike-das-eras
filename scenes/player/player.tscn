@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/characters/kaya.tres" id="2_kaya"]
 [ext_resource type="Script" path="res://scenes/player/camera_shake.gd" id="3_camera"]
+[ext_resource type="Resource" path="res://data/vfx/combat_feedback.tres" id="4_feedback"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 8.0
@@ -11,6 +12,7 @@ radius = 8.0
 motion_mode = 1
 script = ExtResource("1_player")
 data = ExtResource("2_kaya")
+feedback = ExtResource("4_feedback")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 centered = false

@@ -13,6 +13,9 @@ extends Resource
 @export var lore_key: StringName = &""
 ## Era the weapon belongs to (e.g. "stone", "technology").
 @export var era: StringName = &""
+## How far a hit pushes an enemy back (px), before the enemy's
+## knockback_resistance. A small push that fades quickly.
+@export var knockback: float = 0.0
 ## Scene with the weapon's behavior (a script that extends Weapon).
 @export var scene: PackedScene
 ## Stats per level: the first entry is level 1. The weapon's max level is the size.

@@ -1,17 +1,16 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://heo54lfyf861"]
 
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://c4sabwcrs2a2w" path="res://scripts/data/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" uid="uid://b2dtiorvuw0pg" path="res://data/vfx/death_wolf.tres" id="2_death"]
 
 [resource]
 script = ExtResource("1_data")
 id = &"wolf"
 name_key = &"ENEMY_WOLF_NAME"
-max_health = 10.0
+max_health = 30.0
 move_speed = 110.0
-contact_damage = 5
 body_radius = 12.0
-xp_value = 1
+death_effect = ExtResource("2_death")
+death_animation = &"Death"
+death_fps = 20.0
 sprite_metadata_path = "res://assets/sprites/enemies/Wolf/metadata.json"
-sprite_state_index = 0
-move_animation = &"Running"
-move_fps = 12.0

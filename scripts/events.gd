@@ -23,4 +23,9 @@ signal xp_collected(amount: int)
 ## XP or character level changed.
 signal experience_changed(current: int, required: int, level: int)
 ## Asks the camera to shake; `amount` (0..1) adds up and fades quickly.
+## Scaled by GameSettings.screen_shake (0 = off).
 signal screen_shake(amount: float)
+## Freezes the game for a moment (seconds): for rare, heavy events.
+signal hit_stop(duration: float)
+## A player option in GameSettings changed.
+signal settings_changed

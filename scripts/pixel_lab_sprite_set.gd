@@ -66,6 +66,28 @@ func resolve(animation: StringName, direction: StringName) -> StringName:
 	return requested
 
 
+## Like resolve(), but when the direction wasn't exported, picks the exported
+## direction closest in angle (for animations made with only 2 or 4 directions,
+## such as deaths). Returns an empty name if the animation doesn't exist at all.
+func resolve_nearest(animation: StringName, direction: StringName) -> StringName:
+	var requested: StringName = animation_name(animation, direction)
+	if frames.has_animation(requested):
+		return requested
+	var wanted_degrees: float = Directions.ANGLES_DEGREES[direction] if Directions.ANGLES_DEGREES.has(direction) else 90.0
+	var wanted: float = deg_to_rad(wanted_degrees)
+	var best: StringName = &""
+	var best_distance: float = INF
+	for candidate: StringName in Directions.ANGLES_DEGREES:
+		var anim_name: StringName = animation_name(animation, candidate)
+		if not frames.has_animation(anim_name):
+			continue
+		var distance: float = absf(angle_difference(wanted, deg_to_rad(Directions.ANGLES_DEGREES[candidate])))
+		if distance < best_distance:
+			best_distance = distance
+			best = anim_name
+	return best
+
+
 func _add_animation(animation: StringName, direction: StringName, base_dir: String, frame_paths: Array) -> void:
 	var anim_name: StringName = animation_name(animation, direction)
 	frames.add_animation(anim_name)
