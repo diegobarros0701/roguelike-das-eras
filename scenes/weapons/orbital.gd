@@ -67,7 +67,7 @@ func _on_land() -> void:
 func _on_off() -> void:
 	Events.sound_requested.emit(&"orbital_off", _center)
 	_mark_centers.append(_center)
-	_mark_radii.append(_pool_radius(1.0))
+	_mark_radii.append(_radius)
 	_mark_times.append(_mark_clock)
 
 
@@ -82,10 +82,15 @@ func _draw_ground(canvas: Node2D) -> void:
 		draw_ground_ellipse(canvas, _center, _radius, style.area_fill_color, true)
 		draw_ground_ellipse(canvas, _center, _radius, style.area_edge_color, false)
 		var progress: float = clampf((_visual - _on_start) / maxf(_on_end - _on_start, 0.001), 0.0, 1.0)
-		var pool: float = _pool_radius(progress)
+		# The last color (magenta) fills the whole damage zone; the others
+		# (white center, cyan) are the pool that grows in the middle.
 		var rings: int = style.pool_colors.size()
-		for k: int in rings:
-			draw_ground_ellipse(canvas, _center, roundf(pool * float(rings - k) / rings), style.pool_colors[rings - 1 - k], true)
+		if rings > 0:
+			draw_ground_ellipse(canvas, _center, _radius, style.pool_colors[rings - 1], true)
+		var pool: float = _pool_radius(progress)
+		var inner: int = rings - 1
+		for k: int in inner:
+			draw_ground_ellipse(canvas, _center, roundf(pool * float(inner - k) / inner), style.pool_colors[inner - 1 - k], true)
 	else:
 		var alpha: float = stepped(1.0 - off_progress(), style.fade_steps)
 		draw_ground_ellipse(canvas, _center, _radius, Color(style.area_edge_color, style.area_edge_color.a * alpha), false)

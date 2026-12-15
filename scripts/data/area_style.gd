@@ -60,9 +60,10 @@ extends Resource
 @export var spark_interval: float = 0.06
 @export var more_sparks_from_level: int = 6
 @export var more_sparks_factor: int = 2
-## Glowing pool: size (fractions of the area's radius) when the beam lands
-## and when it goes out; at max level it is wider by `max_level_pool_scale`.
-## Rings from the center out: white, cyan, magenta.
+## Glowing ground: the last color (magenta) fills the whole damage zone; the
+## others (white center, cyan around it) are a pool whose size (fractions of
+## the area's radius) grows from when the beam lands to when it goes out; at
+## max level it is wider by `max_level_pool_scale`.
 @export var pool_scale: Vector2 = Vector2(0.35, 0.6)
 @export var max_level_pool_scale: float = 1.4
 @export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0, 0.9), Color(0.25, 0.9, 1.0, 0.7), Color(0.95, 0.3, 0.85, 0.5)])
