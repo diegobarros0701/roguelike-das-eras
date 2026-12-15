@@ -266,7 +266,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [x] 2 eras: Pedra e Tecnologia (o maior contraste possível)
 - [x] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
 - [x] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
-- [ ] Ataque orbital (Tecnologia, arma de área), no lugar do Pulso EMP, com as duas variações em teste (ver "Ataque orbital")
+- [x] Ataque orbital (Tecnologia, arma de área), no lugar do Pulso EMP, na variação maçarico (ver "Ataque orbital")
 - [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
 - [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
@@ -384,27 +384,23 @@ O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações 
 - **A pausa (recarga) conta depois que o raio apaga**, como no Laser; a Bateria encurta só a pausa.
 - Paleta da Tecnologia: ciano, magenta e branco. Tudo em blocos do tamanho do pixel do jogo, com desaparecimento em degraus.
 
-| Nível | Dano por pulso (x5) | Pausa (`orbital/strike`) | Pausa (`orbital/torch`) | Raio da área |
-| --- | --- | --- | --- | --- |
-| 1 | 4 | 2,4 s | 1,4 s | 24 px |
-| 2 | 4 | 2,2 s | 1,2 s | 28 px |
-| 3 | 5 | 2,0 s | 1,0 s | 32 px |
-| 4 | 5 | 1,8 s | 0,8 s | 36 px |
-| 5 | 6 | 1,6 s | 0,6 s | 42 px |
-| 6 | 8 | 1,4 s | 0,4 s | 56 px |
-
-**Em teste (dez/2026):** o raio está sendo comparado em dois branches, `orbital/strike` e `orbital/torch`. Quando um for escolhido, esta seção passa a descrever só ele, e o outro vai para uma lista de variações descartadas, como em "Transição de era". As duas dão **o mesmo dano total por disparo** (5 pulsos com o dano da tabela) e têm **o mesmo ritmo** (o raio do maçarico dura 1 s a mais, e a pausa dele é 1 s menor); a diferença é de sensação: um golpe seco contra um derretimento contínuo.
-
-Parte comum:
+| Nível | Dano por pulso (x5) | Pausa | Raio da área |
+| --- | --- | --- | --- |
+| 1 | 4 | 1,4 s | 24 px |
+| 2 | 4 | 1,2 s | 28 px |
+| 3 | 5 | 1,0 s | 32 px |
+| 4 | 5 | 0,8 s | 36 px |
+| 5 | 6 | 0,6 s | 42 px |
+| 6 | 8 | 0,4 s | 56 px |
 
 - **Aviso (0,5 s):** a elipse aparece no chão nas cores da era, com um anel tracejado magenta fechando até o tamanho da área, e uma linha fina de luz acende do alto da tela até o centro.
-- **Progressão:** a área cresce a cada nível e a coluna de luz fica mais grossa. No **nível 6**, a área é bem maior e há uma leve tremida de tela quando o raio bate.
-- **Sons (pontos de disparo):** bip de mira no aviso, um "uuum" descendo, o impacto e um chiado contínuo enquanto o raio está ligado, com limite de quantos tocam ao mesmo tempo.
+- **Raio (maçarico):** a analogia para a animação inteira é um **maçarico**. O feixe desce fino e concentrado, com centro branco e bordas ciano, como a chama azul de um maçarico, e fica ligado **2,0 s**, fixo no ponto. Perto do chão, o feixe **engrossa e abre num cone de chama**, com largura e brilho tremulando. No ponto de contato, uma chama curta espirra para os lados e muitas faíscas saem em leque, quicam no chão e se apagam em degraus. É energia, não metal em brasa: só ciano, magenta e branco (as cores das faíscas e da poça ficam em `data/vfx/orbital.tres`). O chão embaixo fica **incandescente**: uma poça que cresce enquanto o feixe está ligado, até a borda magenta chegar à borda da área quando o feixe apaga. Para não chamar mais atenção que a Kaya e os inimigos (nem parecer ataque inimigo), a cor forte fica só na **borda** (linha magenta) e no **centro**, onde o feixe toca (ponto branco com anel ciano); o interior é um **pontilhado de pixels** (dithering: ciano na metade de dentro, magenta na de fora), com o chão aparecendo entre eles, sem transparência suave. Densidade do pontilhado e cores no `data/vfx/orbital.tres`. **Zona de dano:** quem estiver na área toma dano a cada 0,4 s enquanto o feixe está ligado (5 pulsos); quem sai para de tomar. Não é uma queimadura que acompanha o inimigo. Apagar: o feixe corta de cima para baixo, as últimas faíscas caem e a marca, do tamanho da área e desenhada como a poça (borda sólida e interior pontilhado, mais ralo), esfria em degraus em cerca de 1,5 s, sem mancha lisa ou translúcida: o branco some, o ciano encolhe, o magenta escurece duas vezes e a marca some. Nível 6: mais faíscas e uma poça incandescente mais larga.
+- **Progressão:** a área cresce a cada nível, e o feixe e o cone ficam mais grossos. No **nível 6**, a área é bem maior, saem o dobro de faíscas, a poça começa mais larga e há uma leve tremida de tela quando o raio bate.
+- **Sons (pontos de disparo):** bip de mira no aviso, o impacto, um chiado contínuo enquanto o feixe está ligado e um estalo ao apagar, com limite de quantos tocam ao mesmo tempo.
 
-As duas variações:
+**Variações do raio testadas e descartadas** (dez/2026), para não repetir o experimento. As duas tinham o mesmo aviso, os mesmos números e o mesmo dano total por disparo (5 pulsos). Os branches `orbital/*` ficam no repositório até serem apagados (`orbital/base` tem só a parte comum, com uma coluna de luz simples).
 
-- **`orbital/strike` (raio):** uma coluna vertical de luz desce do alto da tela até o chão, com centro branco e bordas ciano. Ao bater, solta um anel de choque no chão e pixels subindo. Fica ligada **1,0 s**, com dano em **5 pulsos**, um a cada 0,2 s, em todos dentro da área. Apagar (0,2 s): a coluna afina de cima para baixo e deixa uma marca de queimado no chão, que esfria (ciano → escuro) e some em degraus em cerca de 1 s. Nível 6: anel de choque duplo.
-- **`orbital/torch` (maçarico):** a analogia para a animação inteira é um **maçarico**. O feixe desce fino e concentrado, com centro branco e bordas ciano, como a chama azul de um maçarico, e fica ligado **2,0 s**, fixo no ponto. Perto do chão, o feixe **engrossa e abre num cone de chama**, com largura e brilho tremulando. No ponto de contato, uma chama curta espirra para os lados e muitas faíscas saem em leque, quicam no chão e se apagam em degraus. É energia, não metal em brasa: só ciano, magenta e branco (as cores das faíscas e da poça ficam em `data/vfx/orbital.tres`). O chão embaixo fica **incandescente**: uma poça que cresce enquanto o feixe está ligado, até a borda magenta chegar à borda da área quando o feixe apaga. Para não chamar mais atenção que a Kaya e os inimigos (nem parecer ataque inimigo), a cor forte fica só na **borda** (linha magenta) e no **centro**, onde o feixe toca (ponto branco com anel ciano); o interior é um **pontilhado de pixels** (dithering: ciano na metade de dentro, magenta na de fora), com o chão aparecendo entre eles, sem transparência suave. Densidade do pontilhado e cores no `data/vfx/orbital.tres`. **Zona de dano:** quem estiver na área toma dano a cada 0,4 s enquanto o feixe está ligado (5 pulsos); quem sai para de tomar. Não é uma queimadura que acompanha o inimigo. Apagar: o feixe corta de cima para baixo, as últimas faíscas caem e a marca, do tamanho da área e desenhada como a poça (borda sólida e interior pontilhado, mais ralo), esfria em degraus em cerca de 1,5 s, sem mancha lisa ou translúcida: o branco some, o ciano encolhe, o magenta escurece duas vezes e a marca some. Nível 6: mais faíscas e uma poça incandescente mais larga.
+- `orbital/strike` (raio): uma coluna de luz descia do alto da tela e ficava 1,0 s, com um pulso a cada 0,2 s e pausas 1 s maiores (2,4 s a 1,4 s); ao bater soltava um anel de choque no chão (duplo no nível 6) e pixels subindo; apagando, afinava de cima para baixo e deixava uma marca de queimado que esfriava do ciano ao escuro. Ficou o maçarico, um derretimento contínuo em vez do golpe seco.
 
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 
@@ -581,7 +577,7 @@ Regra prática: **o código cuida do movimento e do comportamento; o sprite cuid
 | --- | --- | --- |
 | Funda | Código: pedra simples | Código: arco, giro, rastro, estilhaços |
 | Laser | Código: emissor em losango e feixe | Código: montagem do emissor, carga, pulsação, faíscas |
-| Ataque orbital | Código: elipse de aviso e coluna de luz | Código: anel tracejado, descida, faíscas, marca no chão |
+| Ataque orbital | Código: elipse de aviso e feixe com cone de chama | Código: anel tracejado, faíscas, poça e marca pontilhadas |
 | Drone | Sprite: o drone precisa parecer um drone | Código: órbita, disparos |
 | Lança (Kaya) | Animação da Kaya estocando | Código: rastro do golpe |
 | Lança conjurada | Sprite de uma lança de pedra | Código: aparecer, estocar, sumir |
