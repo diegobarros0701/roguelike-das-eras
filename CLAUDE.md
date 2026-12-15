@@ -77,7 +77,9 @@ docs/
 2. Inimigos que nascem fora da tela e perseguem o jogador; colisão e dano; morte do jogador
 3. Uma arma automática (a Lança)
 4. XP que cai dos inimigos, barra de XP, level up com escolha de 1 entre 3
-5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) com a onda temporal (ver "Banco de ideias" no GDD), e o Laser
+5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) seguindo "Transição de era" no GDD (portal com zona de proteção, prazo com colapso, onda temporal, calma na chegada), e o Laser. Decidido para este passo:
+   - **Controle central da velocidade do jogo:** cada efeito (micro-pausa, câmera lenta da transição, pausa do level up) pede a velocidade que quer, e o jogo aplica a combinação dos pedidos ativos. Quando um termina, a velocidade volta para a dos que continuam ativos, nunca direto para 100%. Substitui o tratamento atual de `Events.hit_stop` no `main.gd`.
+   - **Terceiro caminho de remoção de inimigos:** além de `kill()` (morte com XP) e `despawn()` (some na hora, sem efeito), um caminho que desfaz o inimigo em partículas **sem XP**, para a onda temporal.
 6. Fusão: Lança + Laser no nível 6 viram a Lança de plasma e liberam um espaço, seguindo as "Regras de fusão" do GDD (carta de fusão no level up, que pode ser adiada; momento da fusão; 3 níveis próprios; visual misturando as eras). Guarde as receitas como (arma A, arma B, era em que a fusão acontece) → resultado, mesmo que no protótipo cada par tenha um único resultado: isso deixa pronta a ideia "fusão depende da era" do Banco de ideias.
 7. Tela de resultado e reiniciar
 
@@ -126,6 +128,7 @@ O jogo terá muitos monstros e muitas magias ao mesmo tempo. Desde o passo 2:
 - reaproveitar inimigos, projéteis e pickups de XP (pool) em vez de criar e destruir a todo momento;
   - ao reativar um nó do pool, chame `show()` **antes** de mudar a posição e de `reset_physics_interpolation()`: num nó escondido o reset é ignorado, e com a interpolação de física ligada o nó "voa" do lugar antigo até o novo.
 - colisão leve. Se o desempenho cair, me avise e proponha alternativas antes de reescrever.
+- **Controle das hordas** (regras em "Controle das hordas" no GDD): teto de inimigos vivos nos dados (valor inicial entre 500 e 700; até o controle das hordas ser implementado, continua o `max_alive = 300` de `data/waves/stone_wolves.tres`), reciclagem dos inimigos muito longe fora da tela para uma borda à frente do jogador, e intensidade em dente de serra por era. Ao implementar, proponha como encaixar no `EnemyManager` e nos Resources de onda (`data/waves/`) antes de escrever.
 
 **Arquitetura dos inimigos (decidida no passo 2):** um `EnemyManager` central guarda o estado de todos os inimigos em arrays (posição, tipo, vida) e os move num único loop. Inimigos **não usam física do Godot**. Perguntas de "quem está perto" vão para uma `SpatialGrid` (grade espacial reconstruída a cada passo de física). As cenas `Enemy` são só visuais, num pool.
 - **Armas e magias consultam a grade** (`EnemyManager.query_radius` e futuras consultas de linha e "mais próximo"), em vez de usar `Area2D`.
@@ -150,4 +153,4 @@ O jogo terá muitos monstros e muitas magias ao mesmo tempo. Desde o passo 2:
 
 **Wiki (decidido no passo 5):** artigos de regras são `WikiArticle` (`data/wiki/articles/*.tres`: id, categoria, ordem, chaves de título e texto, ids relacionados), listados em `data/wiki/wiki.tres` (`WikiData`), com os textos em `localization/wiki.csv`. **Números e teclas nunca vão escritos no texto:** use placeholders (`{weapon_slots}`, `{key_auto_aim}`) e adicione o valor em `WikiData.facts()`, lido dos `.tres` e do InputMap. Weapon/Passive/EnemyData têm `id` estável (não mudar depois de lançado) e `lore_key` opcional. Em builds de debug, a cena principal roda `WikiData.validate()` ao abrir e acusa no log id repetido, link quebrado, texto faltando ou placeholder sem valor. Ainda não há tela da wiki.
 
-**Ferramentas de debug** (só em builds de debug): overlay com FPS, inimigos, abates, vida, nível das armas e god mode; F2 faz nascer 500 lobos; F3 liga/desliga god mode; F4 sobe um nível de todas as armas; F6 ganha o XP que falta para o próximo nível; F7 liga/desliga os números de dano; F8 troca a intensidade da tremida (desligada, 50%, 100%, 150%); R reinicia depois da morte.
+**Ferramentas de debug** (só em builds de debug): overlay com FPS, inimigos, abates, vida, nível das armas e god mode; F2 faz nascer 500 lobos (ignora de propósito o teto de inimigos vivos: é teste de estresse); F3 liga/desliga god mode; F4 sobe um nível de todas as armas; F6 ganha o XP que falta para o próximo nível; F7 liga/desliga os números de dano; F8 troca a intensidade da tremida (desligada, 50%, 100%, 150%); R reinicia depois da morte.

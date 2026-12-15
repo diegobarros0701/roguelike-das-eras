@@ -59,6 +59,31 @@ Cada era é um capítulo da run, com arsenal, inimigos e visual próprios. As er
 
 **Regra central:** quando a era muda, as habilidades já conquistadas continuam com o jogador. As novas ofertas de level up passam a vir da era atual, e é isso que torna possível combinar eras.
 
+### Transição de era
+
+A troca de era é o momento mais marcante da run. Regra geral: **quando a calma acaba, a era começa a colapsar.**
+
+**1. Depois do chefe (jogo completo):** quando o chefe morre, os inimigos comuns que restam se desfazem e param de nascer novos. Segue uma **janela de calma de cerca de 15 segundos**, para o jogador recolher o XP e examinar os 3 portais com calma. No núcleo do protótipo não há chefe, então não há essa janela: o portal aparece por tempo, no meio da luta.
+
+**2. Portal aberto:**
+- O portal gira com as cores da era de destino (Tecnologia: ciano e magenta) e puxa partículas para dentro, com um som contínuo.
+- **Zona de proteção:** o portal distorce o tempo ao redor; inimigos não entram num círculo em volta dele, e quem chega perto é empurrado para fora. O caminho até o portal é sempre possível, e correr para ele também é fugir da horda.
+- **Prazo com colapso:** um contador visível de cerca de 60 segundos começa a correr. Enquanto isso, a era colapsa: a horda continua e fica mais intensa, e o chão perto das bordas da tela treme e racha. Quando o contador zera, o portal **puxa a Kaya** e a transição acontece do mesmo jeito. Com 3 portais (jogo completo), ela é puxada para o **mais próximo**.
+- O jogador escolhe quando entrar (por exemplo, terminar de subir uma arma antes), mas não consegue adiar para sempre, e a run nunca trava.
+
+**3. A transição (cerca de 2,5 s):**
+
+| Tempo | O que acontece |
+| --- | --- |
+| Entrada (0 a 0,3 s) | A Kaya toca o portal, o jogo desacelera para cerca de 30% e um som começa a subir. Ela fica invulnerável até o fim da transição |
+| Ruptura (0,3 a 0,6 s) | O portal se fecha sobre ela num flash, e um anel de energia nasce da Kaya: a onda temporal |
+| Onda (0,6 a 2 s) | O anel se expande até cobrir a tela. Por onde ele passa, o chão muda de era (terra vira piso metálico com linhas neon). Na frente da onda, poeira de pedra se mistura com faíscas de neon. Os inimigos tocados pela onda se desfazem em partículas, **sem dar XP** (senão o jogador juntaria uma horda antes do portal para ganhar XP de graça) |
+| Chegada (2 a 2,5 s) | O tempo volta ao normal, aparece o título da era (ex.: "Era da Tecnologia"), a música troca e o HUD ganha a cor de destaque da nova era |
+
+**4. Calma na chegada:** cerca de **3 a 5 segundos** sem inimigos novos, para o jogador perceber o cenário novo, antes de a horda da nova era começar.
+
+Quase tudo é feito por código (anel, troca do chão, partículas, desaceleração, título); o portal pode ganhar um sprite se precisar de um desenho mais elaborado. Os inimigos **evoluírem** para a versão da nova era, em vez de se desfazerem, fica para quando existirem os sprites (ver "Banco de ideias"). Todos os tempos, o prazo, o tamanho da zona de proteção e a intensidade do colapso ficam nos dados, para ajustar jogando.
+
 **Modo infinito (depois do MVP).** O modo infinito não tenta ficar equilibrado para sempre. O poder do jogador cresce rápido no começo e depois desacelera. O dos inimigos cresce devagar no começo e depois sem limite. Por um tempo o jogador se sente muito forte, até que as curvas se cruzam e a run termina. O jogo existe para ver o quão longe cada build chega.
 
 1. **Ciclos de eras:** depois do chefe final, a run continua no Ciclo II, III, e assim por diante. Cada ciclo repete as etapas com inimigos mais fortes e um modificador novo.
@@ -166,9 +191,17 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Comuns:** muitos, fracos, vêm em enxame e soltam XP.
 - **Elites:** mais fortes, com uma mecânica própria (atiram, investem, dão escudo aos outros) e dão recompensa maior.
 - **Chefe da era:** encerra a era; o avanço de era é pela derrota do chefe (no núcleo do protótipo, o portal ainda aparece por tempo).
-- **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo.
+- **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo (ver "Controle das hordas").
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
 - **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
+- **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
+
+### Controle das hordas
+
+- **Teto de inimigos vivos:** um limite de quantos inimigos existem ao mesmo tempo, para proteger o desempenho. Valor inicial entre **500 e 700**, ajustável nos dados, revisto a cada arma nova junto com as medições de desempenho. Até o controle das hordas ser implementado, o teto continua em 300 (`max_alive` em `data/waves/stone_wolves.tres`); o valor novo entra junto, depois de testar o jogo com 300. Inimigos bem mais pesados que o lobo podem ocupar mais de uma vaga.
+- **Curva em dente de serra:** a intensidade (inimigos por vez) sobe ao longo da era e cai na troca de era, mas cada era começa **acima** de onde a anterior começou. Se cada era recomeçasse do zero, as eras finais seriam fáceis no início, porque o jogador já está muito mais forte.
+- **Depois do teto, a pressão cresce pela qualidade:** quando a quantidade trava no teto, a dificuldade continua subindo com mais vida, mais elites e tipos mais perigosos. A tela não fica mais cheia, fica mais ameaçadora.
+- **Reciclagem:** inimigos que ficaram muito longe, fora da tela (por exemplo, atrás da Kaya quando ela anda numa direção), são reposicionados numa borda da tela à frente dela. Assim o teto é usado onde importa, perto do jogador, e não se gastam vagas com inimigos que não fazem nada.
 
 ### Retorno visual do combate
 
@@ -183,7 +216,6 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 
 - **Animação de morte do PixelLab (opcional).** O `EnemyData` aceita uma animação de morte do PixelLab (`death_animation`; o lobo usa `Death`). Ela toca na direção para onde o inimigo estava olhando, e pode ter só 2 ou 4 direções: o jogo usa a exportada mais próxima. Depois dela vêm o piscar e o estouro. Sem animação, vale a queda desenhada por código, que tomba para longe do golpe.
 - **Opções do jogador:** números de dano (ligar/desligar) e intensidade da tremida de tela (desligada, 50%, 100%, 150%), salvos em `user://settings.cfg`. Enquanto não há menu de opções, F7 e F8 trocam esses valores.
-- **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
 ## Wiki
 
@@ -212,7 +244,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [x] 1 personagem jogável, com movimento e ataques automáticos
 - [x] XP, level up com escolha de 1 entre 3
 - [ ] 2 eras: Pedra e Tecnologia (o maior contraste possível)
-- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso
+- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
 - [ ] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
 - [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
@@ -220,6 +252,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [ ] Sons provisórios gerados por IA nas armas, golpes, mortes, dano na Kaya, level up, fusão e troca de era (entram quando os arquivos forem fornecidos; até lá, o código deixa os pontos de disparo prontos)
 - [ ] Passivas: as já prontas (Pele grossa, Força bruta, Botas) e pelo menos 1 da Tecnologia para o level up dessa era ter o que oferecer
 - [ ] Inimigos: o Lobo na Pedra e 1 inimigo comum provisório na Tecnologia (forma simples, sem sprite)
+- [ ] Controle das hordas: teto de inimigos, curva em dente de serra, pressão pela qualidade depois do teto e reciclagem (ver "Controle das hordas")
 - [ ] Morte, tela de resultado e reiniciar
 - [ ] Câmera isométrica; Kaya e Lobo com sprites do PixelLab; efeitos feitos com recursos do Godot (partículas, shaders, rastros)
 
@@ -477,7 +510,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 
 **No protótipo**
 
-- **Onda temporal:** ao atravessar o portal, uma onda varre a tela, o chão muda e os inimigos vivos evoluem para a versão da nova era.
+- **Onda temporal:** ao atravessar o portal, uma onda varre a tela, o chão muda e os inimigos vivos evoluem para a versão da nova era. **No protótipo**, os inimigos tocados pela onda se desfazem em partículas, sem dar XP; a evolução fica para quando houver sprites das versões de cada era (ver "Transição de era").
 - **Visual de fusão:** a arma fundida mistura as duas eras no visual (ex.: lança de pedra com rachaduras de neon).
 
 **Vertical slice**
