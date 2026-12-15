@@ -67,7 +67,9 @@ docs/
 3. **Commit no Git só depois do "Aprovado"**, com mensagem curta **em inglês** descrevendo o que mudou.
 4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
 5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem. **Mecânica nova que o jogador precisa entender ganha (ou atualiza) o seu artigo da wiki no mesmo passo.**
-6. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
+6. **Efeitos e sons:** cada arma só é aprovada com os efeitos visuais (VFX) feitos. Os sons (SFX) entram quando eu fornecer os arquivos; até lá, deixe o ponto de disparo do som pronto no código. Sons precisam de limite de quantos tocam ao mesmo tempo.
+7. **Banco de ideias:** ideias do "Banco de ideias" do GDD não são implementadas sem pedido explícito, exceto as marcadas para o protótipo.
+8. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
 
 ## Ordem do protótipo
 
@@ -75,8 +77,8 @@ docs/
 2. Inimigos que nascem fora da tela e perseguem o jogador; colisão e dano; morte do jogador
 3. Uma arma automática (a Lança)
 4. XP que cai dos inimigos, barra de XP, level up com escolha de 1 entre 3
-5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) e o Laser
-6. Fusão: Lança + Laser no nível 6 viram a Lança de plasma e liberam um espaço
+5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) com a onda temporal (ver "Banco de ideias" no GDD), e o Laser
+6. Fusão: Lança + Laser no nível 6 viram a Lança de plasma e liberam um espaço, seguindo as "Regras de fusão" do GDD (carta de fusão no level up, que pode ser adiada; momento da fusão; 3 níveis próprios; visual misturando as eras). Guarde as receitas como (arma A, arma B, era em que a fusão acontece) → resultado, mesmo que no protótipo cada par tenha um único resultado: isso deixa pronta a ideia "fusão depende da era" do Banco de ideias.
 7. Tela de resultado e reiniciar
 8. Depois do núcleo validado: as outras armas, passivas e inimigos das duas eras, e os chefes abrindo o portal (ver "Escopo do MVP" no GDD)
 
@@ -106,6 +108,8 @@ docs/
 - **Lobo** (inimigo comum da Pedra), em `assets/sprites/enemies/Wolf/`:
   - Parado (`Base/animations/Idle/`) e correr (`Base/animations/Running/`): 8 direções, 8 quadros cada, telas de 84×84 ou 88×88 conforme a direção.
   - Está grande demais em relação à Kaya; isso será resolvido depois. Não ajuste a escala dele por código sem eu pedir.
+  - Morte (`Base/animations/Death/`): 9 quadros, 8 direções, **em validação**. Está ligada em `data/enemies/wolf.tres` (`death_animation = &"Death"`); se for reprovada, apagar esse campo volta à queda feita por código.
+  - Ataque ainda em produção no PixelLab (a primeira tentativa foi reprovada). Até chegar, vale a investida feita por código.
 - **Alinhamento:** as telas têm tamanhos diferentes entre rotações (64) e animações (84 a 92), e entre direções (84, 88, 92). Alinhe tudo por um ponto fixo nos pés: calcule um offset por animação e direção a partir da linha dos pés (o ponto mais baixo típico dos quadros), e não quadro a quadro, para preservar o balanço natural da passada.
 - Animações a **10–12 quadros por segundo** (as prévias do PixelLab rodam mais devagar).
 - Direções nos arquivos: `south`, `south-east`, `east`, `north-east`, `north`, `north-west`, `west`, `south-west`. Talvez o jogo use só 4 diagonais no futuro; deixe o código preparado para trocar a quantidade de direções num lugar só.
@@ -130,7 +134,7 @@ O jogo terá muitos monstros e muitas magias ao mesmo tempo. Desde o passo 2:
 
 **XP e level up (decidido no passo 4):** as gemas de XP seguem o mesmo padrão dos inimigos: um `XpGemManager` guarda todas em arrays e desenha todas num único nó. O `LevelingSystem` conta o XP, pausa o jogo e mostra a `LevelUpScreen`; as opções vêm do `Codex` (`data/codex.tres`), o catálogo de tudo o que existe no jogo; arma, passiva ou inimigo novo precisa ser adicionado lá. Passivas são `PassiveData` (`data/passives/*.tres`) com um atributo (`Stat`) e o bônus total por nível; o `Player` soma os bônus em `max_health()`, `move_speed()` e `damage_multiplier()`. Toda arma deve usar `damage_of()` para o dano já incluir os bônus.
 
-**Efeitos visuais (teste de espetáculo da Funda):** efeitos só com recursos do Godot, sem arte gerada. O `PixelEffects` (grupo `PixelEffects.GROUP`, nó `Effects` da cena principal) guarda partículas e rachaduras em arrays e desenha tudo num nó só, no mesmo padrão dos gerenciadores. Cada partícula é um quadrado preso à grade de pixels do jogo, com altura própria (cai, quica e para no chão) e desaparecimento em degraus, nunca suave. O que fica no chão (sombras dos projéteis, rachaduras) é desenhado no nó `GroundEffects`, que fica antes de `World` na árvore e por isso aparece embaixo dos personagens. Os parâmetros visuais ficam em `ProjectileStyle` (`data/vfx/*.tres`: giro, pedra, voo, rastro, impacto, ricochete, nível máximo), com rajadas `ParticleBurst` como sub-recursos; nada ali muda o balanceamento. O inimigo atingido pisca em branco (`modulate` acima de 1, vale para todas as armas) e recua só no visual (`EnemyManager.recoil`). A tremida de tela vem de `Events.screen_shake` (`CameraShake` na câmera).
+**Efeitos visuais (teste de espetáculo da Funda):** efeitos só com recursos do Godot, sem arte gerada. O `PixelEffects` (grupo `PixelEffects.GROUP`, nó `Effects` da cena principal) guarda partículas e rachaduras em arrays e desenha tudo num nó só, no mesmo padrão dos gerenciadores. Cada partícula é um quadrado preso à grade de pixels do jogo, com altura própria (cai, quica e para no chão) e desaparecimento em degraus, nunca suave. O que fica no chão (sombras dos projéteis, rachaduras) é desenhado no nó `GroundEffects`, que fica antes de `World` na árvore e por isso aparece embaixo dos personagens. Os parâmetros visuais ficam em `ProjectileStyle` (`data/vfx/*.tres`: giro, pedra, voo, rastro, impacto, ricochete, nível máximo), com rajadas `ParticleBurst` como sub-recursos; nada ali muda o balanceamento. O inimigo atingido pisca em branco (`modulate` acima de 1, vale para todas as armas) e é empurrado pelo recuo da arma (ver "Retorno visual do combate"). A tremida de tela vem de `Events.screen_shake` (`CameraShake` na câmera).
 
 **Retorno visual do combate:** regras e tabela em "Retorno visual do combate" no GDD (intensidade proporcional à importância do evento). Os números ficam em `CombatFeedback` (`data/vfx/combat_feedback.tres`, ligado no `EnemyManager`, no `Player` e no HUD) e, por tipo de inimigo, em `DeathEffect` (`data/vfx/death_*.tres`, campo `death_effect` de `EnemyData`).
 - As reações do `Enemy` (flash, pulo, investida, morte) são cronômetros no `_process`, ligado só enquanto há reação ativa: nada de `Tween` por golpe.

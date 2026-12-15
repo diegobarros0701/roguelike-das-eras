@@ -95,7 +95,20 @@ A cada level up, o jogador escolhe 1 entre 3 opções sorteadas, quase todas da 
 
 **Receitas de fusão:** visíveis desde o início. Talvez fiquem escondidas no futuro.
 
-**Espaços e níveis:** 4 espaços de arma e 3 de passiva. As armas vão até o nível 6. Uma fusão exige as duas armas no nível 6 e não depende do nível do personagem. Ela consome as duas armas, cria uma arma nova e libera um espaço. Todos esses valores podem ser ajustados depois.
+**Espaços e níveis:** 4 espaços de arma e 3 de passiva. As armas vão até o nível 6. Todos esses valores podem ser ajustados depois.
+
+**Regras de fusão**
+
+- **Só entre armas de eras diferentes.** A era vale pela origem da arma (a Lança é sempre da Pedra), não pelo caminho do jogador. O caminho entre eras continua livre, incluindo voltar a uma era já visitada.
+- **Parceiros:** cada arma tem **um parceiro em cada uma das outras eras**. Com 5 eras de 3 armas, são cerca de 30 fusões no jogo completo. Mais parceiros por arma podem ser liberados no futuro.
+- **Requisito:** as duas armas no nível 6; não depende do nível do personagem.
+- **Como acontece:** quando o par está pronto, uma **carta de fusão destacada** aparece no level up, como opção extra. A carta **continua disponível até o jogador aceitá-la**: ele pode adiar.
+- **Resultado:** a fusão consome as duas armas, cria uma arma nova e libera um espaço.
+- **Acompanhamento:** nas cartas de level up, armas que têm parceiro mostram o selo "funde com X". No HUD, quando o jogador tem as duas armas de uma receita, os dois ícones aparecem ligados, com os níveis subindo juntos. O resultado da fusão é visível desde o início.
+- **O momento da fusão:** o jogo desacelera por um instante, os dois ícones voam um na direção do outro e se chocam num flash, e o nome da nova arma aparece grande na tela, com um som marcante. A arma fundida já sai com a força normal dela, **sem um primeiro golpe mais forte** (isso faria os golpes seguintes parecerem fracos).
+- **A arma fundida evolui:** tem 3 níveis próprios. Mesmo que a força suba pouco, cada nível deixa o efeito visual mais exagerado.
+- **Visual:** a arma fundida mistura as duas eras (ex.: lança de pedra com rachaduras de neon).
+- **Fusão tripla** (uma arma fundida se fundir de novo com uma terceira era): bem mais difícil; fica para depois (ver "Banco de ideias").
 
 **Passivas por era e universais:** as passivas seguem a mesma lógica das armas, e cada era tem características próprias.
 
@@ -140,7 +153,7 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 
 - **Comuns:** muitos, fracos, vêm em enxame e soltam XP.
 - **Elites:** mais fortes, com uma mecânica própria (atiram, investem, dão escudo aos outros) e dão recompensa maior.
-- **Chefe da era:** encerra a era, se o avanço for por chefe.
+- **Chefe da era:** encerra a era; o avanço de era é pela derrota do chefe (no núcleo do protótipo, o portal ainda aparece por tempo).
 - **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo.
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
 - **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
@@ -175,22 +188,31 @@ Artigos escritos até agora: Experiência e níveis, Mira, Projéteis e ricochet
 
 O protótipo responde a uma única pergunta: trocar de era e combinar habilidades de eras diferentes é divertido? Para chegar a essa resposta o quanto antes, ele foca no menor conjunto que exercita esse ciclo: **duas armas de eras diferentes, a fusão delas e a troca de era**. Ele usa só 2 eras, então o portal ainda não oferece escolha. A escolha entre portais entra no vertical slice, com 3 eras ou mais.
 
+**Como avaliar a diversão.** Num survivor, o retorno visual e sonoro faz parte da diversão: a tela cheia de efeitos é a recompensa de ter ficado forte. Por isso o protótipo é avaliado com animações, efeitos visuais (VFX) e sons (SFX), e não com formas sem retorno. O teste responde a duas perguntas:
+
+1. **É gostoso de jogar?** Depende do retorno: animação, efeitos, som, impacto.
+2. **Continua interessante?** Depende da mecânica: escolhas no level up, fusão, troca de era.
+
+Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na terceira run. Nesse caso, o problema está na mecânica, não nos efeitos. **Profundidade em vez de quantidade:** poucas coisas completas (animação + VFX + SFX) em vez de muitas coisas com efeitos simples.
+
 **Entra no protótipo**
 
 - [x] 1 personagem jogável, com movimento e ataques automáticos
 - [x] XP, level up com escolha de 1 entre 3
 - [ ] 2 eras: Pedra e Tecnologia (o maior contraste possível)
-- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto)
+- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso
 - [ ] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
-- [ ] 1 fusão: Lança + Laser = Lança de plasma
+- [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
+- [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
+- [ ] Sons provisórios gerados por IA nas armas, golpes, mortes, dano na Kaya, level up, fusão e troca de era (entram quando os arquivos forem fornecidos; até lá, o código deixa os pontos de disparo prontos)
 - [ ] Passivas: as já prontas (Pele grossa, Força bruta, Botas) e pelo menos 1 da Tecnologia para o level up dessa era ter o que oferecer
 - [ ] Inimigos: o Lobo na Pedra e 1 inimigo comum provisório na Tecnologia (forma simples, sem sprite)
 - [ ] Morte, tela de resultado e reiniciar
-- [ ] Câmera isométrica com arte provisória (formas simples ou assets gratuitos em pixel art)
+- [ ] Câmera isométrica; Kaya e Lobo com sprites do PixelLab; efeitos feitos com recursos do Godot (partículas, shaders, rastros)
 
 **Depois do núcleo validado** (ainda dentro do protótipo, se o núcleo for divertido): as outras armas e passivas das duas eras (Clava, Drone, Pulso EMP, Instinto, Escudo de energia, Trevo...), a segunda fusão (Funda + Drone), mais tipos de inimigo e elites, e os chefes de era abrindo o portal.
 
-**Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final, arte final, eras intermediárias, personagens jogáveis diferentes, a tela da wiki (os artigos já são escritos, mas ainda não aparecem no jogo), desbloqueio de artigos por descoberta e busca na wiki.
+**Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final (os sons provisórios gerados por IA entram), arte final desenhada para as habilidades (no protótipo, os efeitos são feitos no Godot), eras intermediárias, as ideias do "Banco de ideias" (exceto as marcadas para o protótipo), personagens jogáveis diferentes, a tela da wiki (os artigos já são escritos, mas ainda não aparecem no jogo), desbloqueio de artigos por descoberta e busca na wiki.
 
 ## Conteúdo do protótipo
 
@@ -245,7 +267,7 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 
 - **Arremesso:** antes de cada disparo, a funda gira acima da cabeça da Kaya por 0,15 s. As pedras saem no fim do giro (a recarga não muda).
 - **Voo:** pedra irregular girando, num arco leve de altura, com a sombra separada no chão e um rastro curto de poeira.
-- **Impacto:** o inimigo pisca em branco e recua um pouco (só visual); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
+- **Impacto:** o inimigo pisca em branco e é empurrado um pouco (recuo da Funda, ver "Recuo"); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
 - **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
 - **Progressão:** pedras e fragmentos maiores a cada nível; no nível 6, um brilho ocre pulsante, uma rachadura no chão que some com o tempo e uma leve tremida de tela.
 
@@ -323,7 +345,7 @@ Toda a arte e o áudio serão feitos com IA, sem compra de assets nem contrataç
 
 | Item | Definição |
 | --- | --- |
-| Personagens | Sprites de 64×64 px, com proporções estilizadas (cerca de 3,5 cabeças de altura); inimigos menores, como o lobo, na mesma tela de 64 px, com a altura proporcional à da Kaya. Subir para 128 px, com proporções mais realistas, fica para depois, se valer assinar o PixelLab |
+| Personagens | Sprites de 64×64 px, com proporções estilizadas (cerca de 3,5 cabeças de altura); inimigos menores numa tela menor, com o mesmo tamanho de pixel (o lobo comum: 48×48 na próxima geração; o atual, gerado em 64×64, ficou grande demais). Subir para 128 px, com proporções mais realistas, fica para depois, se valer assinar o PixelLab |
 | Câmera | Isométrica com câmera alta, como em Death Must Die, Hades e Path of Exile; no PixelLab, 8 direções, com o ângulo High Top-Down |
 | Paleta | Limitada e fixa para o jogo todo; sugestão: Endesga 32 (32 cores) |
 | Contorno | Preto em todos os personagens e inimigos (Black outline no PixelLab) |
@@ -356,13 +378,37 @@ A young female prehistoric hunter standing still and facing forward, seen from a
 A lean, hungry prehistoric wolf on four legs, slightly stylized proportions with a large head and big paws. Shaggy grey-brown fur, with a darker stripe along the back and a light cream-grey muzzle, chest and belly. Thick ruff of fur around the neck. Glowing yellow eyes, bared white fangs, ears pinned back. Low, hunched, aggressive stance, ready to pounce. Long bushy tail. Colors: greys, browns and cream, with the yellow eyes as the brightest detail. Clean, readable silhouette.
 ```
 
+**Ataque (PixelLab, Custom, 4 a 6 quadros).** Antes, conferir se há um ataque pronto em Templates → Combat para o modelo "dog".
+
+```text
+quick lunge attack in the direction the wolf is facing: it crouches slightly, then lunges forward a short distance with a sharp forward thrust of the head and neck as if biting, then pulls back to its starting stance. The head always keeps pointing in the facing direction and never turns toward the camera; the open mouth and fangs are only visible when the viewing angle naturally shows the face. Body stays low, tail stiff behind, ending in the same pose it started.
+```
+
+Nas direções de costas (north, north-east, north-west), se ele insistir em mostrar o rosto, acrescentar no começo: `seen from behind, back of the head and ears toward the camera,`
+
+**Morte (PixelLab, Custom, 4 a 6 quadros, só 2 ou 4 direções, começando por east e west):**
+
+```text
+the wolf is hit and dies: its legs give out and it falls over onto its side in place, without turning or moving forward, ending lying flat on the ground on its side, completely motionless, legs limp, head resting on the ground
+```
+
+**Plano B da morte:** um state do lobo deitado de lado, morto (`lying dead on its side on the ground, motionless, legs limp, eyes closed`), e o código faz a transição: flash do golpe, tombo rápido para a pose deitada, achatamento e estouro em partículas.
+
+### Lições para prompts de animação
+
+- Descreva o **movimento do corpo**, não detalhes que só aparecem de certos ângulos (boca, rosto). Se o prompt exige um detalhe, a IA gira o personagem para mostrá-lo.
+- Uma ação principal por animação. Muitas ações numa animação curta fazem a IA cumprir metade e improvisar o resto.
+- Proíba explicitamente o que não pode acontecer: "in place", "without turning", "never turns toward the camera".
+- Animações que emendam com outras (ataque, idle) terminam na mesma pose do início ("ending in the same pose it started"). Animações finais (morte) terminam numa pose parada e limpa.
+- Gere uma direção primeiro e confira antes de gerar as outras; para quedas e ataques, as direções laterais costumam funcionar melhor.
+
 ### Teste de arte
 
 - [x] Gerar uma imagem de referência da Kaya e uma do Lobo
 - [x] Gerar o sprite base no tamanho e na paleta do guia
 - [x] Gerar as 8 direções e a caminhada
 - [ ] Limpar no editor de pixel art (Pixelorama ou LibreSprite, gratuitos)
-- [ ] Importar no Godot e ver os dois se movendo no jogo
+- [x] Importar no Godot e ver os dois se movendo no jogo
 
 O teste passa se o personagem for o mesmo em todas as direções e quadros, se der para entendê-lo no tamanho real e se o processo levar horas, não dias. Se falhar, o plano B é gerar modelos 3D e renderizá-los como pixel art no Blender, ou trocar a câmera para top-down 3/4.
 
@@ -377,6 +423,10 @@ O teste passa se o personagem for o mesmo em todas as direções e quadros, se d
 **Lobo, corrida em 8 direções (14/12, PixelLab, tela de 64×64):** aprovado para o teste. O lobo é o mesmo em todas as direções e quadros, o galope de lado e nas diagonais convence e o contraste com o chão funciona. Detalhes pequenos, sem prioridade agora: de frente e de costas a corrida parece um balanço, e a ponta da cauda pisca entre preto e cinza em alguns quadros. Pendência para depois: gerado em 64, ele ficou grande perto da Kaya (dorso na altura do peito dela) e com proporção mais realista; pode virar uma variante maior ou o elite, e o lobo comum seria gerado numa tela menor.
 
 **Export para o jogo (14/12, PixelLab, 8 direções):** os arquivos estão em `assets/sprites/`, na estrutura do export (`metadata.json` + state `Base/`). Kaya: poses estáticas de 64×64, respiração parada (9 quadros), caminhada (8 quadros) e corrida (8 quadros), em telas de 88×88 a 92×92. Lobo: poses estáticas de 64×64, parado e corrida (8 quadros cada), em telas de 84×84 a 88×88. Esta versão substitui a caminhada de 6 quadros do teste acima. Próximo teste: ver a Kaya se movendo no jogo (passo 1 do protótipo) e decidir entre caminhada e corrida para o movimento.
+
+**Morte do lobo, 1ª tentativa (14/12, PixelLab, Custom, direção south, 9 quadros):** reprovada. O lobo girou o corpo para a direita e terminou agachado, como se fosse dar o bote, sem cair. Causas prováveis: direção de frente (cair de lado exige girar o corpo), o pedido de "cambalear para trás" (a IA moveu o lobo em vez de derrubá-lo) e ações demais numa animação curta. Próxima tentativa: direção east, com a descrição nova focada só na queda, ou o plano B.
+
+**Ataque do lobo, 1ª tentativa (14/12, PixelLab, Custom, direção north):** reprovada. O prompt pedia a boca aberta e as presas visíveis, e de costas a IA virou a cabeça para a câmera para mostrar a boca. A descrição foi reescrita (ver Lobo → Ataque).
 
 ### Áudio e Steam
 
@@ -401,6 +451,30 @@ São quatro fases sem datas fixas, porque o ritmo é livre. Cada uma termina num
 ```
 
 O portão mais importante é o primeiro. Se o protótipo com 2 eras não for divertido, mais conteúdo não vai resolver.
+
+## Banco de ideias
+
+Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no código sem pedido explícito. Cada uma sai daqui quando for escolhida para uma fase.
+
+**No protótipo**
+
+- **Onda temporal:** ao atravessar o portal, uma onda varre a tela, o chão muda e os inimigos vivos evoluem para a versão da nova era.
+- **Visual de fusão:** a arma fundida mistura as duas eras no visual (ex.: lança de pedra com rachaduras de neon).
+
+**Vertical slice**
+
+- **Inimigos por arquétipo:** cada papel tem uma versão por era (rápido em bando: lobo → cão de guerra → cão-robô).
+- **Portais com informação e risco:** cada portal mostra a era e um modificador (ex.: "+20% de XP, inimigos deixam chamas no chão").
+- **Fusão depende da era:** o mesmo par de armas gera resultados diferentes conforme a era em que a fusão acontece. Como os portais são sorteados, adiar uma fusão vira uma aposta.
+- **O Viajante:** elite raro de outra era; ao ser derrotado, permite pegar um item daquela era antes da hora.
+- **Afinidade do personagem:** armas da era do personagem ganham bônus e aparecem um pouco mais.
+
+**Mais tarde**
+
+- **Fusão tripla:** uma arma fundida pode se fundir de novo com uma terceira era; objetivo difícil, de fim de run.
+- **Hub-museu:** entre runs, um museu da história onde cada arma, fusão e inimigo descoberto vira uma peça exposta.
+- **Tela final como linha do tempo:** o caminho de eras da run, as fusões criadas e onde o jogador caiu.
+- **Perigo de ambiente por era:** manada de mamutes (Pedra), incêndio que se espalha (Fogo), grades de laser (Tecnologia).
 
 ## Perguntas em aberto
 
