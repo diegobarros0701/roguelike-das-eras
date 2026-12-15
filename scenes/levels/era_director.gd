@@ -65,6 +65,10 @@ var _previous_era: EraData
 var _swallow_effect: FlickerEffect
 ## Where the player comes back (the portal, where they were reeled in).
 var _flicker_spot: Vector2 = Vector2.ZERO
+## Taken by force (the deadline ran out): the thread and the longer entry
+## (PortalRules "Tether"). Otherwise the player walked in: the short
+## flicker, no thread ("Flicker").
+var _forced: bool = false
 
 
 func _ready() -> void:
@@ -111,17 +115,24 @@ func _process(_delta: float) -> void:
 		Phase.SWALLOWED:
 			_update_swallow(real_delta)
 		Phase.RUPTURE:
-			# Reeled in; the ring closes behind the player as they arrive.
-			var progress: float = clampf(_phase_time / maxf(rules.rupture_time, 0.001), 0.0, 1.0)
-			if _swallow_effect != null:
-				_swallow_effect.advance(real_delta)
-				_swallow_effect.pull(progress)
-			# Only once the player is almost there (the pull speeds up).
-			_portal.closing = smoothstep(0.85, 1.0, pow(progress, rules.tether_pull_ease))
-			if progress >= 1.0:
-				_free_swallow_effect()
-				_cut()
-				_start_wave()
+			if _forced:
+				# Reeled in; the ring closes behind the player as they arrive.
+				var progress: float = clampf(_phase_time / maxf(rules.tether_zip_time, 0.001), 0.0, 1.0)
+				if _swallow_effect != null:
+					_swallow_effect.advance(real_delta)
+					_swallow_effect.pull(progress)
+				# Only once the player is almost there (the pull speeds up).
+				_portal.closing = smoothstep(0.85, 1.0, pow(progress, rules.tether_pull_ease))
+				if progress >= 1.0:
+					_free_swallow_effect()
+					_cut()
+					_start_wave()
+			else:
+				# Walked in: the portal closes behind the flash.
+				var progress: float = clampf(_phase_time / maxf(rules.rupture_time, 0.001), 0.0, 1.0)
+				_portal.closing = progress
+				if progress >= 1.0:
+					_start_wave()
 		Phase.WAVE:
 			_update_wave(real_delta)
 		Phase.ARRIVAL:
@@ -238,6 +249,7 @@ func _random_edge_point() -> Vector2:
 func _swallow(forced: bool) -> void:
 	var rules: PortalRules = _rules()
 	_set_phase(Phase.SWALLOWED)
+	_forced = forced
 	_deadline_left = 0.0
 	# Negative: the countdown is over (the HUD hides it).
 	Events.portal_countdown.emit(-1.0)
@@ -247,7 +259,9 @@ func _swallow(forced: bool) -> void:
 	var texture: Texture2D = player.current_frame_texture()
 	var top_left: Vector2 = player.current_frame_top_left()
 	player.begin_suck()
-	_flicker_spot = _portal.global_position
+	# Reeled into the portal, they come back there; walking in, where they
+	# stood.
+	_flicker_spot = _portal.global_position if forced else player.global_position
 	_swallow_effect = FlickerEffect.new()
 	# In the y-sorted world where the player stands.
 	_swallow_effect.position = player.global_position.round()
@@ -256,7 +270,7 @@ func _swallow(forced: bool) -> void:
 	# Taken by force: turns to the portal and resists when the thread catches
 	# them, dragged over the ground.
 	var reaction: Player.Reaction = player.pull_resist(_portal.global_position - player.global_position) if forced else null
-	_swallow_effect.start(texture, top_left, reaction, player.global_position, ring_center, _portal.global_position, rules)
+	_swallow_effect.start(texture, top_left, reaction, player.global_position, ring_center, _portal.global_position, forced, rules)
 	_last_ticks = Time.get_ticks_usec()
 	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)
 
@@ -265,7 +279,7 @@ func _update_swallow(real_delta: float) -> void:
 	var rules: PortalRules = _rules()
 	if _swallow_effect != null:
 		_swallow_effect.advance(real_delta)
-	var progress: float = clampf(_phase_time / maxf(rules.flicker_time, 0.001), 0.0, 1.0)
+	var progress: float = clampf(_phase_time / maxf(_swallow_time(), 0.001), 0.0, 1.0)
 	_portal.pull = lerpf(1.0, 5.0, progress)
 	# Ends when the back tip goes in; the rupture starts with the snap (the
 	# ring pops swollen, then settles and closes).
@@ -279,10 +293,23 @@ func _free_swallow_effect() -> void:
 		_swallow_effect = null
 
 
-## The thread reels the player in (rupture_time).
+## Seconds of flickering before the pull (forced) or the cut (walked in).
+func _swallow_time() -> float:
+	var rules: PortalRules = _rules()
+	if _forced:
+		return rules.tether_entry_time - rules.tether_zip_time
+	return rules.flicker_time
+
+
+## Forced: the thread reels the player in (tether_zip_time), then the cut.
+## Walked in: the cut right away, and the portal closes (rupture_time).
 func _start_rupture() -> void:
 	_set_phase(Phase.RUPTURE)
-	Events.sound_requested.emit(&"tether_pull", _portal.global_position)
+	if _forced:
+		Events.sound_requested.emit(&"tether_pull", _portal.global_position)
+	else:
+		_free_swallow_effect()
+		_cut()
 
 
 ## The player is inside: hard cut and a flash.

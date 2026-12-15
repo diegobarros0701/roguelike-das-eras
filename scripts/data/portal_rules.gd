@@ -87,10 +87,11 @@ extends Resource
 @export_range(0.0, 1.0) var min_width: float = 0.12
 
 @export_group("Flicker")
-## Variation "era flicker": the player stands still and their silhouette jumps
-## between the colors of the eras, faster and faster, like a TV channel being
-## changed; then a hard cut (gone from one frame to the next) and a flash.
-## Times are real seconds.
+## Walking into the portal on their own: the player stands still and their
+## silhouette jumps between the colors of the eras, faster and faster, like a
+## TV channel being changed; then a hard cut (gone from one frame to the next)
+## and a flash, and the portal closes (rupture_time). Times are real seconds.
+## (Taken by force when the deadline runs out: "Tether" below.)
 @export var flicker_time: float = 0.6
 ## Seconds between two color changes: at the start (x) and at the end (y).
 @export var flicker_interval: Vector2 = Vector2(0.14, 0.02)
@@ -98,11 +99,31 @@ extends Resource
 @export var flicker_ease: float = 1.5
 ## Most pixels the body shifts sideways on each change (1 or 2).
 @export var flicker_shift: int = 2
+## One palette per era, darkest to brightest: each pixel takes the shade that
+## matches its brightness. Stone/earth, ember/orange, metal/blue-grey,
+## neon/cyan-magenta.
+@export var flicker_palettes: Array[PackedColorArray] = [
+	PackedColorArray([Color(0.23, 0.17, 0.12), Color(0.45, 0.34, 0.22), Color(0.66, 0.53, 0.36), Color(0.85, 0.76, 0.6)]),
+	PackedColorArray([Color(0.3, 0.08, 0.04), Color(0.65, 0.2, 0.05), Color(0.95, 0.45, 0.1), Color(1.0, 0.8, 0.35)]),
+	PackedColorArray([Color(0.16, 0.19, 0.24), Color(0.33, 0.38, 0.46), Color(0.55, 0.62, 0.7), Color(0.8, 0.86, 0.92)]),
+	PackedColorArray([Color(0.12, 0.05, 0.2), Color(0.85, 0.2, 0.75), Color(0.3, 0.9, 1.0), Color(0.9, 1.0, 1.0)]),
+]
+
+@export_group("Tether")
+## Taken by force (the deadline ran out with the player away from the
+## portal): a thread of energy catches them and reels them in, with the same
+## flicker and palettes. Real seconds from the swallow until they are inside
+## the portal (the cut), and of those the last ones: the pull.
+@export var tether_entry_time: float = 1.7
+@export var tether_zip_time: float = 0.15
+## Seconds between two color changes while tethered: at the start (x) and
+## at the end (y), just before the pull.
+@export var tether_flicker_interval: Vector2 = Vector2(0.25, 0.02)
 ## Tether: seconds the thread takes to shoot from the portal to the player
 ## (the colors start changing after it); its width from start to fully charged
 ## (px); how much whiter it gets; seconds each pulse lasts after a change; how
 ## much it crackles sideways (px).
-@export var tether_attach_time: float = 0.1
+@export var tether_attach_time: float = 0.15
 @export var tether_width: Vector2 = Vector2(1.0, 3.0)
 @export_range(0.0, 1.0) var tether_brighten: float = 0.6
 @export var tether_pulse_time: float = 0.05
@@ -113,18 +134,9 @@ extends Resource
 ## ground from the catch until inside the ring at the end of the pull; how it
 ## speeds up (power: 1 even, higher = slower start).
 @export var tether_drag_ease: float = 2.0
-## The pull into the portal lasts rupture_time; how it speeds up (power), and
+## The pull into the portal lasts tether_zip_time; how it speeds up (power), and
 ## the streak of light it leaves (afterimages of the body, spread over at
 ## most this many px behind it).
 @export var tether_pull_ease: float = 2.0
 @export var tether_streak_images: int = 4
 @export var tether_streak_length: float = 48.0
-## One palette per era, darkest to brightest: each pixel takes the shade that
-## matches its brightness. Stone/earth, ember/orange, metal/blue-grey,
-## neon/cyan-magenta.
-@export var flicker_palettes: Array[PackedColorArray] = [
-	PackedColorArray([Color(0.23, 0.17, 0.12), Color(0.45, 0.34, 0.22), Color(0.66, 0.53, 0.36), Color(0.85, 0.76, 0.6)]),
-	PackedColorArray([Color(0.3, 0.08, 0.04), Color(0.65, 0.2, 0.05), Color(0.95, 0.45, 0.1), Color(1.0, 0.8, 0.35)]),
-	PackedColorArray([Color(0.16, 0.19, 0.24), Color(0.33, 0.38, 0.46), Color(0.55, 0.62, 0.7), Color(0.8, 0.86, 0.92)]),
-	PackedColorArray([Color(0.12, 0.05, 0.2), Color(0.85, 0.2, 0.75), Color(0.3, 0.9, 1.0), Color(0.9, 1.0, 1.0)]),
-]

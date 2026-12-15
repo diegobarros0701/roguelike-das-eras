@@ -42,6 +42,11 @@ var _body_center: Vector2 = Vector2.ZERO
 var _destination: Vector2 = Vector2.ZERO
 var _feet: Vector2 = Vector2.ZERO
 var _pull: float = -1.0
+## Taken by force (the thread and the longer entry); false: walked in (the
+## short flicker, no thread).
+var _forced: bool = false
+## Seconds of flickering before the pull (forced) or the cut (walked in).
+var _flicker_time: float = 0.0
 ## The pull-resist animation (null: keep the first frame) and its frame now.
 var _reaction: Player.Reaction
 var _reaction_frame: int = -1
@@ -58,8 +63,10 @@ func _ready() -> void:
 ## ring); pull() reels the feet to `destination`.
 ## `reaction` is played from the moment the thread catches the player.
 func start(texture: Texture2D, top_left: Vector2, reaction: Player.Reaction,
-		feet: Vector2, anchor: Vector2, destination: Vector2, rules: PortalRules) -> void:
+		feet: Vector2, anchor: Vector2, destination: Vector2, forced: bool, rules: PortalRules) -> void:
 	_rules = rules
+	_forced = forced
+	_flicker_time = rules.tether_entry_time - rules.tether_zip_time if forced else rules.flicker_time
 	_time = 0.0
 	_change_index = 0
 	_pull = -1.0
@@ -129,7 +136,7 @@ func _pull_offset() -> Vector2:
 	if _reaction != null:
 		# Dragged over the ground from the catch until inside the ring, at the
 		# end of the pull.
-		var drag_time: float = rules.flicker_time + rules.rupture_time - rules.tether_attach_time
+		var drag_time: float = rules.tether_entry_time - rules.tether_attach_time
 		var drag: float = clampf((_time - rules.tether_attach_time) / maxf(drag_time, 0.001), 0.0, 1.0)
 		if _pull >= 1.0:
 			drag = 1.0
@@ -179,7 +186,8 @@ func _draw() -> void:
 		return
 	var shift: Vector2 = Vector2(_shifts[_change_index - 1] if _change_index > 0 else 0, 0.0)
 	var moved: Vector2 = _pull_offset()
-	_draw_tether(palette, moved)
+	if _forced:
+		_draw_tether(palette, moved)
 	if _pull > 0.0:
 		_draw_streak(palette, moved)
 	var last: int = palette.size() - 1
@@ -198,7 +206,7 @@ func _draw_tether(palette: PackedColorArray, moved: Vector2) -> void:
 	var tip: Vector2 = _anchor.lerp(target, reach).round()
 	if tip.distance_to(_anchor) < 1.0:
 		return
-	var charge: float = clampf((_time - rules.tether_attach_time) / maxf(rules.flicker_time - rules.tether_attach_time, 0.001), 0.0, 1.0)
+	var charge: float = clampf((_time - rules.tether_attach_time) / maxf(_flicker_time - rules.tether_attach_time, 0.001), 0.0, 1.0)
 	if _pull >= 0.0:
 		charge = 1.0
 	# A pulse right after each change.
@@ -248,13 +256,14 @@ func _draw_streak(palette: PackedColorArray, moved: Vector2) -> void:
 func _plan_changes() -> void:
 	_changes.clear()
 	_shifts.clear()
-	var total: float = _rules.flicker_time
-	# The palette starts changing once the thread has caught the player.
-	var t: float = _rules.tether_attach_time
+	var total: float = _flicker_time
+	var interval: Vector2 = _rules.tether_flicker_interval if _forced else _rules.flicker_interval
+	# Forced: the palette starts changing once the thread has caught them.
+	var t: float = _rules.tether_attach_time if _forced else 0.0
 	var side: int = 1 if randf() < 0.5 else -1
 	while true:
 		var progress: float = clampf(t / maxf(total, 0.001), 0.0, 1.0)
-		t += maxf(lerpf(_rules.flicker_interval.x, _rules.flicker_interval.y, pow(progress, _rules.flicker_ease)), 0.01)
+		t += maxf(lerpf(interval.x, interval.y, pow(progress, _rules.flicker_ease)), 0.01)
 		if t >= total:
 			break
 		_changes.append(t)
