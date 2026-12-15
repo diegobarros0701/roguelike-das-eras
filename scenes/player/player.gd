@@ -40,6 +40,8 @@ var _in_transition: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _weapons: Node2D = $Weapons
+## The EraDirector frames the forced pull into the portal with it.
+@onready var camera: CameraShake = $Camera2D
 
 
 func _ready() -> void:
@@ -80,8 +82,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The portal swallows the player: the player stops, can't be hurt and
-## vanishes (a SwallowEffect takes their current frame apart and draws it
-## being swallowed). The EraDirector brings them back with reappear().
+## vanishes (a FlickerEffect takes their current frame apart and draws it
+## going into the portal). The EraDirector brings them back with reappear().
 func begin_suck() -> void:
 	_in_transition = true
 	velocity = Vector2.ZERO

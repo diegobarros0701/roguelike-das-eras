@@ -10,18 +10,17 @@ extends Node
 ##    player, with a protection zone enemies can't enter. A deadline starts:
 ##    while it runs the era collapses (more packs, cracks and tremors near the
 ##    screen edges).
-## 2. When the player walks close enough to the portal, or wherever the
-##    player is when the deadline ends, the portal swallows them: the game
-##    slows down, a thread of energy from the portal catches the player and
-##    they flicker between the colors of the eras where they stand, the
-##    thread pulsing with them (FlickerEffect).
-## 3. The thread reels the player into the ring in a quick zip; there, a hard
-##    cut and a flash.
-## 3. Rupture: a hard cut (the player is gone) with a short white flash; the
-##    portal closes.
-## 4. Temporal wave: a ring grows from the player until it covers the screen;
+## 2. Entry (FlickerEffect), in slow motion; the player flickers between the
+##    colors of the eras. Two ways in, each with its own times:
+##    - walked in (feet close enough to the portal; PortalRules "Flicker"):
+##      they flicker where they stand, then a hard cut with a flash and the
+##      portal closes; they come back where they stood.
+##    - forced (the deadline ran out; "Tether"): a thread of energy catches
+##      them; they resist (pull-resist animation) while it drags them over the
+##      ground into the portal, then the cut; they come back at the portal.
+## 3. Temporal wave: a ring grows from the player until it covers the screen;
 ##    inside it the floor is the new era's and enemies dissolve without XP.
-## 5. Arrival: normal speed, the era's title and HUD color, then a calm with
+## 4. Arrival: normal speed, the era's title and HUD color, then a calm with
 ##    no new enemies.
 ## The transition phases count real time, so the slow motion doesn't stretch
 ## them.
@@ -114,6 +113,10 @@ func _process(_delta: float) -> void:
 	match _phase:
 		Phase.SWALLOWED:
 			_update_swallow(real_delta)
+			# Forced: once the thread holds the player, show where it goes.
+			if _forced and _swallow_effect != null and _phase_time >= rules.tether_attach_time:
+				player.camera.frame_between(_swallow_effect.position, _portal.global_position,
+						rules.tether_camera_margin, rules.tether_camera_glide_rate, real_delta)
 		Phase.RUPTURE:
 			if _forced:
 				# Reeled in; the ring closes behind the player as they arrive.
@@ -121,6 +124,7 @@ func _process(_delta: float) -> void:
 				if _swallow_effect != null:
 					_swallow_effect.advance(real_delta)
 					_swallow_effect.pull(progress)
+					player.camera.frame_on(_swallow_effect.position, rules.tether_camera_follow_rate, real_delta)
 				# Only once the player is almost there (the pull speeds up).
 				_portal.closing = smoothstep(0.85, 1.0, pow(progress, rules.tether_pull_ease))
 				if progress >= 1.0:
@@ -134,12 +138,15 @@ func _process(_delta: float) -> void:
 				if progress >= 1.0:
 					_start_wave()
 		Phase.WAVE:
+			player.camera.settle(rules.tether_camera_follow_rate, real_delta)
 			_update_wave(real_delta)
 		Phase.ARRIVAL:
+			player.camera.settle(rules.tether_camera_follow_rate, real_delta)
 			if _phase_time >= rules.arrival_time:
 				player.finish_transition()
 				_set_phase(Phase.CALM)
 		Phase.CALM:
+			player.camera.settle(rules.tether_camera_follow_rate, real_delta)
 			if _phase_time >= rules.calm_time:
 				Events.spawning_paused.emit(false)
 				_set_phase(Phase.NONE)
@@ -281,8 +288,7 @@ func _update_swallow(real_delta: float) -> void:
 		_swallow_effect.advance(real_delta)
 	var progress: float = clampf(_phase_time / maxf(_swallow_time(), 0.001), 0.0, 1.0)
 	_portal.pull = lerpf(1.0, 5.0, progress)
-	# Ends when the back tip goes in; the rupture starts with the snap (the
-	# ring pops swollen, then settles and closes).
+	# Then the pull (forced) or the cut (walked in).
 	if progress >= 1.0:
 		_start_rupture()
 

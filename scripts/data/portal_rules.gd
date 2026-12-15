@@ -15,8 +15,12 @@ extends Resource
 ## Radius (px) around the portal that enemies can't enter.
 @export var protection_radius: float = 64.0
 ## Seconds the player has to go through the portal; when they run out, the
-## portal swallows the player from wherever they are.
+## portal takes the player by force from wherever they are ("Tether").
 @export var deadline: float = 60.0
+## The player walks into the portal when their feet are this close to the
+## portal's feet (px; 24 = the ring's half width, 16, plus the player's feet,
+## 8).
+@export var swallow_distance: float = 24.0
 
 @export_group("Collapse")
 ## While the portal is open, packs come this many times as often apart
@@ -38,12 +42,10 @@ extends Resource
 ## Game speed during the transition (0.3 = 30%), from the moment the portal
 ## swallows the player until the arrival.
 @export var slow_motion_scale: float = 0.3
-## Seconds (real time) of the rupture (the portal swells and closes behind a
-## flash) and of the temporal wave.
+## Seconds (real time) the portal takes to close after the cut, when the
+## player walked in, and of the temporal wave.
 @export var rupture_time: float = 0.1
 @export var wave_time: float = 1.3
-## How much the portal swells at the start of the rupture (0.35 = 35% bigger).
-@export var portal_swell: float = 0.35
 ## Full-screen flash when the portal closes over the player, and how long it
 ## takes to fade (real seconds).
 @export var flash_color: Color = Color(1.0, 1.0, 1.0, 0.75)
@@ -57,34 +59,6 @@ extends Resource
 @export var arrival_time: float = 0.5
 ## Seconds without new enemies after the arrival.
 @export var calm_time: float = 4.0
-
-@export_group("Swallow")
-## The portal swallows the player like a cartoon vacuum ("spaghettification"),
-## in one continuous motion: the body is a segment between a front tip (the
-## part nearest the portal) and a back tip, both pulled into the portal's
-## mouth (the ring's center) along the line player -> portal. The front tip
-## gets there first and goes on inside (hidden), so the body stretches between
-## the tips, thinner the longer it gets, and flows into the mouth. The image is
-## never turned. Times are real seconds (the slow motion doesn't stretch them).
-## The swallow starts when the player touches the portal: their feet this
-## close to the portal's feet (px; 24 = the ring's half width, 16, plus the
-## player's feet, 8). Or wherever the player is when the deadline runs out.
-@export var swallow_distance: float = 24.0
-## Seconds from the start until the back tip goes in (then the snap).
-@export var swallow_time: float = 0.6
-## Part of swallow_time the front tip takes to reach the mouth (0..1).
-@export var front_arrival: float = 0.35
-## Speed each tip reaches the mouth with, as a multiple of its average speed
-## (1 = steady, 2 = speeds up into the portal, up to 3). Both start at the
-## speed the player already had; a tip that would be too fast at first slows
-## down (the back one holds back), which stretches the body.
-@export_range(0.0, 3.0) var front_ease: float = 2.5
-@export_range(0.0, 3.0) var back_ease: float = 2.5
-## How much thinner the body gets near the portal than at the back, once
-## stretched (0 = even width; 1 = the front half as wide as the middle).
-@export_range(0.0, 1.5) var taper: float = 0.9
-## Thinnest the body gets, as a part of its width (it never vanishes sideways).
-@export_range(0.0, 1.0) var min_width: float = 0.12
 
 @export_group("Flicker")
 ## Walking into the portal on their own: the player stands still and their
@@ -119,6 +93,15 @@ extends Resource
 ## Seconds between two color changes while tethered: at the start (x) and
 ## at the end (y), just before the pull.
 @export var tether_flicker_interval: Vector2 = Vector2(0.25, 0.02)
+## Camera (it only slides, no zoom): when the thread catches the player it
+## glides to a point between them and the portal so both are on screen (when
+## they don't fit, as close as it can while the player stays this many px
+## inside the screen edges); during the pull it follows the player into the
+## portal, quicker; after the cut it settles back on the player. Rates: how
+## fast it closes the gap, per second (higher = quicker, snappier).
+@export var tether_camera_glide_rate: float = 5.0
+@export var tether_camera_follow_rate: float = 20.0
+@export var tether_camera_margin: float = 48.0
 ## Tether: seconds the thread takes to shoot from the portal to the player
 ## (the colors start changing after it); its width from start to fully charged
 ## (px); how much whiter it gets; seconds each pulse lasts after a change; how

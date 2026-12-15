@@ -188,7 +188,9 @@ func _draw() -> void:
 	var moved: Vector2 = _pull_offset()
 	if _forced:
 		_draw_tether(palette, moved)
-	if _pull > 0.0:
+	# From the moment the thread starts dragging them (or, without a
+	# reaction, from the pull).
+	if _pull > 0.0 or (_reaction != null and _time >= _rules.tether_attach_time):
 		_draw_streak(palette, moved)
 	var last: int = palette.size() - 1
 	for i: int in _positions.size():
@@ -229,7 +231,7 @@ func _draw_tether(palette: PackedColorArray, moved: Vector2) -> void:
 			draw_rect(Rect2((center + normal * side).round(), Vector2.ONE), shade)
 
 
-## The zip into the portal: afterimages of the body along the way it came,
+## Dragged into the portal: afterimages of the body along the way it came,
 ## lighter and fainter toward the back (a streak of light in its colors; the
 ## shape is never stretched).
 func _draw_streak(palette: PackedColorArray, moved: Vector2) -> void:
