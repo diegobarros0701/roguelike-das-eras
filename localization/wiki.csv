@@ -16,6 +16,7 @@ WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. What
 - Auto aim on: at the closest enemy within {auto_aim_range} px. With no enemy that close, where you are facing.
 - Auto aim off: where you are facing, that is, the direction you last moved.
 
+Each attack takes its direction when it fires and keeps it until it ends: a beam doesn't sweep to follow the mouse.
 Press {key_auto_aim} to turn auto aim on or off. The current mode is shown below your level.",,,,,
 WIKI_ITEMS_TITLE,"Weapons, passives and slots",,,,,
 WIKI_ITEMS_BODY,"You can carry up to {weapon_slots} weapons and {passive_slots} passives. Each level up offers new items or another level of an item you already have. Once your slots are full, only upgrades of what you carry are offered, and an item at its maximum level is no longer offered.

@@ -19,3 +19,7 @@ extends Resource
 @export var bounces: int = 0
 ## Projectile speed, in pixels per second.
 @export var speed: float = 300.0
+## Seconds one attack lasts, for attacks that stay on (e.g. a beam); 0 = instant.
+@export var duration: float = 0.0
+## Seconds between hits while a lasting attack is on.
+@export var hit_interval: float = 0.2
