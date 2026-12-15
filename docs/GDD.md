@@ -266,7 +266,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [x] 2 eras: Pedra e Tecnologia (o maior contraste possível)
 - [x] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
 - [x] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
-- [x] Ataque orbital (Tecnologia, arma de área), no lugar do Pulso EMP, na variação maçarico (ver "Ataque orbital")
+- [x] Zenith (Tecnologia, arma de área), no lugar do Pulso EMP, na variação maçarico (ver "Zenith")
 - [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
 - [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
@@ -285,7 +285,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 
 A run do protótipo começa na Pedra. Depois de cerca de 5 minutos (ajustável), aparece um portal; ao entrar nele, o jogador vai para a Tecnologia, levando as armas e passivas que já tem, e segue até morrer. O chefe de cada era, e a vitória ao derrotar o último, entram depois do núcleo validado (ver "Escopo do MVP").
 
-As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **No núcleo do protótipo entram só** a Lança, a Funda, o Laser, o Ataque orbital, a primeira fusão da Lança (ver "Perguntas em aberto"), as passivas já prontas e 1 passiva da Tecnologia, o Lobo e 1 inimigo provisório da Tecnologia. O resto fica para depois. Cada era terá 3 armas com papéis diferentes (linha, projétil automático, área), para o jogador sentir a troca de estilo.
+As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **No núcleo do protótipo entram só** a Lança, a Funda, o Laser, o Zenith, a primeira fusão da Lança (ver "Perguntas em aberto"), as passivas já prontas e 1 passiva da Tecnologia, o Lobo e 1 inimigo provisório da Tecnologia. O resto fica para depois. Cada era terá 3 armas com papéis diferentes (linha, projétil automático, área), para o jogador sentir a troca de estilo.
 
 **Armas** (nível máximo 6; o jogador tem 4 espaços para 6 armas)
 
@@ -296,7 +296,7 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
 | Tecnologia | Laser | Disparo curto de um feixe em linha reta que atravessa inimigos, saindo de um emissor conjurado | Feixe mais longo e mais grosso |
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
-| Tecnologia | Ataque orbital (nome provisório) | Um raio cai do céu num inimigo aleatório na tela, depois de um aviso no chão, e causa dano em área | Área maior |
+| Tecnologia | Zenith (Zênite) | Um raio cai do céu num inimigo aleatório na tela, depois de um aviso no chão, e causa dano em área | Área maior |
 
 **Mira das armas**
 
@@ -308,7 +308,7 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 | Ataque automático ligado (padrão) | No inimigo mais próximo, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando |
 | Ataque automático desligado | Para onde a Kaya está olhando (a direção do último movimento) |
 
-**As outras habilidades que atacam numa direção** (Funda, Laser e as próximas) atiram **sempre no inimigo mais próximo**, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando. O mouse e a tecla Q não as afetam. Habilidades com alvo próprio seguem a ficha delas (ex.: o Ataque orbital cai num inimigo aleatório).
+**As outras habilidades que atacam numa direção** (Funda, Laser e as próximas) atiram **sempre no inimigo mais próximo**, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando. O mouse e a tecla Q não as afetam. Habilidades com alvo próprio seguem a ficha delas (ex.: o Zenith cai num inimigo aleatório).
 
 A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira da assinatura. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`, e vale para os dois casos.
 
@@ -376,7 +376,7 @@ O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações 
 
 **Para a Lança de plasma:** ela também dispara um feixe que atravessa a tela, então precisa ir além do Laser no nível 6, senão a fusão parece um passo para trás. Fica para a ficha dela.
 
-**Ataque orbital** (nome provisório; valores iniciais, ajustáveis em `data/weapons/orbital.tres`). A arma de área da Tecnologia, no lugar do Pulso EMP. O Laser é preciso (uma linha certeira no inimigo mais próximo); o Orbital é o caos que vem de cima. Tudo feito por código (pelo teste do quadrado, uma elipse e uma coluna de luz bastam).
+**Zenith** (Zênite; antes chamado de Ataque orbital; valores iniciais, ajustáveis em `data/weapons/orbital.tres`, cujo `id` estável continua `orbital`). A arma de área da Tecnologia, no lugar do Pulso EMP. O Laser é preciso (uma linha certeira no inimigo mais próximo); o Orbital é o caos que vem de cima. Tudo feito por código (pelo teste do quadrado, uma elipse e uma coluna de luz bastam).
 
 - **Alvo:** um inimigo **aleatório visível na tela**. O ponto é **onde o inimigo vai estar no fim do aviso** (posição + velocidade × duração do aviso, sem passar do corpo da Kaya, onde ele para), escolhido e travado no começo do aviso; o raio fica **fixo** ali (não segue o inimigo). Sem inimigos na tela, a arma espera. Não usa a mira (ver "Mira das armas").
 - **Área:** um círculo no chão, desenhado como elipse 2:1 por causa da câmera isométrica. Acerta todos os inimigos dentro dela.
@@ -577,7 +577,7 @@ Regra prática: **o código cuida do movimento e do comportamento; o sprite cuid
 | --- | --- | --- |
 | Funda | Código: pedra simples | Código: arco, giro, rastro, estilhaços |
 | Laser | Código: emissor em losango e feixe | Código: montagem do emissor, carga, pulsação, faíscas |
-| Ataque orbital | Código: elipse de aviso e feixe com cone de chama | Código: anel tracejado, faíscas, poça e marca pontilhadas |
+| Zenith | Código: elipse de aviso e feixe com cone de chama | Código: anel tracejado, faíscas, poça e marca pontilhadas |
 | Drone | Sprite: o drone precisa parecer um drone | Código: órbita, disparos |
 | Lança (Kaya) | Animação da Kaya estocando | Código: rastro do golpe |
 | Lança conjurada | Sprite de uma lança de pedra | Código: aparecer, estocar, sumir |
@@ -634,7 +634,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 
 - **Onda temporal:** ao atravessar o portal, uma onda varre a tela, o chão muda e os inimigos vivos evoluem para a versão da nova era. **No protótipo**, os inimigos tocados pela onda se desfazem em partículas, sem dar XP; a evolução fica para quando houver sprites das versões de cada era (ver "Transição de era").
 - **Visual de fusão:** a arma fundida mistura as duas eras no visual (ex.: lança de pedra com rachaduras de neon).
-- **Lança do céu (candidata a fusão Lança + Ataque orbital):** a Kaya ergue a lança (animação de assinatura da fusão), e um eco da lança, mesclado com o raio orbital, cai do céu e fica fincado no chão; o terreno em volta se ergue em ondas, com área e dano maiores que os do Ataque orbital. Concorre com a Lança de plasma como a fusão da Lança na Tecnologia (ver "Perguntas em aberto"). Em aberto: onde a lança cai (na direção da mira, no maior grupo de inimigos ou aleatório).
+- **Lança do céu (candidata a fusão Lança + Zenith):** a Kaya ergue a lança (animação de assinatura da fusão), e um eco da lança, mesclado com o raio orbital, cai do céu e fica fincado no chão; o terreno em volta se ergue em ondas, com área e dano maiores que os do Zenith. Concorre com a Lança de plasma como a fusão da Lança na Tecnologia (ver "Perguntas em aberto"). Em aberto: onde a lança cai (na direção da mira, no maior grupo de inimigos ou aleatório).
 
 **Vertical slice**
 
@@ -658,7 +658,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
-- [ ] Nome do Ataque orbital (o atual é provisório)
-- [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Ataque orbital, ver "Banco de ideias")? Decidir depois de jogar o Ataque orbital sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
+- [x] Nome do Ataque orbital: **Zenith** (Zênite), decidido em dez/2026
+- [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Zenith, ver "Banco de ideias")? Decidir depois de jogar o Zenith sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
 - [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada.
 - [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar ao testar a troca de era.)

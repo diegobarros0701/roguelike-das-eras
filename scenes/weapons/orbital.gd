@@ -1,6 +1,6 @@
 class_name Orbital
 extends AreaWeapon
-## Ataque orbital (provisional name): a strike from the sky on a random enemy
+## Zenith (formerly "Ataque orbital"; id `orbital`): a strike from the sky on a random enemy
 ## visible on screen (it doesn't use the aim). Sequence of AreaWeapon:
 ## 1. warning: the area appears on the ground as a 2:1 ellipse, a dashed
 ##    magenta ring closes in to its size and a thin line of light lights up
