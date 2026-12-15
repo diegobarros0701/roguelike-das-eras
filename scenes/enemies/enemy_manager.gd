@@ -202,6 +202,35 @@ func query_line(from: Vector2, to: Vector2, half_width: float) -> PackedInt32Arr
 	return result
 
 
+## Indices of the enemies standing inside a circle on the ground. The camera
+## is isometric, so the circle looks like a 2:1 ellipse on screen (`radius`
+## across, half of it up and down); an enemy counts when its body touches it.
+func query_ground_circle(center: Vector2, radius: float) -> PackedInt32Array:
+	var margin: float = max_enemy_radius
+	var bounds: Rect2 = Rect2(center - Vector2(radius, radius * 0.5), Vector2(radius * 2.0, radius)).grow(margin)
+	var result: PackedInt32Array = PackedInt32Array()
+	for index: int in _grid.query_rect(bounds):
+		if index >= count:
+			continue
+		var body: float = _types[index].body_radius
+		var offset: Vector2 = _positions[index] - center
+		var across: float = radius + body
+		var up: float = radius * 0.5 + body * 0.5
+		if (offset.x * offset.x) / (across * across) + (offset.y * offset.y) / (up * up) <= 1.0:
+			result.append(index)
+	return result
+
+
+## Index of a random enemy standing inside `rect` (e.g. the visible screen),
+## or -1 when there is none.
+func query_random_in_rect(rect: Rect2) -> int:
+	var inside: PackedInt32Array = PackedInt32Array()
+	for index: int in _grid.query_rect(rect):
+		if index < count and rect.has_point(_positions[index]):
+			inside.append(index)
+	return inside[randi() % inside.size()] if not inside.is_empty() else -1
+
+
 ## Index of the enemy closest to `center` within `max_radius`, or -1.
 ## Searches growing circles, so a close enemy is found without scanning far.
 func query_nearest(center: Vector2, max_radius: float) -> int:

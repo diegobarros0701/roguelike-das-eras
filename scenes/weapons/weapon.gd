@@ -75,11 +75,18 @@ func _physics_process(delta: float) -> void:
 	if enemies == null or not player.can_attack():
 		return
 	_cooldown_left -= delta
-	if _cooldown_left > 0.0:
+	if _cooldown_left > 0.0 or not _has_target():
 		return
 	var current: WeaponLevel = stats()
 	_cooldown_left = current.cooldown * player.cooldown_multiplier()
 	_attack(current)
+
+
+## Whether the weapon can attack now. A weapon that needs a target it can't
+## find (e.g. an enemy on screen) returns false and waits, without spending
+## its cooldown; it is asked again on the next physics step.
+func _has_target() -> bool:
+	return true
 
 
 ## Performs one attack with the given stats. Implemented by each weapon.
