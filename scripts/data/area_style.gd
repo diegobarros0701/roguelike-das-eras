@@ -78,19 +78,28 @@ extends Resource
 @export var spark_interval: float = 0.025
 @export var more_sparks_from_level: int = 6
 @export var more_sparks_factor: int = 2
-## Glowing pool: rings of solid pixels from the center out (white, cyan,
-## magenta). It lands at `pool_start_scale` of the area's radius (times
-## `max_level_pool_scale` at max level) and grows until its magenta edge
-## reaches the edge of the damage zone when the beam goes out.
+## Glowing pool. It lands at `pool_start_scale` of the area's radius (times
+## `max_level_pool_scale` at max level) and grows until its edge reaches the
+## edge of the damage zone when the beam goes out. Strong color only at its
+## edge (a solid line of `pool_colors[2]`) and at the center where the beam
+## touches (a solid spot of `pool_colors[0]` ringed by `pool_colors[1]`,
+## `pool_center_radius` px); the inside is a dither of single pixels (the
+## ground shows between them): `pool_colors[1]` in the inner half and
+## `pool_colors[2]` in the outer half, at `pool_dither_density` (0..1, in
+## steps of 1/16).
 @export var pool_start_scale: float = 0.35
 @export var max_level_pool_scale: float = 1.4
 @export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0), Color(0.25, 0.9, 1.0), Color(0.95, 0.3, 0.85)])
-## The mark after the beam, the size of the zone, in `melt_time` seconds and
-## five steps: 1. the pool's rings (white, cyan, magenta); 2. the white goes;
-## 3. the cyan shrinks to half; 4. only magenta, darker (`melt_dark_colors`
-## [0]); 5. darker still ([1]); then it is gone. Solid pixels, never
-## translucent.
+@export var pool_center_radius_by_level: PackedInt32Array = PackedInt32Array([4, 4, 5, 5, 6, 8])
+@export var pool_dither_density: float = 0.25
+## The mark after the beam, the size of the zone and drawn like the pool
+## (solid edge, dithered inside at `melt_dither_density`), cools in
+## `melt_time` seconds and five steps: 1. as the pool (white center, cyan,
+## magenta); 2. the white goes; 3. the cyan shrinks to half; 4. only magenta,
+## darker (`melt_dark_colors[0]`); 5. darker still ([1]); then it is gone.
+## Single pixels, never translucent.
 @export var melt_time: float = 1.5
+@export var melt_dither_density: float = 0.19
 @export var melt_dark_colors: PackedColorArray = PackedColorArray([Color(0.55, 0.15, 0.5), Color(0.3, 0.08, 0.28)])
 
 @export_group("Hits")
@@ -104,6 +113,12 @@ extends Resource
 ## From this level on, a light screen shake when the attack lands.
 @export var shake_from_level: int = 6
 @export var shake_amount: float = 0.08
+
+
+func pool_center_radius(level: int) -> int:
+	if pool_center_radius_by_level.is_empty():
+		return 4
+	return pool_center_radius_by_level[clampi(level - 1, 0, pool_center_radius_by_level.size() - 1)]
 
 
 func cone_width(level: int) -> int:

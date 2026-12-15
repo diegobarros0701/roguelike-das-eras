@@ -257,6 +257,40 @@ static func draw_ground_ellipse(canvas: Node2D, center: Vector2, radius: float, 
 		canvas.draw_rect(Rect2(center.x + half - run + 1, center.y + y, run, 1), color)
 
 
+## Ordered dithering pattern (4x4 Bayer): a pixel is drawn where its value
+## is below density x 16.
+const BAYER: Array[int] = [
+	0, 8, 2, 10,
+	12, 4, 14, 6,
+	3, 11, 1, 9,
+	15, 7, 13, 5,
+]
+
+
+## The inside of a 2:1 ellipse as a pattern of single pixels (`density` 0..1
+## of them drawn, the ground shows between them; never a smooth blend), only
+## outside `inner` (another ellipse, 0 = none). The pattern is fixed to the
+## world, so it doesn't crawl when the ellipse grows.
+static func draw_ground_ellipse_dithered(canvas: Node2D, center: Vector2, radius: float, color: Color,
+		density: float, inner: float = 0.0) -> void:
+	var threshold: int = roundi(clampf(density, 0.0, 1.0) * 16.0)
+	if threshold <= 0 or radius < 1.0:
+		return
+	var up: int = maxi(roundi(radius * 0.5), 1)
+	var inner_up: int = roundi(inner * 0.5)
+	var cx: int = roundi(center.x)
+	var cy: int = roundi(center.y)
+	for y: int in range(-up, up + 1):
+		var half: int = _ellipse_half(radius, up, y)
+		var hole: int = _ellipse_half(inner, inner_up, y) if inner >= 1.0 and inner_up > 0 else -1
+		var row: int = posmod(cy + y, 4) * 4
+		for x: int in range(-half, half + 1):
+			if absi(x) <= hole:
+				continue
+			if BAYER[row + posmod(cx + x, 4)] < threshold:
+				canvas.draw_rect(Rect2(cx + x, cy + y, 1, 1), color)
+
+
 ## Half width (px) of the row `y` of a 2:1 ellipse; -1 outside it.
 static func _ellipse_half(radius: float, up: int, y: int) -> int:
 	if absi(y) > up:

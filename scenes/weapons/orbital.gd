@@ -86,51 +86,63 @@ func _draw_ground(canvas: Node2D) -> void:
 	if _visual < _on_start:
 		_draw_warning_ground(canvas)
 	elif _visual < _on_end:
-		# The damage zone stays outlined; the pool glows in the middle.
-		draw_ground_ellipse(canvas, _center, _radius, style.area_fill_color, true)
+		# The damage zone stays outlined (no smooth fill: the ground shows);
+		# the pool glows in the middle.
 		draw_ground_ellipse(canvas, _center, _radius, style.area_edge_color, false)
 		var progress: float = clampf((_visual - _on_start) / maxf(_on_end - _on_start, 0.001), 0.0, 1.0)
-		# The pool (white center, cyan, magenta edge) grows until its edge
-		# reaches the edge of the damage zone when the beam goes out.
-		_draw_rings(canvas, _center, _pool_radius(progress), style.pool_colors)
+		# The pool grows until its edge reaches the edge of the damage zone
+		# when the beam goes out.
+		var colors: PackedColorArray = style.pool_colors
+		if colors.size() >= 3:
+			_draw_glow(canvas, _center, _pool_radius(progress), colors[0], colors[1], 0.5, colors[2], style.pool_dither_density)
 	else:
 		var alpha: float = stepped(1.0 - off_progress(), style.fade_steps)
 		draw_ground_ellipse(canvas, _center, _radius, Color(style.area_edge_color, style.area_edge_color.a * alpha), false)
 
 
-## Rings of solid pixels: `colors` from the center out, each ring an equal
-## share of `radius` (the last color reaches it).
-func _draw_rings(canvas: Node2D, center: Vector2, radius: float, colors: PackedColorArray) -> void:
-	var rings: int = colors.size()
-	for k: int in rings:
-		draw_ground_ellipse(canvas, center, roundf(radius * float(rings - k) / rings), colors[rings - 1 - k], true)
+## A glowing ellipse on the ground that lets the ground show: a dither of
+## single pixels inside (`inner` color up to `inner_share` of the radius,
+## `outer` color beyond it), a solid line of `outer` at the edge and, when
+## `center` is visible (alpha > 0), a solid spot where the beam touches:
+## `center` ringed by `inner`.
+func _draw_glow(canvas: Node2D, at: Vector2, radius: float, center: Color, inner: Color,
+		inner_share: float, outer: Color, density: float) -> void:
+	var split: float = roundf(radius * inner_share)
+	if inner_share > 0.0:
+		draw_ground_ellipse_dithered(canvas, at, split, inner, density)
+	draw_ground_ellipse_dithered(canvas, at, radius, outer, density, split if inner_share > 0.0 else 0.0)
+	draw_ground_ellipse(canvas, at, radius, outer, false)
+	if center.a > 0.0:
+		var spot: float = float(style.pool_center_radius(level))
+		draw_ground_ellipse(canvas, at, spot + 1.0, inner, true)
+		draw_ground_ellipse(canvas, at, spot, center, true)
 
 
-## The marks cooling in five steps (see AreaStyle.melt_time): the pool's
-## rings, then the white goes, the cyan shrinks, the magenta darkens twice.
+## The marks cooling in five steps (see AreaStyle.melt_time), drawn like the
+## pool: the white center goes, the cyan shrinks, the magenta darkens twice.
 func _draw_marks(canvas: Node2D) -> void:
 	if style.pool_colors.size() < 3:
 		return
 	var white: Color = style.pool_colors[0]
 	var cyan: Color = style.pool_colors[1]
 	var magenta: Color = style.pool_colors[2]
+	var none: Color = Color(0.0, 0.0, 0.0, 0.0)
+	var density: float = style.melt_dither_density
 	for k: int in _mark_times.size():
 		var age: float = (_mark_clock - _mark_times[k]) / maxf(style.melt_time, 0.001)
 		var at: Vector2 = _mark_centers[k]
 		var radius: float = _mark_radii[k]
 		match clampi(floori(age * 5.0), 0, 4):
 			0:
-				_draw_rings(canvas, at, radius, PackedColorArray([white, cyan, magenta]))
+				_draw_glow(canvas, at, radius, white, cyan, 0.5, magenta, density)
 			1:
-				draw_ground_ellipse(canvas, at, radius, magenta, true)
-				draw_ground_ellipse(canvas, at, roundf(radius * 2.0 / 3.0), cyan, true)
+				_draw_glow(canvas, at, radius, none, cyan, 0.5, magenta, density)
 			2:
-				draw_ground_ellipse(canvas, at, radius, magenta, true)
-				draw_ground_ellipse(canvas, at, roundf(radius / 3.0), cyan, true)
+				_draw_glow(canvas, at, radius, none, cyan, 0.25, magenta, density)
 			3:
-				draw_ground_ellipse(canvas, at, radius, _dark(0, magenta), true)
+				_draw_glow(canvas, at, radius, none, cyan, 0.0, _dark(0, magenta), density)
 			_:
-				draw_ground_ellipse(canvas, at, radius, _dark(1, magenta), true)
+				_draw_glow(canvas, at, radius, none, cyan, 0.0, _dark(1, magenta), density)
 
 
 func _dark(index: int, fallback: Color) -> Color:

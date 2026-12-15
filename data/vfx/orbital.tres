@@ -41,4 +41,7 @@ torch_core_color = Color(1, 1, 1, 1)
 bright_edge_color = Color(0.6, 0.95, 1, 1)
 flame_colors = PackedColorArray(1, 1, 1, 1, 0.25, 0.9, 1, 1, 0.95, 0.3, 0.85, 1)
 pool_colors = PackedColorArray(1, 1, 1, 1, 0.25, 0.9, 1, 1, 0.95, 0.3, 0.85, 1)
+pool_center_radius_by_level = PackedInt32Array(4, 4, 5, 5, 6, 8)
+pool_dither_density = 0.25
+melt_dither_density = 0.19
 melt_dark_colors = PackedColorArray(0.55, 0.15, 0.5, 1, 0.3, 0.08, 0.28, 1)
