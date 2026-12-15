@@ -45,12 +45,14 @@ func _attack(current: WeaponLevel) -> void:
 	if _projectiles == null:
 		return
 	if style == null or style.swing_duration <= 0.0:
-		_launch(current)
+		_launch(current, attack_direction())
 		return
 	_swing_stats = current
 	_swing_left = style.swing_duration
 	_swing_elapsed = 0.0
 	_vanish_left = 0.0
+	# The direction is read once, here: the stones leave the end of the swing
+	# in this direction, whatever the aim does meanwhile.
 	_swing_direction = attack_direction()
 	var side: float = 1.0 if _swing_direction.x >= 0.0 else -1.0
 	_sling_offset = Vector2(style.swing_side * side, 0.0)
@@ -67,15 +69,13 @@ func _physics_process(delta: float) -> void:
 	var current: WeaponLevel = _swing_stats
 	_swing_stats = null
 	if player.is_alive():
-		_launch(current)
+		_launch(current, _swing_direction)
 	_vanish_left = style.vanish_time
 	if _vanish_left <= 0.0:
 		_puff()
 
 
-func _launch(current: WeaponLevel) -> void:
-	# Aim again at release: the target may have moved during the swing.
-	var direction: Vector2 = attack_direction()
+func _launch(current: WeaponLevel, direction: Vector2) -> void:
 	var origin: Vector2 = player.global_position + _sling_offset
 	var damage: float = damage_of(current)
 	var first_angle: float = -deg_to_rad(SPREAD_DEGREES) * (current.amount - 1) / 2.0
