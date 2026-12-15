@@ -212,7 +212,7 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Chefe da era:** encerra a era; o avanço de era é pela derrota do chefe (no núcleo do protótipo, o portal ainda aparece por tempo).
 - **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo (ver "Controle das hordas").
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
-- **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
+- **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px, Laser 0, porque o feixe queima em vez de empurrar) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
 - **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
 ### Controle das hordas
@@ -262,15 +262,15 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 
 - [x] 1 personagem jogável, com movimento e ataques automáticos
 - [x] XP, level up com escolha de 1 entre 3
-- [ ] 2 eras: Pedra e Tecnologia (o maior contraste possível)
-- [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
-- [ ] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
+- [x] 2 eras: Pedra e Tecnologia (o maior contraste possível)
+- [x] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
+- [x] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
 - [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
 - [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
 - [ ] Sons provisórios gerados por IA nas armas, golpes, mortes, dano na Kaya, level up, fusão e troca de era (entram quando os arquivos forem fornecidos; até lá, o código deixa os pontos de disparo prontos)
-- [ ] Passivas: as já prontas (Pele grossa, Força bruta, Botas) e pelo menos 1 da Tecnologia para o level up dessa era ter o que oferecer
-- [ ] Inimigos: o Lobo na Pedra e 1 inimigo comum provisório na Tecnologia (forma simples, sem sprite)
+- [x] Passivas: as já prontas (Pele grossa, Força bruta, Botas) e pelo menos 1 da Tecnologia para o level up dessa era ter o que oferecer
+- [x] Inimigos: o Lobo na Pedra e 1 inimigo comum provisório na Tecnologia (forma simples, sem sprite)
 - [ ] Controle das hordas: teto de inimigos, curva em dente de serra, pressão pela qualidade depois do teto e reciclagem (ver "Controle das hordas")
 - [ ] Morte, tela de resultado e reiniciar
 - [ ] Câmera isométrica; Kaya e Lobo com sprites do PixelLab; efeitos feitos com recursos do Godot (partículas, shaders, rastros)
@@ -292,7 +292,7 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 | Pedra | Lança | Estocada em linha na direção da mira. Com a Kaya, é o ataque de assinatura (ela estoca com a lança que segura); com outros personagens, uma lança conjurada | Mais alcance; passa a perfurar inimigos |
 | Pedra | Funda | Arremessa pedras na direção da mira (com o ataque automático, no inimigo mais próximo) | Mais pedras por disparo; ricochete |
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
-| Tecnologia | Laser | Feixe contínuo em linha reta que atravessa inimigos | Feixe mais longo e mais grosso |
+| Tecnologia | Laser | Disparo curto de um feixe em linha reta que atravessa inimigos, saindo de um emissor conjurado | Feixe mais longo e mais grosso |
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
 | Tecnologia | Pulso EMP | Onda circular periódica que causa dano e atordoa | Raio maior; atordoamento mais longo |
 
@@ -305,6 +305,8 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 | Ataque automático desligado | Para onde a Kaya está olhando (a direção do último movimento) |
 
 A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`.
+
+**A direção trava no disparo.** As habilidades (ecos do tempo) pegam a direção da mira no momento em que disparam e não mudam durante o ataque: um feixe não varre, uma rajada não se curva para seguir o mouse. Só o **ataque de assinatura** (inclusive depois de fundido) pode acompanhar a mira durante o golpe, porque é o próprio personagem que ataca. Uma habilidade só acompanha a mira se a ficha dela disser isso explicitamente.
 
 **Níveis da Lança** (valores iniciais, ajustáveis em `data/weapons/spear.tres`). A estocada sai na direção da mira (ver "Mira das armas") e acerta os inimigos em linha, do mais próximo ao mais distante; "perfuração" é quantos inimigos uma estocada atravessa.
 
@@ -335,6 +337,38 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 - **Impacto:** o inimigo pisca em branco e é empurrado um pouco (recuo da Funda, ver "Recuo"); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
 - **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
 - **Progressão:** pedras e fragmentos maiores a cada nível; no nível 6, um brilho ocre pulsante, uma rachadura no chão que some com o tempo e uma leve tremida de tela.
+
+**Níveis do Laser** (valores iniciais, ajustáveis em `data/weapons/laser.tres`). Onde a Funda é pesada, de terra e física, o Laser é limpo, preciso e elétrico: ele não empurra, queima. Cada ataque é um **disparo curto**: o emissor aparece (0,15 s), carrega (0,15 s), o feixe fica ligado por 0,4 s e desliga (0,15 s). A mira trava no começo da carga (ver "Mira das armas"). O feixe atravessa todos os inimigos na linha e causa o dano em **4 pulsos**, um a cada 0,1 s (o primeiro quando ele sai); na variação `laser/railgun`, os 4 pulsos viram um golpe único no estalo (ver "Visual do Laser"). O emissor e o feixe **acompanham a posição da Kaya** enquanto ela anda; só a direção fica travada. **A pausa (recarga) conta depois que o feixe apaga**, então dois feixes nunca se sobrepõem; a Bateria encurta só essa pausa. **Sem recuo** (`knockback` 0). O dano por disparo é baixo de propósito (12 no nível 1, contra 10 da Lança), porque o Laser atravessa todos os inimigos da linha desde o começo.
+
+| Nível | Dano por pulso (x4) | Pausa (recarga) | Alcance | Espessura |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | 0,8 s | 120 px | 4 px |
+| 2 | 3 | 0,7 s | 140 px | 4 px |
+| 3 | 4 | 0,7 s | 160 px | 5 px |
+| 4 | 4 | 0,6 s | 180 px | 5 px |
+| 5 | 5 | 0,5 s | 200 px | 6 px |
+| 6 | 6 | 0,4 s | 400 px (atravessa a tela) | 8 px |
+
+A espessura conta as três camadas (contorno magenta dos dois lados, ciano e centro branco); o centro branco tem pelo menos 1 px em todos os níveis.
+
+**Visual do Laser (só com recursos do Godot).** Paleta da Tecnologia: ciano, magenta e branco, nada de marrom ou ocre. Tudo em blocos do tamanho do pixel do jogo; o feixe é desenhado em fileiras de pixels, nunca uma imagem girada ou esticada. Valores em `data/vfx/laser_beam.tres`.
+
+**Em teste (dez/2026):** o visual do feixe está sendo comparado em três branches, `laser/railgun`, `laser/scanline` e `laser/lightning` (descrições abaixo). Quando um for escolhido, esta seção passa a descrever só ele, e os outros vão para uma lista de variações descartadas, como em "Transição de era". O que vem a seguir vale para os três.
+
+- **Aparição (0,15 s):** um **emissor conjurado** (eco do tempo) se monta no ar a 34 px da Kaya, do lado do disparo, na altura do corpo dos inimigos (12 px), para o feixe passar por dentro deles. É um losango de cerca de 8 a 10 px, com borda ciano e núcleo magenta bem visível, feito por código. Ele se monta em linhas horizontais, como imagem de TV com interferência (no lugar do sopro de poeira da Funda). Precisa ser bem diferente do Drone, que terá sprite.
+- **Carga (0,15 s):** o núcleo do emissor clareia em degraus e uma linha fina e tracejada, ciano, mostra por onde o feixe vai passar. Faz parte da sequência; a pausa da tabela conta só depois.
+- **Disparo (0,4 s) e desligar (0,15 s):** dependem da variação (abaixo). No fim, o emissor se desmonta em linhas, do mesmo jeito que apareceu.
+- **Acerto:** o inimigo pisca em branco (como em todas as armas) e solta faíscas ciano, magenta e brancas (no máximo 10 inimigos com faíscas por golpe). Nenhum empurrão.
+- **Progressão:** o feixe fica mais longo e mais grosso a cada nível, o emissor um pouco maior, e as faíscas e o clarão crescem. No **nível 6**, o feixe atravessa a tela, o emissor ganha um brilho pulsante, e cada disparo vem com um clarão curto e uma leve tremida de tela (como a Funda no nível 6).
+- **Sons (pontos de disparo):** zumbido subindo na carga, o som do disparo, um estalo ao desligar e um chiado no acerto, com limite de quantos tocam ao mesmo tempo.
+
+**As três variações em teste** (mesma sequência, mesmos números e mesmo dano total por disparo; só muda o feixe):
+
+- **`laser/railgun` (estalo):** no fim da carga, a linha tracejada some e o feixe surge inteiro de uma vez, com o **dobro da espessura do nível**, só branco com borda ciano, e um flash na boca do emissor e na ponta (0,05 s). Nesse instante, um **golpe único** acerta todos na linha, com o dano dos 4 pulsos somado. Em seguida, o feixe volta à espessura normal, com as três camadas, e vira um **rastro que se desfaz em pixels** do emissor até a ponta durante 0,35 s: os pixels se soltam, derivam um pouco para os lados e somem em degraus. Desligar: os últimos pixels da ponta somem. Nível 6: o estalo atravessa a tela e solta uma rajada maior de pixels ao longo de todo o rastro.
+- **`laser/scanline` (varredura de monitor):** o feixe é feito de **segmentos de 4 a 6 px** com pequenas lacunas, que correm do emissor para a ponta e alternam o brilho, como linhas de uma TV antiga. Nas bordas, um chuvisco de pixels ciano e magenta aparece e some. A cada pulso de dano (4 pulsos, um a cada 0,1 s), uma faixa mais clara percorre o feixe do emissor até a ponta; a cada poucos quadros, o feixe inteiro pula 1 px para o lado, como interferência (o mesmo vocabulário da transição de era). Desligar: os segmentos apagam fora de ordem e o feixe colapsa numa linha branca de 1 px e depois num ponto, como uma TV antiga desligando. Nível 6: mais grosso, com mais chuvisco e faixas de interferência mais largas.
+- **`laser/lightning` (raio elétrico):** o feixe é um **zigue-zague** entre o emissor e a ponta, com um ponto a cada cerca de 12 px desviando até 3 ou 4 px, redesenhado a cada 0,05 s. Tem centro branco de 1 a 2 px e brilho ciano e magenta em volta. A cada pulso de dano (4 pulsos, um a cada 0,1 s), 2 ou 3 **galhos** curtos (8 a 16 px) saltam do feixe na direção de inimigos próximos dele. Nesta comparação, os galhos são só visuais: o dano continua só na linha, para as três variações serem iguais no jogo. Desligar: o zigue-zague se parte em pedaços que somem em degraus. Nível 6: mais galhos, zigue-zague mais aberto e clarão maior.
+
+**Para a Lança de plasma:** ela também dispara um feixe que atravessa a tela, então precisa ir além do Laser no nível 6, senão a fusão parece um passo para trás. Fica para a ficha dela, depois da escolha do visual do Laser.
 
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 
@@ -510,7 +544,7 @@ Regra prática: **o código cuida do movimento e do comportamento; o sprite cuid
 | Habilidade | Forma | Movimento e efeitos |
 | --- | --- | --- |
 | Funda | Código: pedra simples | Código: arco, giro, rastro, estilhaços |
-| Laser | Código: feixe brilhante | Código: pulsação, impacto |
+| Laser | Código: emissor em losango e feixe | Código: montagem do emissor, carga, pulsação, faíscas |
 | Pulso EMP | Código: anel de energia | Código: expansão, faíscas |
 | Drone | Sprite: o drone precisa parecer um drone | Código: órbita, disparos |
 | Lança (Kaya) | Animação da Kaya estocando | Código: rastro do golpe |

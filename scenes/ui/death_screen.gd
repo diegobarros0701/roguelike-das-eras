@@ -1,7 +1,7 @@
 class_name DeathScreen
 extends CanvasLayer
 ## Shown when the player dies: pauses the game and offers a restart.
-## Provisional until the result screen (prototype step 8).
+## Provisional until the result screen (prototype step 7).
 
 
 func _ready() -> void:
