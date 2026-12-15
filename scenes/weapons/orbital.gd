@@ -5,12 +5,52 @@ extends AreaWeapon
 ## 1. warning: the area appears on the ground as a 2:1 ellipse, a dashed
 ##    magenta ring closes in to its size and a thin line of light lights up
 ##    from the top of the screen down to its center;
-## 2. on: a column of light stands from the top of the screen to the ground,
-##    hitting everyone in the area in pulses;
-## 3. off: the column thins in steps.
+## 2. on (variation "torch", a blowtorch): a thin, concentrated beam comes
+##    down and stays 2 s on the point. Where it touches, a short flame sprays
+##    sideways and sparks fly out in a fan; the ground under it glows white,
+##    cyan and magenta and grows a little. The area is a damage zone: whoever
+##    stands in it is hit every 0.4 s (5 pulses), whoever leaves stops;
+## 3. off: the beam is cut from the top down and the molten mark cools down
+##    and vanishes in steps.
 ## The point is fixed where the warning started (it doesn't follow the enemy).
 ## Everything is drawn by code on the game's pixel grid; the look is in
 ## `style`.
+
+
+## Molten marks left on the ground: centers, radii and when they appeared
+## (on `_mark_clock`, which runs even between attacks).
+var _mark_centers: PackedVector2Array = PackedVector2Array()
+var _mark_radii: PackedFloat32Array = PackedFloat32Array()
+var _mark_times: PackedFloat32Array = PackedFloat32Array()
+var _mark_clock: float = 0.0
+var _next_spark: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_mark_clock += delta
+	while not _mark_times.is_empty() and _mark_clock - _mark_times[0] > style.melt_time:
+		_mark_centers.remove_at(0)
+		_mark_radii.remove_at(0)
+		_mark_times.remove_at(0)
+	if is_on() and _effects != null:
+		var factor: int = style.more_sparks_factor if level >= style.more_sparks_from_level else 1
+		while _visual >= _next_spark:
+			for k: int in factor:
+				_effects.emit(style.spark_burst, _center, 2.0, level, Vector2.from_angle(randf() * TAU))
+			_next_spark += maxf(style.spark_interval, 0.01)
+	super(delta)
+
+
+func _lingering() -> bool:
+	return not _mark_times.is_empty()
+
+
+## Radius of the glowing pool now (it grows while the beam is on).
+func _pool_radius(progress: float) -> float:
+	var scale: float = lerpf(style.pool_scale.x, style.pool_scale.y, progress)
+	if level >= style.more_sparks_from_level:
+		scale *= style.max_level_pool_scale
+	return _radius * scale
 
 
 func _on_warning() -> void:
@@ -21,23 +61,44 @@ func _on_land() -> void:
 	super()
 	Events.sound_requested.emit(&"orbital_impact", _center)
 	Events.sound_requested.emit(&"orbital_hum", _center)
+	_next_spark = _on_start
 
 
 func _on_off() -> void:
 	Events.sound_requested.emit(&"orbital_off", _center)
+	_mark_centers.append(_center)
+	_mark_radii.append(_pool_radius(1.0))
+	_mark_times.append(_mark_clock)
 
 
 func _draw_ground(canvas: Node2D) -> void:
+	_draw_marks(canvas)
 	if _stats == null:
 		return
 	if _visual < _on_start:
 		_draw_warning_ground(canvas)
 	elif _visual < _on_end:
-		draw_ground_ellipse(canvas, _center, _radius, style.lit_fill_color, true)
+		# The damage zone stays outlined; the pool glows in the middle.
+		draw_ground_ellipse(canvas, _center, _radius, style.area_fill_color, true)
 		draw_ground_ellipse(canvas, _center, _radius, style.area_edge_color, false)
+		var progress: float = clampf((_visual - _on_start) / maxf(_on_end - _on_start, 0.001), 0.0, 1.0)
+		var pool: float = _pool_radius(progress)
+		var rings: int = style.pool_colors.size()
+		for k: int in rings:
+			draw_ground_ellipse(canvas, _center, roundf(pool * float(rings - k) / rings), style.pool_colors[rings - 1 - k], true)
 	else:
 		var alpha: float = stepped(1.0 - off_progress(), style.fade_steps)
 		draw_ground_ellipse(canvas, _center, _radius, Color(style.area_edge_color, style.area_edge_color.a * alpha), false)
+
+
+## The molten marks, each cooling through `melt_colors`, one step at a time.
+func _draw_marks(canvas: Node2D) -> void:
+	if style.melt_colors.is_empty():
+		return
+	for k: int in _mark_times.size():
+		var age: float = (_mark_clock - _mark_times[k]) / maxf(style.melt_time, 0.001)
+		var step: int = clampi(floori(age * style.melt_colors.size()), 0, style.melt_colors.size() - 1)
+		draw_ground_ellipse(canvas, _mark_centers[k], _mark_radii[k], style.melt_colors[step], true)
 
 
 ## The area and the dashed ring closing in to it.
@@ -62,19 +123,41 @@ func _draw_sky(canvas: Node2D) -> void:
 		var bottom: float = lerpf(top, _center.y, progress)
 		canvas.draw_rect(Rect2(_center.x, top, 1.0, maxf(bottom - top, 1.0)), style.sky_line_color)
 	elif _visual < _on_end:
-		_draw_column(canvas, top, style.column_width(level))
+		var step: int = floori(_visual / maxf(style.flicker_interval, 0.001))
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(step * 7919 + int(_center.x))
+		var width: int = maxi(style.torch_width(level) + rng.randi_range(-1, 0), 1)
+		_draw_column(canvas, top, width, _center.y)
+		_draw_flame(canvas, rng)
 	else:
-		# Off: the column thins in steps.
-		var width: int = style.column_width(level)
-		var thin: int = roundi(width * (1.0 - off_progress()))
-		if thin > 0:
-			_draw_column(canvas, top, thin)
+		# Off: the beam is cut from the top down.
+		var cut: float = lerpf(top, _center.y, off_progress())
+		_draw_column(canvas, cut, style.torch_width(level), _center.y)
 
 
-## A column of light from `top` down to the center: cyan edges and a white
-## core.
-func _draw_column(canvas: Node2D, top: float, width: int) -> void:
+## A beam of light from `top` down to `bottom` over the center: cyan edges
+## and a white core.
+func _draw_column(canvas: Node2D, top: float, width: int, bottom: float) -> void:
+	var height: float = floorf(bottom) - floorf(top) + 1.0
+	if height <= 0.0:
+		return
 	var left: float = _center.x - floorf(width / 2.0)
-	canvas.draw_rect(Rect2(left, top, width, _center.y - top + 1.0), style.column_edge_color)
+	canvas.draw_rect(Rect2(left, floorf(top), width, height), style.column_edge_color)
 	var core: int = maxi(roundi(width * style.column_core_fraction), 1)
-	canvas.draw_rect(Rect2(_center.x - floorf(core / 2.0), top, core, _center.y - top + 1.0), style.column_core_color)
+	canvas.draw_rect(Rect2(_center.x - floorf(core / 2.0), floorf(top), core, height), style.column_core_color)
+
+
+## The flame spraying sideways where the beam touches the ground: a few rows
+## of pixels, longest at the ground, white in the middle, cyan then magenta
+## outward, a new shape every `flicker_interval`.
+func _draw_flame(canvas: Node2D, rng: RandomNumberGenerator) -> void:
+	var colors: int = style.flame_colors.size()
+	if colors == 0:
+		return
+	for row: int in maxi(style.flame_height, 1):
+		var y: float = _center.y - row
+		for side: float in [-1.0, 1.0]:
+			var length: int = rng.randi_range(style.flame_length.x, style.flame_length.y) - row * 2
+			for x: int in maxi(length, 0):
+				var color: Color = style.flame_colors[mini(x * colors / maxi(length, 1), colors - 1)]
+				canvas.draw_rect(Rect2(_center.x + side * (x + 1) - (1.0 if side < 0.0 else 0.0), y, 1.0, 1.0), color)
