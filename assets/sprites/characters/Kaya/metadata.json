@@ -28,6 +28,19 @@
           "south-west": "Base/rotations/south-west.png"
         },
         "animations": {
+          "Pull_resist": {
+            "south-east": [
+              "Base/animations/Pull_resist/south-east/frame_000.png",
+              "Base/animations/Pull_resist/south-east/frame_001.png",
+              "Base/animations/Pull_resist/south-east/frame_002.png",
+              "Base/animations/Pull_resist/south-east/frame_003.png",
+              "Base/animations/Pull_resist/south-east/frame_004.png",
+              "Base/animations/Pull_resist/south-east/frame_005.png",
+              "Base/animations/Pull_resist/south-east/frame_006.png",
+              "Base/animations/Pull_resist/south-east/frame_007.png",
+              "Base/animations/Pull_resist/south-east/frame_008.png"
+            ]
+          },
           "Walking": {
             "south-west": [
               "Base/animations/Walking/south-west/frame_000.png",

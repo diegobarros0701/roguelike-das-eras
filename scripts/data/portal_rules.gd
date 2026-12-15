@@ -107,6 +107,8 @@ extends Resource
 @export_range(0.0, 1.0) var tether_brighten: float = 0.6
 @export var tether_pulse_time: float = 0.05
 @export var tether_wobble: float = 1.0
+## Where the thread holds the body: 0 (top of the head) to 1 (feet).
+@export_range(0.0, 1.0) var tether_chest_height: float = 0.4
 ## The pull into the portal lasts rupture_time; how it speeds up (power), and
 ## the streak of light it leaves (afterimages of the body, spread over at
 ## most this many px behind it).

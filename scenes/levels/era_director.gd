@@ -250,7 +250,9 @@ func _swallow() -> void:
 	_swallow_effect.position = player.global_position.round()
 	world.add_child(_swallow_effect)
 	var ring_center: Vector2 = _portal.global_position + Vector2(0.0, -Portal.RING_HEIGHT)
-	_swallow_effect.start(texture, top_left, player.global_position, ring_center, _portal.global_position, rules)
+	# Turns to the portal and resists when the thread catches them.
+	var reaction: Player.Reaction = player.pull_resist(_portal.global_position - player.global_position)
+	_swallow_effect.start(texture, top_left, reaction, player.global_position, ring_center, _portal.global_position, rules)
 	_last_ticks = Time.get_ticks_usec()
 	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)
 

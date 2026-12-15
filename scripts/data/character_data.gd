@@ -38,3 +38,14 @@ extends Resource
 @export var idle_fps: float = 10.0
 ## Frames per second of the move animation.
 @export var move_fps: float = 12.0
+## PixelLab animation of resisting the portal's thread (spear planted,
+## leaning back), played facing the portal while the thread holds them.
+@export var pull_resist_animation: StringName = &"Pull_resist"
+@export var pull_resist_fps: float = 12.0
+## Frames played once at the start (from this one), then the loop from
+## pull_resist_loop_from to the last frame.
+@export var pull_resist_start_frame: int = 2
+@export var pull_resist_loop_from: int = 4
+## When the animation lacks the direction toward the portal, it may be
+## mirrored (e.g. south-east shown as south-west).
+@export var pull_resist_mirror: bool = true

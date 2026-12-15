@@ -96,6 +96,41 @@ func current_frame_texture() -> Texture2D:
 	return _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
 
 
+## Frames of the pull-resist animation facing `direction` as closely as the
+## export allows (mirrored when that is closer), or null when it doesn't exist.
+func pull_resist(direction: Vector2) -> Reaction:
+	var wanted: float = direction.angle()
+	var best: StringName = &""
+	var best_mirrored: bool = false
+	var best_distance: float = INF
+	for candidate: StringName in Directions.ANGLES_DEGREES:
+		var anim_name: StringName = PixelLabSpriteSet.animation_name(data.pull_resist_animation, candidate)
+		if not _sprite_set.frames.has_animation(anim_name):
+			continue
+		var angle: float = deg_to_rad(Directions.ANGLES_DEGREES[candidate])
+		for mirrored: bool in [false, true]:
+			if mirrored and not data.pull_resist_mirror:
+				continue
+			# Mirrored left-right: the angle reflects around the vertical.
+			var shown: float = PI - angle if mirrored else angle
+			var distance: float = absf(angle_difference(wanted, shown))
+			if distance < best_distance:
+				best_distance = distance
+				best = anim_name
+				best_mirrored = mirrored
+	if best == &"":
+		return null
+	var reaction: Reaction = Reaction.new()
+	for frame: int in _sprite_set.frames.get_frame_count(best):
+		reaction.textures.append(_sprite_set.frames.get_frame_texture(best, frame))
+	reaction.offset = _sprite.position + _sprite_set.offsets.get(best, Vector2.ZERO)
+	reaction.mirrored = best_mirrored
+	reaction.fps = data.pull_resist_fps
+	reaction.start_frame = data.pull_resist_start_frame
+	reaction.loop_from = data.pull_resist_loop_from
+	return reaction
+
+
 ## Where the top-left corner of the current frame is drawn, in world space.
 func current_frame_top_left() -> Vector2:
 	return global_position + _sprite.position + _sprite.offset
@@ -298,3 +333,30 @@ func _play(animation: StringName, fps: float) -> void:
 		var last_frame: int = _sprite_set.frames.get_frame_count(anim_name) - 1
 		_sprite.set_frame_and_progress(mini(frame, last_frame), progress)
 	_current_animation = animation
+
+
+## An animation the transition draws itself (pixel by pixel), with what it
+## needs to align and play it.
+class Reaction:
+	extends RefCounted
+
+	var textures: Array[Texture2D] = []
+	## Top-left corner of an unmirrored frame relative to the feet.
+	var offset: Vector2 = Vector2.ZERO
+	var mirrored: bool = false
+	var fps: float = 12.0
+	var start_frame: int = 0
+	var loop_from: int = 0
+
+	## Frame shown `seconds` after it starts: once from start_frame, then
+	## looping from loop_from to the last frame.
+	func frame_at(seconds: float) -> int:
+		var count: int = textures.size()
+		if count == 0:
+			return 0
+		var start: int = clampi(start_frame, 0, count - 1)
+		var loop_start: int = clampi(loop_from, start, count - 1)
+		var step: int = floori(maxf(seconds, 0.0) * fps)
+		if start + step < loop_start:
+			return start + step
+		return loop_start + (start + step - loop_start) % (count - loop_start)

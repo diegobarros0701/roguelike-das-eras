@@ -12,6 +12,9 @@ extends Node2D
 ## as it charges. Then (pull()) the thread reels the player into the ring in a
 ## quick zip, leaving a streak of light in their colors; the body keeps its
 ## shape and the thread shortens with it.
+## Reaction (anim): when the thread catches the player they turn to the
+## portal and play their pull-resist animation in a loop where they stand
+## (recolored like the rest), until the pull.
 ## The EraDirector drives it with real time (advance()).
 
 const MIN_ALPHA: float = 0.5
@@ -37,6 +40,11 @@ var _body_center: Vector2 = Vector2.ZERO
 var _destination: Vector2 = Vector2.ZERO
 var _feet: Vector2 = Vector2.ZERO
 var _pull: float = -1.0
+## The pull-resist animation (null: keep the first frame) and its frame now.
+var _reaction: Player.Reaction
+var _reaction_frame: int = -1
+## Where the thread holds the body: (0..1 of its height, from the top).
+var _chest_height: float = 0.4
 
 
 func _ready() -> void:
@@ -46,17 +54,37 @@ func _ready() -> void:
 ## Takes `texture` (drawn with its top-left corner at `top_left`, feet at
 ## `feet`) apart and starts flickering it, tied by a thread to `anchor` (the
 ## ring); pull() reels the feet to `destination`.
-func start(texture: Texture2D, top_left: Vector2, feet: Vector2, anchor: Vector2, destination: Vector2, rules: PortalRules) -> void:
+## `reaction` is played from the moment the thread catches the player.
+func start(texture: Texture2D, top_left: Vector2, reaction: Player.Reaction,
+		feet: Vector2, anchor: Vector2, destination: Vector2, rules: PortalRules) -> void:
 	_rules = rules
 	_time = 0.0
 	_change_index = 0
 	_pull = -1.0
-	_origin = top_left.round()
+	_reaction = reaction
+	_reaction_frame = -1
+	_chest_height = rules.tether_chest_height
 	_feet = feet.round()
 	_anchor = anchor.round()
 	_destination = destination.round()
+	_load_frame(texture, top_left, false)
+	_plan_changes()
+	_active = not _positions.is_empty()
+	queue_redraw()
+
+
+## Takes a frame apart (mirrored left-right if asked): its pixels, their
+## brightness and where the thread holds it (the chest).
+func _load_frame(texture: Texture2D, top_left: Vector2, mirrored: bool) -> void:
+	_origin = top_left.round()
 	_read_pixels(texture)
 	_positions = _cache_positions[texture]
+	if mirrored:
+		var width: float = texture.get_width() - 1.0
+		var flipped: PackedVector2Array = _positions.duplicate()
+		for i: int in flipped.size():
+			flipped[i].x = width - flipped[i].x
+		_positions = flipped
 	var colors: PackedColorArray = _cache_colors[texture]
 	_brightness.resize(colors.size())
 	var darkest: float = INF
@@ -68,13 +96,21 @@ func start(texture: Texture2D, top_left: Vector2, feet: Vector2, anchor: Vector2
 	# Spread the brightness over the whole range, so every shade is used.
 	for i: int in colors.size():
 		_brightness[i] = (_brightness[i] - darkest) / maxf(brightest - darkest, 0.001)
-	var sum: Vector2 = Vector2.ZERO
+	# The chest: a band of rows a little below the top of the body, at the
+	# middle of the pixels there.
+	var top: float = INF
+	var bottom: float = -INF
 	for point: Vector2 in _positions:
-		sum += point
-	_body_center = (_origin + sum / maxf(_positions.size(), 1.0)).round()
-	_plan_changes()
-	_active = not _positions.is_empty()
-	queue_redraw()
+		top = minf(top, point.y)
+		bottom = maxf(bottom, point.y)
+	var chest_row: float = roundf(lerpf(top, bottom, _chest_height))
+	var sum: float = 0.0
+	var count: int = 0
+	for point: Vector2 in _positions:
+		if absf(point.y - chest_row) <= 2.0:
+			sum += point.x
+			count += 1
+	_body_center = (_origin + Vector2(sum / maxi(count, 1), chest_row)).round()
 
 
 ## Reels the body into the portal: `progress` 0 (where it stood) to 1 (inside).
@@ -98,7 +134,26 @@ func advance(real_delta: float) -> void:
 	_time += real_delta
 	while _change_index < _changes.size() and _time >= _changes[_change_index]:
 		_change_index += 1
+	_update_reaction()
 	queue_redraw()
+
+
+## Plays the pull-resist animation once the thread has caught the player.
+func _update_reaction() -> void:
+	if _reaction == null or _reaction.textures.is_empty() or _time < _rules.tether_attach_time:
+		return
+	var frame: int = _reaction.frame_at(_time - _rules.tether_attach_time)
+	if frame == _reaction_frame:
+		return
+	if _reaction_frame < 0:
+		Events.sound_requested.emit(&"tether_catch", _feet)
+	_reaction_frame = frame
+	var texture: Texture2D = _reaction.textures[frame]
+	var top_left: Vector2 = _feet + _reaction.offset
+	if _reaction.mirrored:
+		# The feet stay where they are: mirror the frame around them.
+		top_left.x = _feet.x - (texture.get_width() - 1.0) - _reaction.offset.x
+	_load_frame(texture, top_left, _reaction.mirrored)
 
 
 func _draw() -> void:
