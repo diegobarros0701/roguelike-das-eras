@@ -62,4 +62,4 @@ Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquit
 
 - Diga ao usuário exatamente o que testar e o que esperar: como pegar a arma (no level up; F6 dá o XP que falta para o próximo nível), com inimigos (F2) e no nível 6 (F4 cinco vezes). Peça um vídeo com inimigos na tela e outro no nível 6.
 - Se algum número ou comportamento mudar durante os ajustes, atualize a ficha no GDD no mesmo passo.
-- Commit só depois do "Aprovado", com mensagem curta em inglês.
+- Commit só depois do "Aprovado", com a mensagem no padrão da regra 3 do `CLAUDE.md` (Conventional Commits, em inglês).
