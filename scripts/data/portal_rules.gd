@@ -98,6 +98,21 @@ extends Resource
 @export var flicker_ease: float = 1.5
 ## Most pixels the body shifts sideways on each change (1 or 2).
 @export var flicker_shift: int = 2
+## Tether: seconds the thread takes to shoot from the portal to the player
+## (the colors start changing after it); its width from start to fully charged
+## (px); how much whiter it gets; seconds each pulse lasts after a change; how
+## much it crackles sideways (px).
+@export var tether_attach_time: float = 0.1
+@export var tether_width: Vector2 = Vector2(1.0, 3.0)
+@export_range(0.0, 1.0) var tether_brighten: float = 0.6
+@export var tether_pulse_time: float = 0.05
+@export var tether_wobble: float = 1.0
+## The pull into the portal lasts rupture_time; how it speeds up (power), and
+## the streak of light it leaves (afterimages of the body, spread over at
+## most this many px behind it).
+@export var tether_pull_ease: float = 2.0
+@export var tether_streak_images: int = 4
+@export var tether_streak_length: float = 48.0
 ## One palette per era, darkest to brightest: each pixel takes the shade that
 ## matches its brightness. Stone/earth, ember/orange, metal/blue-grey,
 ## neon/cyan-magenta.

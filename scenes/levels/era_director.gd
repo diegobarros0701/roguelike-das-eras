@@ -12,8 +12,11 @@ extends Node
 ##    screen edges).
 ## 2. When the player walks close enough to the portal, or wherever the
 ##    player is when the deadline ends, the portal swallows them: the game
-##    slows down and the player, standing still, flickers between the colors
-##    of the eras (FlickerEffect).
+##    slows down, a thread of energy from the portal catches the player and
+##    they flicker between the colors of the eras where they stand, the
+##    thread pulsing with them (FlickerEffect).
+## 3. The thread reels the player into the ring in a quick zip; there, a hard
+##    cut and a flash.
 ## 3. Rupture: a hard cut (the player is gone) with a short white flash; the
 ##    portal closes.
 ## 4. Temporal wave: a ring grows from the player until it covers the screen;
@@ -60,7 +63,7 @@ var _wave_emit_cooldown: float = 0.0
 ## The era being left, for the dust on the wave front.
 var _previous_era: EraData
 var _swallow_effect: FlickerEffect
-## Where the player stood while flickering (they come back there).
+## Where the player comes back (the portal, where they were reeled in).
 var _flicker_spot: Vector2 = Vector2.ZERO
 
 
@@ -108,10 +111,16 @@ func _process(_delta: float) -> void:
 		Phase.SWALLOWED:
 			_update_swallow(real_delta)
 		Phase.RUPTURE:
-			# The portal closes behind the flash.
+			# Reeled in; the ring closes behind the player as they arrive.
 			var progress: float = clampf(_phase_time / maxf(rules.rupture_time, 0.001), 0.0, 1.0)
-			_portal.closing = progress
+			if _swallow_effect != null:
+				_swallow_effect.advance(real_delta)
+				_swallow_effect.pull(progress)
+			# Only once the player is almost there (the pull speeds up).
+			_portal.closing = smoothstep(0.85, 1.0, pow(progress, rules.tether_pull_ease))
 			if progress >= 1.0:
+				_free_swallow_effect()
+				_cut()
 				_start_wave()
 		Phase.WAVE:
 			_update_wave(real_delta)
@@ -235,12 +244,13 @@ func _swallow() -> void:
 	var texture: Texture2D = player.current_frame_texture()
 	var top_left: Vector2 = player.current_frame_top_left()
 	player.begin_suck()
-	_flicker_spot = player.global_position
+	_flicker_spot = _portal.global_position
 	_swallow_effect = FlickerEffect.new()
 	# In the y-sorted world where the player stands.
 	_swallow_effect.position = player.global_position.round()
 	world.add_child(_swallow_effect)
-	_swallow_effect.start(texture, top_left, rules)
+	var ring_center: Vector2 = _portal.global_position + Vector2(0.0, -Portal.RING_HEIGHT)
+	_swallow_effect.start(texture, top_left, player.global_position, ring_center, _portal.global_position, rules)
 	_last_ticks = Time.get_ticks_usec()
 	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)
 
@@ -254,7 +264,6 @@ func _update_swallow(real_delta: float) -> void:
 	# Ends when the back tip goes in; the rupture starts with the snap (the
 	# ring pops swollen, then settles and closes).
 	if progress >= 1.0:
-		_free_swallow_effect()
 		_start_rupture()
 
 
@@ -264,10 +273,15 @@ func _free_swallow_effect() -> void:
 		_swallow_effect = null
 
 
-## The swollen portal settles and closes behind a flash.
+## The thread reels the player in (rupture_time).
 func _start_rupture() -> void:
-	var rules: PortalRules = _rules()
 	_set_phase(Phase.RUPTURE)
+	Events.sound_requested.emit(&"tether_pull", _portal.global_position)
+
+
+## The player is inside: hard cut and a flash.
+func _cut() -> void:
+	var rules: PortalRules = _rules()
 	Events.screen_flash.emit(rules.flash_color, rules.flash_time)
 	Events.screen_shake.emit(0.6)
 	Events.sound_requested.emit(&"portal_rupture", _portal.global_position)

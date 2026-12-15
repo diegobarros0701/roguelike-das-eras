@@ -7,6 +7,11 @@ extends Node2D
 ## changes slowly at first and faster and faster; on every change the body
 ## shifts 1 or 2 pixels sideways, like interference. Only the colors and the
 ## shift change: the shape is never stretched or turned.
+## Tether: first a thread of energy shoots from the portal and catches the
+## player; it pulses in the same colors on every change, thicker and brighter
+## as it charges. Then (pull()) the thread reels the player into the ring in a
+## quick zip, leaving a streak of light in their colors; the body keeps its
+## shape and the thread shortens with it.
 ## The EraDirector drives it with real time (advance()).
 
 const MIN_ALPHA: float = 0.5
@@ -25,19 +30,31 @@ var _brightness: PackedFloat32Array = PackedFloat32Array()
 var _changes: PackedFloat32Array = PackedFloat32Array()
 var _shifts: PackedInt32Array = PackedInt32Array()
 var _change_index: int = 0
+## Where the thread starts (the portal's ring) and the body's center.
+var _anchor: Vector2 = Vector2.ZERO
+var _body_center: Vector2 = Vector2.ZERO
+## Where the feet go when pulled (the portal), and how far along (-1: not yet).
+var _destination: Vector2 = Vector2.ZERO
+var _feet: Vector2 = Vector2.ZERO
+var _pull: float = -1.0
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
-## Takes `texture` (drawn with its top-left corner at `top_left`) apart and
-## starts flickering it.
-func start(texture: Texture2D, top_left: Vector2, rules: PortalRules) -> void:
+## Takes `texture` (drawn with its top-left corner at `top_left`, feet at
+## `feet`) apart and starts flickering it, tied by a thread to `anchor` (the
+## ring); pull() reels the feet to `destination`.
+func start(texture: Texture2D, top_left: Vector2, feet: Vector2, anchor: Vector2, destination: Vector2, rules: PortalRules) -> void:
 	_rules = rules
 	_time = 0.0
 	_change_index = 0
+	_pull = -1.0
 	_origin = top_left.round()
+	_feet = feet.round()
+	_anchor = anchor.round()
+	_destination = destination.round()
 	_read_pixels(texture)
 	_positions = _cache_positions[texture]
 	var colors: PackedColorArray = _cache_colors[texture]
@@ -51,9 +68,28 @@ func start(texture: Texture2D, top_left: Vector2, rules: PortalRules) -> void:
 	# Spread the brightness over the whole range, so every shade is used.
 	for i: int in colors.size():
 		_brightness[i] = (_brightness[i] - darkest) / maxf(brightest - darkest, 0.001)
+	var sum: Vector2 = Vector2.ZERO
+	for point: Vector2 in _positions:
+		sum += point
+	_body_center = (_origin + sum / maxf(_positions.size(), 1.0)).round()
 	_plan_changes()
 	_active = not _positions.is_empty()
 	queue_redraw()
+
+
+## Reels the body into the portal: `progress` 0 (where it stood) to 1 (inside).
+func pull(progress: float) -> void:
+	_pull = clampf(progress, 0.0, 1.0)
+	# Y-sorted where the feet are now.
+	position = _feet + _pull_offset()
+	queue_redraw()
+
+
+func _pull_offset() -> Vector2:
+	if _pull < 0.0:
+		return Vector2.ZERO
+	# Speeds up into the ring.
+	return ((_destination - _feet) * pow(_pull, _rules.tether_pull_ease)).round()
 
 
 func advance(real_delta: float) -> void:
@@ -62,8 +98,6 @@ func advance(real_delta: float) -> void:
 	_time += real_delta
 	while _change_index < _changes.size() and _time >= _changes[_change_index]:
 		_change_index += 1
-	if _time >= _rules.flicker_time:
-		_active = false
 	queue_redraw()
 
 
@@ -75,10 +109,69 @@ func _draw() -> void:
 	if palette.is_empty():
 		return
 	var shift: Vector2 = Vector2(_shifts[_change_index - 1] if _change_index > 0 else 0, 0.0)
+	var moved: Vector2 = _pull_offset()
+	_draw_tether(palette, moved)
+	if _pull > 0.0:
+		_draw_streak(palette, moved)
 	var last: int = palette.size() - 1
 	for i: int in _positions.size():
 		var shade: int = clampi(floori(_brightness[i] * palette.size()), 0, last)
-		draw_rect(Rect2(_origin + _positions[i] + shift, Vector2.ONE), palette[shade])
+		draw_rect(Rect2(_origin + _positions[i] + shift + moved, Vector2.ONE), palette[shade])
+
+
+## The thread from the ring to the body: shoots out first, then pulses with
+## every change, thicker and brighter as it charges; it shortens as the body
+## is reeled in.
+func _draw_tether(palette: PackedColorArray, moved: Vector2) -> void:
+	var rules: PortalRules = _rules
+	var target: Vector2 = _body_center + moved
+	var reach: float = clampf(_time / maxf(rules.tether_attach_time, 0.001), 0.0, 1.0)
+	var tip: Vector2 = _anchor.lerp(target, reach).round()
+	if tip.distance_to(_anchor) < 1.0:
+		return
+	var charge: float = clampf((_time - rules.tether_attach_time) / maxf(rules.flicker_time - rules.tether_attach_time, 0.001), 0.0, 1.0)
+	if _pull >= 0.0:
+		charge = 1.0
+	# A pulse right after each change.
+	var since_change: float = _time - (_changes[_change_index - 1] if _change_index > 0 else -INF)
+	var pulse: bool = since_change < rules.tether_pulse_time
+	var width: int = roundi(lerpf(rules.tether_width.x, rules.tether_width.y, charge)) + (1 if pulse else 0)
+	var color: Color = palette[palette.size() - 1].lerp(Color.WHITE, rules.tether_brighten * charge + (0.3 if pulse else 0.0))
+	var edge: Color = palette[maxi(palette.size() - 2, 0)]
+	var along: Vector2 = tip - _anchor
+	var normal: Vector2 = Vector2(-along.y, along.x).normalized()
+	var steps: int = maxi(ceili(maxf(absf(along.x), absf(along.y))), 1)
+	for step: int in steps + 1:
+		var f: float = float(step) / steps
+		# Crackles: one pixel to either side, moving along the thread.
+		var wobble: float = roundf(sin(f * 23.0 - _time * 60.0) * rules.tether_wobble * sin(f * PI))
+		var center: Vector2 = _anchor + along * f + normal * wobble
+		for w: int in width:
+			var side: float = w - (width - 1) * 0.5
+			var shade: Color = color if absf(side) < 1.0 else edge
+			draw_rect(Rect2((center + normal * side).round(), Vector2.ONE), shade)
+
+
+## The zip into the portal: afterimages of the body along the way it came,
+## lighter and fainter toward the back (a streak of light in its colors; the
+## shape is never stretched).
+func _draw_streak(palette: PackedColorArray, moved: Vector2) -> void:
+	var rules: PortalRules = _rules
+	var travelled: float = moved.length()
+	if travelled < 1.0:
+		return
+	var back: Vector2 = -moved / travelled
+	var images: int = maxi(rules.tether_streak_images, 1)
+	var spacing: float = minf(travelled, rules.tether_streak_length) / images
+	var last: int = palette.size() - 1
+	for k: int in range(images, 0, -1):
+		var offset: Vector2 = (moved + back * spacing * k).round()
+		var fade: float = float(k) / (images + 1)
+		var alpha: float = 1.0 - fade
+		var whiten: float = lerpf(0.35, 0.8, fade)
+		for i: int in _positions.size():
+			var shade: int = clampi(floori(_brightness[i] * palette.size()), 0, last)
+			draw_rect(Rect2(_origin + _positions[i] + offset, Vector2.ONE), Color(palette[shade].lerp(Color.WHITE, whiten), alpha))
 
 
 ## When the palette changes: the interval shrinks from flicker_interval.x to
@@ -87,7 +180,8 @@ func _plan_changes() -> void:
 	_changes.clear()
 	_shifts.clear()
 	var total: float = _rules.flicker_time
-	var t: float = 0.0
+	# The palette starts changing once the thread has caught the player.
+	var t: float = _rules.tether_attach_time
 	var side: int = 1 if randf() < 0.5 else -1
 	while true:
 		var progress: float = clampf(t / maxf(total, 0.001), 0.0, 1.0)
