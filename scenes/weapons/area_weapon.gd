@@ -36,6 +36,9 @@ var _next_pulse: float = 0.0
 var _pulse_index: int = 0
 var _off_announced: bool = false
 var _drawn_last_frame: bool = false
+## Whether something lingering was drawn on the last frame (one more redraw
+## clears it once it is gone).
+var _lingered_last_frame: bool = false
 var _ground_canvas: Node2D
 var _sky_canvas: Node2D
 
@@ -167,10 +170,13 @@ func _cut() -> void:
 
 
 func _process(delta: float) -> void:
+	var lingering: bool = _lingering()
 	if _stats == null:
-		if _drawn_last_frame or _lingering():
+		if _drawn_last_frame or lingering or _lingered_last_frame:
 			_redraw()
+		_lingered_last_frame = lingering
 		return
+	_lingered_last_frame = lingering
 	_visual += delta
 	if _visual >= _on_end + style.off_time:
 		_on_finished()
