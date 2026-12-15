@@ -14,12 +14,14 @@ var health: int = 0
 ## Direction the player is looking: the last movement (normalized). It keeps
 ## its value while standing still.
 var facing_direction: Vector2 = Vector2.DOWN
-## On: weapons aim at the closest enemy. Off: they aim where the player looks.
-## Holding the mouse button aims at the mouse in both cases (see Weapon).
+## Auto aim of the signature attack (the only one the player aims). On: it
+## aims at the closest enemy. Off: where the player looks. Holding the mouse
+## button aims it at the mouse in both cases. The other weapons always aim at
+## the closest enemy (see Weapon.attack_direction).
 var auto_aim: bool = true:
 	set(value):
 		auto_aim = value
-		Events.auto_aim_changed.emit(auto_aim)
+		Events.auto_aim_changed.emit(auto_aim, _signature_name_key())
 ## Debug: ignores all damage.
 var god_mode: bool = false:
 	set(value):
@@ -52,7 +54,7 @@ func _ready() -> void:
 	Events.player_health_changed.emit.call_deferred(health, max_health())
 	_play(data.idle_animation, data.idle_fps)
 	set_process(false)
-	Events.auto_aim_changed.emit.call_deferred(auto_aim)
+	Events.auto_aim_changed.emit.call_deferred(auto_aim, _signature_name_key())
 	if data.starting_weapon != null:
 		add_weapon(data.starting_weapon)
 
@@ -271,6 +273,11 @@ func get_weapons() -> Array[Weapon]:
 
 
 ## Debug: raises every weapon by one level.
+## Name key of the signature weapon, for the auto aim label.
+func _signature_name_key() -> StringName:
+	return data.starting_weapon.name_key if data.starting_weapon != null else &""
+
+
 func debug_level_up_weapons() -> void:
 	for weapon: Weapon in get_weapons():
 		weapon.level_up()

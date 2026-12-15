@@ -30,17 +30,25 @@ func _ready() -> void:
 ## 3. otherwise: where the player is looking.
 func attack_direction() -> Vector2:
 	var origin: Vector2 = player.global_position
-	if Input.is_action_pressed(&"aim_with_mouse"):
+	var aimed: bool = is_signature()
+	if aimed and Input.is_action_pressed(&"aim_with_mouse"):
 		var to_mouse: Vector2 = player.get_global_mouse_position() - origin
 		if not to_mouse.is_zero_approx():
 			return to_mouse.normalized()
-	if player.auto_aim:
+	if player.auto_aim or not aimed:
 		var nearest: int = enemies.query_nearest(origin, player.data.auto_aim_range)
 		if nearest != -1:
 			var to_enemy: Vector2 = enemies.position_of(nearest) - origin
 			if not to_enemy.is_zero_approx():
 				return to_enemy.normalized()
 	return player.facing_direction
+
+
+## Whether this is the character's signature weapon (the one they start
+## with). Only the signature attack is aimed by the player; see
+## attack_direction().
+func is_signature() -> bool:
+	return player.data.starting_weapon == data
 
 
 func stats() -> WeaponLevel:

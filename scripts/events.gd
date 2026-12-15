@@ -7,7 +7,7 @@ signal player_health_changed(current: int, maximum: int)
 ## The player's health reached zero.
 signal player_died
 ## Auto aim was turned on or off.
-signal auto_aim_changed(enabled: bool)
+signal auto_aim_changed(enabled: bool, weapon_name_key: StringName)
 ## Debug: invulnerability toggled.
 signal player_god_mode_changed(enabled: bool)
 ## The number of active enemies changed.

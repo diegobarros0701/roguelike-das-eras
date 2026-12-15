@@ -10,14 +10,17 @@ WIKI_XP_BODY,"Defeated enemies drop experience gems. Gems within {pickup_radius}
 
 When the bar at the top of the screen fills up, you level up: the game pauses and offers {choices} choices. Going from level 1 to 2 takes {xp_base} XP, and each level after that takes {xp_growth} XP more than the one before.",,,,,
 WIKI_AIMING_TITLE,Aiming,,,,,
-WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. What changes is where they aim:
+WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. Only your signature attack (Kaya's {signature_weapon}) can be aimed:
 
 - Holding {key_aim_mouse}: toward the mouse cursor.
 - Auto aim on: at the closest enemy within {auto_aim_range} px. With no enemy that close, where you are facing.
 - Auto aim off: where you are facing, that is, the direction you last moved.
 
-Each attack takes its direction when it fires and keeps it until it ends: a beam doesn't sweep to follow the mouse.
-Press {key_auto_aim} to turn auto aim on or off. The current mode is shown below your level.",,,,,
+Press {key_auto_aim} to turn its auto aim on or off. The current mode is shown below your level.
+
+Your other weapons pick their own targets. Those that attack in a direction always fire at the closest enemy within {auto_aim_range} px, or where you are facing when no enemy is that close; the mouse and {key_auto_aim} don't change them.
+
+Each attack takes its direction when it fires and keeps it until it ends: a beam doesn't sweep to follow its target.",,,,,
 WIKI_ITEMS_TITLE,"Weapons, passives and slots",,,,,
 WIKI_ITEMS_BODY,"You can carry up to {weapon_slots} weapons and {passive_slots} passives. Each level up offers new items or another level of an item you already have. Once your slots are full, only upgrades of what you carry are offered, and an item at its maximum level is no longer offered.
 

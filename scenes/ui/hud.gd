@@ -131,5 +131,6 @@ func _on_portal_countdown(seconds_left: float) -> void:
 	_portal_label.modulate = PORTAL_WARNING_COLOR if seconds <= PORTAL_WARNING_SECONDS else Color.WHITE
 
 
-func _on_auto_aim_changed(enabled: bool) -> void:
-	_aim_label.text = tr(&"UI_AUTO_AIM_ON" if enabled else &"UI_AUTO_AIM_OFF")
+## Auto aim is only for the signature attack, so the label names its weapon.
+func _on_auto_aim_changed(enabled: bool, weapon_name_key: StringName) -> void:
+	_aim_label.text = tr(&"UI_AUTO_AIM_ON" if enabled else &"UI_AUTO_AIM_OFF").format({"weapon": tr(weapon_name_key)})

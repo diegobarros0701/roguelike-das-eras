@@ -60,6 +60,7 @@ func facts() -> Dictionary[String, String]:
 		"auto_aim_range": str(roundi(character.auto_aim_range)),
 		"key_auto_aim": input_name(&"toggle_auto_aim"),
 		"key_aim_mouse": input_name(&"aim_with_mouse"),
+		"signature_weapon": tr(character.starting_weapon.name_key) if character.starting_weapon != null else "",
 		"hurt_invulnerability": str(character.hurt_invulnerability),
 		"portal_minutes": str(snappedf(_portal_rules().open_after / 60.0, 0.1)),
 		"portal_deadline": str(roundi(_portal_rules().deadline)),
