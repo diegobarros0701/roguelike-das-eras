@@ -153,7 +153,7 @@ A cada level up, o jogador escolhe 1 entre 3 opções sorteadas, quase todas da 
 - **A arma fundida evolui:** tem 3 níveis próprios. Mesmo que a força suba pouco, cada nível deixa o efeito visual mais exagerado.
 - **Visual:** a arma fundida mistura as duas eras (ex.: lança de pedra com rachaduras de neon).
 - **Fusão tripla** (uma arma fundida se fundir de novo com uma terceira era): bem mais difícil; fica para depois (ver "Banco de ideias").
-- **Fusão do ataque de assinatura:** quando a habilidade de assinatura do personagem é fundida, o ataque de assinatura continua saindo da arma que ele segura, agora com o efeito da fusão. Ex.: com a Lança de plasma, a Kaya continua estocando com a lança dela, o golpe sai com o feixe de plasma e a lança na mão ganha rachaduras de neon durante o golpe.
+- **Fusão do ataque de assinatura:** quando a habilidade de assinatura do personagem é fundida, ela continua sendo o ataque de assinatura dele, evoluído, com uma animação específica para aquela fusão. O efeito pode sair da arma que ele segura ou de um eco invocado. Ex.: com a Lança de plasma, a Kaya continua estocando com a lança dela, o golpe sai com o feixe de plasma e a lança na mão ganha rachaduras de neon durante o golpe. Outra fusão da Lança poderia ter a Kaya erguendo a lança para invocar um eco dela do céu (ver "Banco de ideias").
 
 **Passivas por era e universais:** as passivas seguem a mesma lógica das armas, e cada era tem características próprias.
 
@@ -177,9 +177,10 @@ O que o personagem segura e as habilidades da run são coisas separadas. Se as h
 
 - **Arma de assinatura (visual):** cada personagem tem a sua, que faz parte do desenho e nunca muda (a Kaya sempre com a lança).
 - **Habilidades (efeito):** são "ecos do tempo", armas de outras eras que se materializam ao lado do personagem por causa da linha do tempo quebrada. Nunca aparecem na mão. Se outro personagem pegar a Lança, uma lança de pedra **conjurada** aparece, estoca e some.
-- **Ataque de assinatura:** a habilidade inicial de cada personagem é a da sua arma de assinatura, e ela é executada **pelo próprio personagem**, com a arma que ele segura (a Kaya estoca com a lança dela). É a única animação de ataque de cada personagem; as outras habilidades disparam sozinhas, e o sprite só anda, fica parado, leva dano e morre.
+- **Ataque de assinatura:** a habilidade inicial de cada personagem é a da sua arma de assinatura. Ela é **própria daquele personagem**: com ela, o personagem tem uma **animação própria** e participa do ataque (a Kaya estoca com a lança dela). O efeito pode sair da arma que ele segura ou de um eco que ele invoca com a animação. São as únicas animações de ataque de cada personagem; as outras habilidades disparam sozinhas, e o sprite só anda, fica parado, leva dano e morre.
+- **Outros personagens** podem pegar a mesma habilidade, mas sem essa dinâmica: para eles, ela é um eco conjurado como qualquer outra.
 - **Durante o ataque de assinatura,** o personagem vira para a direção do ataque enquanto a animação toca.
-- **Fusão:** o ataque de assinatura acompanha a fusão (ver "Regras de fusão").
+- **Fusão:** o ataque de assinatura **evolui com a fusão**, e a forma da evolução depende da arma com que ele se funde. Continua sendo o ataque de assinatura do personagem, com uma animação específica para aquela fusão (ver "Regras de fusão").
 - **A Lança da Kaya:** hoje a estocada é um triângulo desenhado por código, provisório. Quando a animação de estocada chegar, a lança que aparece é a da mão da Kaya, e o triângulo deixa de representar a lança: vira o **rastro do golpe** ao longo da linha da estocada, saindo da ponta da lança dela.
 
 ### Kaya, a Caçadora (personagem do protótipo, nome provisório)
@@ -265,6 +266,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [x] 2 eras: Pedra e Tecnologia (o maior contraste possível)
 - [x] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso. Inclui o prazo com colapso, a zona de proteção em volta do portal e a calma na chegada (ver "Transição de era")
 - [x] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
+- [ ] Ataque orbital (Tecnologia, arma de área), no lugar do Pulso EMP, com as duas variações em teste (ver "Ataque orbital")
 - [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
 - [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
@@ -275,7 +277,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [ ] Morte, tela de resultado e reiniciar
 - [ ] Câmera isométrica; Kaya e Lobo com sprites do PixelLab; efeitos feitos com recursos do Godot (partículas, shaders, rastros)
 
-**Depois do núcleo validado** (ainda dentro do protótipo, se o núcleo for divertido): as outras armas e passivas das duas eras (Clava, Drone, Pulso EMP, Instinto, Escudo de energia, Trevo...), a segunda fusão (Funda + Drone), mais tipos de inimigo e elites, e os chefes de era abrindo o portal.
+**Depois do núcleo validado** (ainda dentro do protótipo, se o núcleo for divertido): as outras armas e passivas das duas eras (Clava, Drone, Instinto, Escudo de energia, Trevo...), a segunda fusão (Funda + Drone), mais tipos de inimigo e elites, e os chefes de era abrindo o portal.
 
 **Fica de fora por enquanto:** meta-progressão, modo infinito, menus elaborados, som final (os sons provisórios gerados por IA entram), arte final desenhada para as habilidades (no protótipo, os efeitos são feitos no Godot), eras intermediárias, as ideias do "Banco de ideias" (exceto as marcadas para o protótipo), personagens jogáveis diferentes, a tela da wiki (os artigos já são escritos, mas ainda não aparecem no jogo), desbloqueio de artigos por descoberta e busca na wiki.
 
@@ -283,30 +285,34 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 
 A run do protótipo começa na Pedra. Depois de cerca de 5 minutos (ajustável), aparece um portal; ao entrar nele, o jogador vai para a Tecnologia, levando as armas e passivas que já tem, e segue até morrer. O chefe de cada era, e a vitória ao derrotar o último, entram depois do núcleo validado (ver "Escopo do MVP").
 
-As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **No núcleo do protótipo entram só** a Lança, a Funda, o Laser, a Lança de plasma, as passivas já prontas e 1 passiva da Tecnologia, o Lobo e 1 inimigo provisório da Tecnologia. O resto fica para depois. Cada era terá 3 armas com papéis diferentes (linha, projétil automático, área), para o jogador sentir a troca de estilo.
+As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **No núcleo do protótipo entram só** a Lança, a Funda, o Laser, o Ataque orbital, a primeira fusão da Lança (ver "Perguntas em aberto"), as passivas já prontas e 1 passiva da Tecnologia, o Lobo e 1 inimigo provisório da Tecnologia. O resto fica para depois. Cada era terá 3 armas com papéis diferentes (linha, projétil automático, área), para o jogador sentir a troca de estilo.
 
 **Armas** (nível máximo 6; o jogador tem 4 espaços para 6 armas)
 
 | Era | Arma | Como funciona | Ao subir de nível |
 | --- | --- | --- | --- |
 | Pedra | Lança | Estocada em linha na direção da mira. Com a Kaya, é o ataque de assinatura (ela estoca com a lança que segura); com outros personagens, uma lança conjurada | Mais alcance; passa a perfurar inimigos |
-| Pedra | Funda | Arremessa pedras na direção da mira (com o ataque automático, no inimigo mais próximo) | Mais pedras por disparo; ricochete |
+| Pedra | Funda | Arremessa pedras no inimigo mais próximo | Mais pedras por disparo; ricochete |
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
 | Tecnologia | Laser | Disparo curto de um feixe em linha reta que atravessa inimigos, saindo de um emissor conjurado | Feixe mais longo e mais grosso |
 | Tecnologia | Drone | Orbita o jogador e atira no inimigo mais próximo | Mais drones; cadência maior |
-| Tecnologia | Pulso EMP | Onda circular periódica que causa dano e atordoa | Raio maior; atordoamento mais longo |
+| Tecnologia | Ataque orbital (nome provisório) | Um raio cai do céu num inimigo aleatório na tela, depois de um aviso no chão, e causa dano em área | Área maior |
 
-**Mira das armas** (vale para todas as armas que atacam numa direção)
+**Mira das armas**
 
-| Situação | Para onde a arma mira |
+**Só o ataque de assinatura pode ser mirado pelo jogador.** As outras habilidades escolhem o alvo sozinhas, a não ser que a ficha delas (ou uma regra deste documento) diga explicitamente que podem ser miradas.
+
+| Situação | Para onde o ataque de assinatura mira (a Lança, com a Kaya) |
 | --- | --- |
 | Botão esquerdo do mouse segurado | Na direção do mouse (com o ataque automático ligado ou desligado) |
 | Ataque automático ligado (padrão) | No inimigo mais próximo, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando |
 | Ataque automático desligado | Para onde a Kaya está olhando (a direção do último movimento) |
 
-A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`.
+**As outras habilidades que atacam numa direção** (Funda, Laser e as próximas) atiram **sempre no inimigo mais próximo**, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando. O mouse e a tecla Q não as afetam. Habilidades com alvo próprio seguem a ficha delas (ex.: o Ataque orbital cai num inimigo aleatório).
 
-**A direção trava no disparo.** As habilidades (ecos do tempo) pegam a direção da mira no momento em que disparam e não mudam durante o ataque: um feixe não varre, uma rajada não se curva para seguir o mouse. Só o **ataque de assinatura** (inclusive depois de fundido) pode acompanhar a mira durante o golpe, porque é o próprio personagem que ataca. Uma habilidade só acompanha a mira se a ficha dela disser isso explicitamente.
+A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira da assinatura. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`, e vale para os dois casos.
+
+**A direção trava no disparo.** As habilidades (ecos do tempo) pegam o alvo no momento em que disparam e não mudam durante o ataque: um feixe não varre, uma rajada não se curva para seguir o alvo. Só o **ataque de assinatura** (inclusive depois de fundido) pode acompanhar a mira durante o golpe, porque é o próprio personagem que ataca. Uma habilidade só acompanha a mira se a ficha dela disser isso explicitamente.
 
 **Níveis da Lança** (valores iniciais, ajustáveis em `data/weapons/spear.tres`). A estocada sai na direção da mira (ver "Mira das armas") e acerta os inimigos em linha, do mais próximo ao mais distante; "perfuração" é quantos inimigos uma estocada atravessa.
 
@@ -319,7 +325,7 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 | 5 | 15 | 0,8 s | 96 px | 6 |
 | 6 | 20 | 0,8 s | 112 px | todos |
 
-**Níveis da Funda** (valores iniciais, ajustáveis em `data/weapons/sling.tres`). Arremessa pedras na direção da mira; com mais de uma pedra, elas saem num leque de 12° entre si. Cada pedra voa até 240 px (320 px/s), para no primeiro inimigo que tocar e, com ricochete, salta para o inimigo mais próximo a até 120 px do acerto, uma vez por ricochete.
+**Níveis da Funda** (valores iniciais, ajustáveis em `data/weapons/sling.tres`). Arremessa pedras no inimigo mais próximo (ver "Mira das armas"); com mais de uma pedra, elas saem num leque de 12° entre si. Cada pedra voa até 240 px (320 px/s), para no primeiro inimigo que tocar e, com ricochete, salta para o inimigo mais próximo a até 120 px do acerto, uma vez por ricochete.
 
 | Nível | Dano | Recarga | Pedras | Ricochetes |
 | --- | --- | --- | --- | --- |
@@ -338,7 +344,7 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 - **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
 - **Progressão:** pedras e fragmentos maiores a cada nível; no nível 6, um brilho ocre pulsante, uma rachadura no chão que some com o tempo e uma leve tremida de tela.
 
-**Níveis do Laser** (valores iniciais, ajustáveis em `data/weapons/laser.tres`). Onde a Funda é pesada, de terra e física, o Laser é limpo, preciso e elétrico: ele não empurra, queima. Cada ataque é um **disparo curto**: o emissor aparece (0,15 s), carrega (0,15 s), o feixe fica ligado por 0,4 s e desliga (0,15 s). A mira trava no começo da carga (ver "Mira das armas"). O feixe atravessa todos os inimigos na linha e causa o dano em **4 pulsos**, um a cada 0,1 s (o primeiro quando ele sai). O emissor e o feixe **ficam fixos onde o disparo começou**: a Kaya pode continuar andando, e o ponto de partida não a acompanha. **A pausa (recarga) conta depois que o feixe apaga**, então dois feixes nunca se sobrepõem; a Bateria encurta só essa pausa. **Sem recuo** (`knockback` 0). O dano por disparo é baixo de propósito (12 no nível 1, contra 10 da Lança), porque o Laser atravessa todos os inimigos da linha desde o começo.
+**Níveis do Laser** (valores iniciais, ajustáveis em `data/weapons/laser.tres`). Onde a Funda é pesada, de terra e física, o Laser é limpo, preciso e elétrico: ele não empurra, queima. Cada ataque é um **disparo curto**: o emissor aparece (0,15 s), carrega (0,15 s), o feixe fica ligado por 0,4 s e desliga (0,15 s). O alvo (o inimigo mais próximo, ver "Mira das armas") trava no começo da carga. O feixe atravessa todos os inimigos na linha e causa o dano em **4 pulsos**, um a cada 0,1 s (o primeiro quando ele sai). O emissor e o feixe **ficam fixos onde o disparo começou**: a Kaya pode continuar andando, e o ponto de partida não a acompanha. **A pausa (recarga) conta depois que o feixe apaga**, então dois feixes nunca se sobrepõem; a Bateria encurta só essa pausa. **Sem recuo** (`knockback` 0). O dano por disparo é baixo de propósito (12 no nível 1, contra 10 da Lança), porque o Laser atravessa todos os inimigos da linha desde o começo.
 
 | Nível | Dano por pulso (x4) | Pausa (recarga) | Alcance | Espessura |
 | --- | --- | --- | --- | --- |
@@ -369,6 +375,36 @@ O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações 
 - `laser/scanline` (varredura de monitor): o feixe era feito de segmentos que corriam para a ponta alternando o brilho, com chuvisco nas bordas, faixas claras a cada pulso e pulos de 1 px; desligava como uma TV antiga, numa linha branca e depois num ponto.
 
 **Para a Lança de plasma:** ela também dispara um feixe que atravessa a tela, então precisa ir além do Laser no nível 6, senão a fusão parece um passo para trás. Fica para a ficha dela.
+
+**Ataque orbital** (nome provisório; valores iniciais, ajustáveis em `data/weapons/orbital.tres`). A arma de área da Tecnologia, no lugar do Pulso EMP. O Laser é preciso (uma linha certeira no inimigo mais próximo); o Orbital é o caos que vem de cima. Tudo feito por código (pelo teste do quadrado, uma elipse e uma coluna de luz bastam).
+
+- **Alvo:** um inimigo **aleatório visível na tela**. O ponto trava no começo do aviso, e o raio fica **fixo** ali (não segue o inimigo). Sem inimigos na tela, a arma espera. Não usa a mira (ver "Mira das armas").
+- **Área:** um círculo no chão, desenhado como elipse 2:1 por causa da câmera isométrica. Acerta todos os inimigos dentro dela.
+- **Sem recuo** (`knockback` 0), como o Laser: a Tecnologia queima, não empurra.
+- **A pausa (recarga) conta depois que o raio apaga**, como no Laser; a Bateria encurta só a pausa.
+- Paleta da Tecnologia: ciano, magenta e branco. Tudo em blocos do tamanho do pixel do jogo, com desaparecimento em degraus.
+
+| Nível | Dano por pulso (x5) | Pausa (`orbital/strike`) | Pausa (`orbital/torch`) | Raio da área |
+| --- | --- | --- | --- | --- |
+| 1 | 4 | 2,4 s | 1,4 s | 24 px |
+| 2 | 4 | 2,2 s | 1,2 s | 28 px |
+| 3 | 5 | 2,0 s | 1,0 s | 32 px |
+| 4 | 5 | 1,8 s | 0,8 s | 36 px |
+| 5 | 6 | 1,6 s | 0,6 s | 42 px |
+| 6 | 8 | 1,4 s | 0,4 s | 56 px |
+
+**Em teste (dez/2026):** o raio está sendo comparado em dois branches, `orbital/strike` e `orbital/torch`. Quando um for escolhido, esta seção passa a descrever só ele, e o outro vai para uma lista de variações descartadas, como em "Transição de era". As duas dão **o mesmo dano total por disparo** (5 pulsos com o dano da tabela) e têm **o mesmo ritmo** (o raio do maçarico dura 1 s a mais, e a pausa dele é 1 s menor); a diferença é de sensação: um golpe seco contra um derretimento contínuo.
+
+Parte comum:
+
+- **Aviso (0,5 s):** a elipse aparece no chão nas cores da era, com um anel tracejado magenta fechando até o tamanho da área, e uma linha fina de luz acende do alto da tela até o centro.
+- **Progressão:** a área cresce a cada nível e a coluna de luz fica mais grossa. No **nível 6**, a área é bem maior e há uma leve tremida de tela quando o raio bate.
+- **Sons (pontos de disparo):** bip de mira no aviso, um "uuum" descendo, o impacto e um chiado contínuo enquanto o raio está ligado, com limite de quantos tocam ao mesmo tempo.
+
+As duas variações:
+
+- **`orbital/strike` (raio):** uma coluna vertical de luz desce do alto da tela até o chão, com centro branco e bordas ciano. Ao bater, solta um anel de choque no chão e pixels subindo. Fica ligada **1,0 s**, com dano em **5 pulsos**, um a cada 0,2 s, em todos dentro da área. Apagar (0,2 s): a coluna afina de cima para baixo e deixa uma marca de queimado no chão, que esfria (ciano → escuro) e some em degraus em cerca de 1 s. Nível 6: anel de choque duplo.
+- **`orbital/torch` (maçarico):** a analogia para a animação inteira é um **maçarico**. O feixe desce fino e concentrado, com centro branco e bordas ciano, como a chama azul de um maçarico, e fica ligado **2,0 s**, fixo no ponto. No ponto de contato, um cone de chama curto espirra para os lados e uma chuva de faíscas sai em leque, quica no chão e se apaga em degraus. O chão embaixo fica **incandescente**: uma poça branca no centro que esfria para ciano e magenta nas bordas e cresce um pouco enquanto o feixe está ligado. **Zona de dano:** quem estiver na área toma dano a cada 0,4 s enquanto o feixe está ligado (5 pulsos); quem sai para de tomar. Não é uma queimadura que acompanha o inimigo. Apagar: o feixe corta de cima para baixo, as últimas faíscas caem e a marca derretida esfria e some em cerca de 1,5 s. Nível 6: mais faíscas e uma poça incandescente mais larga.
 
 **Fusões** (as duas armas no nível 6; a fusão libera um espaço)
 
@@ -545,7 +581,7 @@ Regra prática: **o código cuida do movimento e do comportamento; o sprite cuid
 | --- | --- | --- |
 | Funda | Código: pedra simples | Código: arco, giro, rastro, estilhaços |
 | Laser | Código: emissor em losango e feixe | Código: montagem do emissor, carga, pulsação, faíscas |
-| Pulso EMP | Código: anel de energia | Código: expansão, faíscas |
+| Ataque orbital | Código: elipse de aviso e coluna de luz | Código: anel tracejado, descida, faíscas, marca no chão |
 | Drone | Sprite: o drone precisa parecer um drone | Código: órbita, disparos |
 | Lança (Kaya) | Animação da Kaya estocando | Código: rastro do golpe |
 | Lança conjurada | Sprite de uma lança de pedra | Código: aparecer, estocar, sumir |
@@ -585,6 +621,15 @@ São quatro fases sem datas fixas, porque o ritmo é livre. Cada uma termina num
 
 O portão mais importante é o primeiro. Se o protótipo com 2 eras não for divertido, mais conteúdo não vai resolver.
 
+**Versões:** o jogo segue o Semantic Versioning, em `0.x.y` até o lançamento, que é a `1.0.0` (regras no CLAUDE.md, "Versões"). A versão que fecha cada fase fica registrada aqui:
+
+| Fase | Versão de saída |
+| --- | --- |
+| Protótipo | (em andamento) |
+| Vertical slice | |
+| Demo e Steam | |
+| Lançamento | 1.0.0 |
+
 ## Banco de ideias
 
 Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no código sem pedido explícito. Cada uma sai daqui quando for escolhida para uma fase.
@@ -593,6 +638,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 
 - **Onda temporal:** ao atravessar o portal, uma onda varre a tela, o chão muda e os inimigos vivos evoluem para a versão da nova era. **No protótipo**, os inimigos tocados pela onda se desfazem em partículas, sem dar XP; a evolução fica para quando houver sprites das versões de cada era (ver "Transição de era").
 - **Visual de fusão:** a arma fundida mistura as duas eras no visual (ex.: lança de pedra com rachaduras de neon).
+- **Lança do céu (candidata a fusão Lança + Ataque orbital):** a Kaya ergue a lança (animação de assinatura da fusão), e um eco da lança, mesclado com o raio orbital, cai do céu e fica fincado no chão; o terreno em volta se ergue em ondas, com área e dano maiores que os do Ataque orbital. Concorre com a Lança de plasma como a fusão da Lança na Tecnologia (ver "Perguntas em aberto"). Em aberto: onde a lança cai (na direção da mira, no maior grupo de inimigos ou aleatório).
 
 **Vertical slice**
 
@@ -601,6 +647,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - **Fusão depende da era:** o mesmo par de armas gera resultados diferentes conforme a era em que a fusão acontece. Como os portais são sorteados, adiar uma fusão vira uma aposta.
 - **O Viajante:** elite raro de outra era; ao ser derrotado, permite pegar um item daquela era antes da hora.
 - **Afinidade do personagem:** armas da era do personagem ganham bônus e aparecem um pouco mais.
+- **Gestos de assinatura reaproveitáveis:** como cada fusão da arma de assinatura pede uma animação do personagem, as animações saem de um conjunto pequeno de gestos (estocar, erguer/invocar, cravar), e cada fusão escolhe um deles e muda só o efeito. Evita multiplicar animações por fusão e por personagem.
 - **Estilo do personagem por era:** a roupa-base continua a da era do personagem, mas ganha detalhes da era em que ele está (ex.: a Kaya na Tecnologia com detalhes neon no manto de pele). Em aberto: o visual **troca** (só a era atual; cerca de 5 versões por personagem) ou **acumula** (um pedaço de cada era visitada, contando o caminho da run; o número de combinações explode). No 2D, cada versão exige todas as animações de novo; é um dos motivos para avaliar o 3D (ver "2D ou 3D").
 
 **Mais tarde**
@@ -615,5 +662,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
+- [ ] Nome do Ataque orbital (o atual é provisório)
+- [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Ataque orbital, ver "Banco de ideias")? Decidir depois de jogar o Ataque orbital sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
 - [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada.
 - [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar ao testar a troca de era.)
