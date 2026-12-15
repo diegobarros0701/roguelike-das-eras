@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_collapse(delta)
 	if player.global_position.distance_to(_portal.global_position) <= _rules().swallow_distance:
-		_swallow()
+		_swallow(false)
 
 
 func _notification(what: int) -> void:
@@ -193,7 +193,8 @@ func _update_deadline(delta: float) -> bool:
 	Events.portal_countdown.emit(_deadline_left)
 	if _deadline_left > 0.0:
 		return false
-	_swallow()
+	# Time's up: the portal takes the player by force from wherever they are.
+	_swallow(true)
 	return true
 
 
@@ -232,7 +233,9 @@ func _random_edge_point() -> Vector2:
 
 ## The portal swallows the player: slow motion, invulnerable, the player is
 ## taken apart into pixels that are pulled into the ring.
-func _swallow() -> void:
+## `forced`: the deadline ran out (the player resists and is dragged over the
+## ground); otherwise they walked in on their own.
+func _swallow(forced: bool) -> void:
 	var rules: PortalRules = _rules()
 	_set_phase(Phase.SWALLOWED)
 	_deadline_left = 0.0
@@ -250,8 +253,9 @@ func _swallow() -> void:
 	_swallow_effect.position = player.global_position.round()
 	world.add_child(_swallow_effect)
 	var ring_center: Vector2 = _portal.global_position + Vector2(0.0, -Portal.RING_HEIGHT)
-	# Turns to the portal and resists when the thread catches them.
-	var reaction: Player.Reaction = player.pull_resist(_portal.global_position - player.global_position)
+	# Taken by force: turns to the portal and resists when the thread catches
+	# them, dragged over the ground.
+	var reaction: Player.Reaction = player.pull_resist(_portal.global_position - player.global_position) if forced else null
 	_swallow_effect.start(texture, top_left, reaction, player.global_position, ring_center, _portal.global_position, rules)
 	_last_ticks = Time.get_ticks_usec()
 	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)

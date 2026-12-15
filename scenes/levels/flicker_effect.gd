@@ -12,9 +12,11 @@ extends Node2D
 ## as it charges. Then (pull()) the thread reels the player into the ring in a
 ## quick zip, leaving a streak of light in their colors; the body keeps its
 ## shape and the thread shortens with it.
-## Reaction (anim): when the thread catches the player they turn to the
-## portal and play their pull-resist animation in a loop where they stand
-## (recolored like the rest), until the pull.
+## Reaction (anim), only when the portal takes the player by force (the
+## deadline ran out; walking in on their own skips it): when the thread
+## catches the player they turn to the portal and play their pull-resist
+## animation in a loop (recolored like the rest) while the thread drags them
+## over the ground, slowly at first and faster and faster, into the ring.
 ## The EraDirector drives it with real time (advance()).
 
 const MIN_ALPHA: float = 0.5
@@ -122,10 +124,20 @@ func pull(progress: float) -> void:
 
 
 func _pull_offset() -> Vector2:
+	var rules: PortalRules = _rules
+	var way: Vector2 = _destination - _feet
+	if _reaction != null:
+		# Dragged over the ground from the catch until inside the ring, at the
+		# end of the pull.
+		var drag_time: float = rules.flicker_time + rules.rupture_time - rules.tether_attach_time
+		var drag: float = clampf((_time - rules.tether_attach_time) / maxf(drag_time, 0.001), 0.0, 1.0)
+		if _pull >= 1.0:
+			drag = 1.0
+		return (way * pow(drag, rules.tether_drag_ease)).round()
 	if _pull < 0.0:
 		return Vector2.ZERO
 	# Speeds up into the ring.
-	return ((_destination - _feet) * pow(_pull, _rules.tether_pull_ease)).round()
+	return (way * pow(_pull, rules.tether_pull_ease)).round()
 
 
 func advance(real_delta: float) -> void:
@@ -135,6 +147,8 @@ func advance(real_delta: float) -> void:
 	while _change_index < _changes.size() and _time >= _changes[_change_index]:
 		_change_index += 1
 	_update_reaction()
+	# Y-sorted where the feet are now.
+	position = _feet + _pull_offset()
 	queue_redraw()
 
 
