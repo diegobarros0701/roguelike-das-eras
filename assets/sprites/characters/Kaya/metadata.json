@@ -28,6 +28,41 @@
           "south-west": "Base/rotations/south-west.png"
         },
         "animations": {
+          "Draw_the_spear_back_slightly_to_wind_up_then_thrus": {
+            "south": [
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_000.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_001.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_002.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_003.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_004.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_005.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_006.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_007.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/south/frame_008.png"
+            ],
+            "north-east": [
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_000.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_001.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_002.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_003.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_004.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_005.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_006.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_007.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north-east/frame_008.png"
+            ],
+            "north": [
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_000.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_001.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_002.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_003.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_004.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_005.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_006.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_007.png",
+              "Base/animations/Draw_the_spear_back_slightly_to_wind_up_then_thrus/north/frame_008.png"
+            ]
+          },
           "Pull_resist": {
             "south-east": [
               "Base/animations/Pull_resist/south-east/frame_000.png",
@@ -300,5 +335,5 @@
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-14T08:54:29.374478"
+  "export_date": "2026-12-15T07:24:12.751783"
 }
