@@ -14,6 +14,8 @@ const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F11
 const DEBUG_NEXT_ERA_KEY: Key = KEY_F9
 ## Debug: opens the portal to the next era at once.
 const DEBUG_OPEN_PORTAL_KEY: Key = KEY_F10
+## Debug: turns the regular enemy spawning off and on (EnemySpawner).
+const DEBUG_SPAWNING_KEY: Key = KEY_F1
 ## Debug: slower / faster game (GameSpeed.DEBUG_STEPS); the keypad keys too.
 const DEBUG_SLOWER_KEYS: Array[Key] = [KEY_MINUS, KEY_KP_SUBTRACT]
 const DEBUG_FASTER_KEYS: Array[Key] = [KEY_EQUAL, KEY_KP_ADD]
@@ -70,6 +72,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_eras.advance()
 		elif key == DEBUG_OPEN_PORTAL_KEY:
 			_eras.open_portal()
+		elif key == DEBUG_SPAWNING_KEY:
+			EnemySpawner.debug_disabled = not EnemySpawner.debug_disabled
+			Events.settings_changed.emit()
 		elif key in DEBUG_SLOWER_KEYS or key in DEBUG_FASTER_KEYS:
 			GameSpeed.step_debug_scale(-1 if key in DEBUG_SLOWER_KEYS else 1)
 			Events.settings_changed.emit()

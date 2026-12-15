@@ -16,6 +16,10 @@ var _interval_scale: float = 1.0
 ## No new packs while on (era transition and the calm after it).
 var _paused: bool = false
 
+## Debug: no new packs while on (testing animations with nothing around).
+## Static, so it survives restarting the run. The debug horde key still works.
+static var debug_disabled: bool = false
+
 
 func _ready() -> void:
 	Events.era_changed.connect(_on_era_changed)
@@ -30,7 +34,7 @@ func _on_era_changed(era: EraData) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if wave == null or manager == null or target == null or _paused:
+	if wave == null or manager == null or target == null or _paused or debug_disabled:
 		return
 	_elapsed += delta
 	_cooldown -= delta

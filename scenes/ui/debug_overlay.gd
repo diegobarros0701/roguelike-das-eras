@@ -1,7 +1,7 @@
 class_name DebugOverlay
 extends CanvasLayer
 ## Debug info in the top-left corner: FPS, enemies, kills, player health,
-## weapon levels, god mode and the options changed by debug keys.
+## weapon levels, god mode, spawning off and the options changed by debug keys.
 ## Only shown in debug builds (running from the editor or a debug export).
 
 var _fps: int = -1
@@ -91,6 +91,8 @@ func _rebuild() -> void:
 		lines.append(tr("DEBUG_WEAPON").format({"name": tr(name_key), "level": _weapons[name_key]}))
 	if _god_mode:
 		lines.append(tr("DEBUG_GOD_MODE"))
+	if EnemySpawner.debug_disabled:
+		lines.append(tr("DEBUG_SPAWNING_OFF"))
 	lines.append(tr("DEBUG_DAMAGE_NUMBERS_ON" if GameSettings.damage_numbers else "DEBUG_DAMAGE_NUMBERS_OFF"))
 	lines.append(tr("DEBUG_GAME_SPEED").format({"speed": GameSpeed.debug_scale()}))
 	lines.append(tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}))
