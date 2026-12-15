@@ -13,11 +13,14 @@ var _elapsed: float = 0.0
 var _cooldown: float = 0.0
 ## Multiplies the interval between packs (lower while the era collapses).
 var _interval_scale: float = 1.0
+## No new packs while on (era transition and the calm after it).
+var _paused: bool = false
 
 
 func _ready() -> void:
 	Events.era_changed.connect(_on_era_changed)
 	Events.collapse_changed.connect(func(scale: float) -> void: _interval_scale = scale)
+	Events.spawning_paused.connect(func(paused: bool) -> void: _paused = paused)
 
 
 func _on_era_changed(era: EraData) -> void:
@@ -27,7 +30,7 @@ func _on_era_changed(era: EraData) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if wave == null or manager == null or target == null:
+	if wave == null or manager == null or target == null or _paused:
 		return
 	_elapsed += delta
 	_cooldown -= delta

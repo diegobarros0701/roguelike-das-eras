@@ -2,6 +2,20 @@
 
 [ext_resource type="Script" uid="uid://ccj5ylfq1nw6t" path="res://scripts/data/era_data.gd" id="1_era"]
 [ext_resource type="Resource" uid="uid://d15bvjfxji6g7" path="res://data/waves/stone_wolves.tres" id="2_wave"]
+[ext_resource type="Script" uid="uid://dse4wt0njs5ly" path="res://scripts/data/particle_burst.gd" id="3_burst"]
+
+[sub_resource type="Resource" id="Resource_wave"]
+script = ExtResource("3_burst")
+count_min = 3
+count_max = 5
+size_by_level = PackedInt32Array(2)
+colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.6, 0.52, 0.4, 1, 0.82, 0.76, 0.62, 1, 0.45, 0.38, 0.3, 1)
+speed = Vector2(20, 60)
+jitter = 4.0
+lift = Vector2(10, 40)
+lifetime = Vector2(0.35, 0.6)
+gravity = 120.0
+drag = 1.5
 
 [resource]
 script = ExtResource("1_era")
@@ -10,4 +24,6 @@ name_key = &"ERA_STONE_NAME"
 ground_color_a = Color(0.2902, 0.3529, 0.2275, 1)
 ground_color_b = Color(0.3216, 0.3882, 0.2471, 1)
 wave = ExtResource("2_wave")
+hud_accent = Color(0.88, 0.66, 0.34, 1)
+wave_particles = SubResource("Resource_wave")
 portal_colors = PackedColorArray(0.78, 0.6, 0.32, 1, 0.55, 0.42, 0.28, 1, 0.9, 0.82, 0.62, 1)

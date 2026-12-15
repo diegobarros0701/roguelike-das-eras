@@ -63,6 +63,7 @@ func facts() -> Dictionary[String, String]:
 		"hurt_invulnerability": str(character.hurt_invulnerability),
 		"portal_minutes": str(snappedf(_portal_rules().open_after / 60.0, 0.1)),
 		"portal_deadline": str(roundi(_portal_rules().deadline)),
+		"calm_seconds": str(roundi(_portal_rules().calm_time)),
 	}
 
 

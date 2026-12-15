@@ -5,7 +5,9 @@ extends Node2D
 ## the ground showing the protection zone (enemies can't enter it).
 ##
 ## It only draws: the EraDirector decides when it opens, checks when the
-## player touches it and runs the deadline.
+## player touches it and runs the deadline. The director also sets `pull`
+## (the swirl speeds up while the portal drags or swallows the player) and
+## `closing` (the ring collapses onto its center when it closes over them).
 
 ## Half size of the ring (px): narrower than tall, standing on the ground.
 const RING_HALF_SIZE: Vector2 = Vector2(16.0, 26.0)
@@ -34,8 +36,16 @@ var colors: PackedColorArray = PackedColorArray([Color.WHITE])
 var protection_radius: float = 64.0
 ## Node drawn under the characters, where the zone circle goes (may be null).
 var ground_layer: Node2D
+## 1 = normal; higher spins the ring and the motes faster.
+var pull: float = 1.0
+## 0 = normal size; 0.35 = 35% bigger (it swells when it swallows the player).
+var swell: float = 0.0
+## 0 = open; 1 = collapsed to a point (the zone stays until the portal is freed).
+var closing: float = 0.0
 
 var _age: float = 0.0
+## Turns of the color pattern so far (accumulated, so changing `pull` never jumps).
+var _spin: float = 0.0
 var _mote_angle: PackedFloat32Array = PackedFloat32Array()
 var _mote_age: PackedFloat32Array = PackedFloat32Array()
 var _zone: ZoneRing
@@ -92,8 +102,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	_spin += delta * SPIN_SPEED * pull
 	for i: int in MOTE_COUNT:
-		_mote_age[i] += delta
+		_mote_age[i] += delta * pull
 		if _mote_age[i] >= MOTE_LIFETIME:
 			_mote_age[i] -= MOTE_LIFETIME
 			_mote_angle[i] = randf() * TAU
@@ -101,7 +112,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var grow: float = clampf(_age / OPEN_TIME, 0.0, 1.0)
+	var grow: float = clampf(_age / OPEN_TIME, 0.0, 1.0) * (1.0 - closing) * (1.0 + swell)
+	if grow <= 0.0:
+		return
 	var center: Vector2 = Vector2(0.0, -RING_HEIGHT)
 	var half: Vector2 = RING_HALF_SIZE * grow
 
@@ -132,7 +145,7 @@ func _draw() -> void:
 		draw_rect(Rect2(point.floor(), Vector2.ONE), mote_color)
 
 	# The ring: colors run around it, so it reads as spinning.
-	var spin: float = _age * SPIN_SPEED
+	var spin: float = _spin
 	for i: int in RING_POINTS:
 		var angle: float = TAU * i / RING_POINTS
 		var point: Vector2 = center + Vector2(cos(angle) * half.x, sin(angle) * half.y)

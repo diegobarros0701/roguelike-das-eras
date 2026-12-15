@@ -34,11 +34,9 @@ var _invulnerable_time: float = 0.0
 var _hurt_age: float = INF
 ## Level of each owned passive.
 var _passive_levels: Dictionary[PassiveData, int] = {}
-## While pulled (by the portal), the player moves toward this point on its own,
-## ignores input and takes no damage.
-var _pulled: bool = false
-var _pull_target: Vector2 = Vector2.ZERO
-var _pull_speed: float = 0.0
+## During the era transition the EraDirector places and poses the player:
+## no input, no damage, no attacks.
+var _in_transition: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _weapons: Node2D = $Weapons
@@ -60,14 +58,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
 
+	if _in_transition:
+		velocity = Vector2.ZERO
+		return
+
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	velocity = input * move_speed()
-	if _pulled:
-		var to_target: Vector2 = _pull_target - global_position
-		var distance: float = to_target.length()
-		input = to_target / distance if distance > 0.5 else Vector2.ZERO
-		# Never overshoot the target in one tick.
-		velocity = input * minf(_pull_speed, distance / maxf(delta, 0.0001))
 	move_and_slide()
 
 	if input.is_zero_approx():
@@ -83,20 +79,54 @@ func _unhandled_input(event: InputEvent) -> void:
 		auto_aim = not auto_aim
 
 
-## Moves the player toward `target` at `speed`, ignoring input and damage,
-## until stop_pull() is called.
-func pull_toward(target: Vector2, speed: float) -> void:
-	_pulled = true
-	_pull_target = target
-	_pull_speed = speed
+## The portal swallows the player: the player stops, can't be hurt and
+## vanishes (a SwallowEffect takes their current frame apart and draws it
+## being swallowed). The EraDirector brings them back with reappear().
+func begin_suck() -> void:
+	_in_transition = true
+	velocity = Vector2.ZERO
+	_sprite.pause()
+	_sprite.visible = false
+	# Weapon effects (e.g. the spear's thrust) would linger in slow motion.
+	_weapons.hide()
 
 
-func stop_pull() -> void:
-	_pulled = false
+## The frame the player is showing now (what the swallow takes apart).
+func current_frame_texture() -> Texture2D:
+	return _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
 
 
-func is_pulled() -> bool:
-	return _pulled
+## Where the top-left corner of the current frame is drawn, in world space.
+func current_frame_top_left() -> Vector2:
+	return global_position + _sprite.position + _sprite.offset
+
+
+## Back at `at`, standing, after the portal closed over the player (still in
+## the transition: no control until finish_transition()).
+func reappear(at: Vector2) -> void:
+	global_position = at
+	reset_physics_interpolation()
+	_sprite.position = Vector2.ZERO
+	_sprite.rotation = 0.0
+	_sprite.scale = Vector2.ONE
+	_sprite.visible = true
+	_weapons.show()
+	_play(data.idle_animation, data.idle_fps)
+	_sprite.play()
+
+
+## Gives back control, damage and attacks at the end of the transition.
+func finish_transition() -> void:
+	_in_transition = false
+
+
+func is_in_transition() -> bool:
+	return _in_transition
+
+
+## Weapons only attack while this is true.
+func can_attack() -> bool:
+	return is_alive() and not _in_transition
 
 
 func is_alive() -> bool:
@@ -212,7 +242,7 @@ func debug_level_up_weapons() -> void:
 ## Applies damage unless the player is invulnerable (just hit, god mode or
 ## dead). Returns whether the hit landed.
 func take_damage(amount: int) -> bool:
-	if not is_alive() or god_mode or _pulled or _invulnerable_time > 0.0:
+	if not is_alive() or god_mode or _in_transition or _invulnerable_time > 0.0:
 		return false
 	health = maxi(health - amount, 0)
 	_invulnerable_time = data.hurt_invulnerability

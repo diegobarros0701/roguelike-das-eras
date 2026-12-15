@@ -5,7 +5,9 @@ extends Node2D
 ## endless, the node follows the target (the player) in steps of one pattern
 ## period, so the jump is invisible and nothing is ever redrawn.
 ## Will be replaced by a TileMapLayer once there are real tiles.
-## The colors come from the current era (Events.era_changed).
+## The colors come from the current era (Events.era_changed). During the
+## temporal wave the new floor shows only inside the wave's circle, over the
+## old one, until the wave covers the screen.
 
 @export var target: Node2D
 ## Size of one diamond in pixels (2:1).
@@ -18,7 +20,15 @@ extends Node2D
 @export var line_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
+## Points of the circle that reveals the new floor during the wave.
+const REVEAL_POINTS: int = 96
+
 var _pattern: ImageTexture
+## The previous era's floor, drawn outside the wave (null when no wave runs).
+var _old_pattern: ImageTexture
+var _wave_running: bool = false
+var _wave_center: Vector2 = Vector2.ZERO
+var _wave_radius: float = 0.0
 
 
 func _ready() -> void:
@@ -30,13 +40,30 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_pattern = _build_pattern()
 	Events.era_changed.connect(_on_era_changed)
+	Events.temporal_wave.connect(_on_temporal_wave)
+	Events.temporal_wave_finished.connect(_on_temporal_wave_finished)
 
 
 func _on_era_changed(era: EraData) -> void:
+	if _wave_running and _old_pattern == null:
+		_old_pattern = _pattern
 	color_a = era.ground_color_a
 	color_b = era.ground_color_b
 	line_color = era.ground_line_color
 	_pattern = _build_pattern()
+	queue_redraw()
+
+
+func _on_temporal_wave(center: Vector2, radius: float) -> void:
+	_wave_running = true
+	_wave_center = center
+	_wave_radius = radius
+	queue_redraw()
+
+
+func _on_temporal_wave_finished() -> void:
+	_wave_running = false
+	_old_pattern = null
 	queue_redraw()
 
 
@@ -51,7 +78,23 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	# Starts at a tile corner so the repeated texture lines up with tile_to_world().
 	var extent: Vector2 = Vector2(tile_size) * radius_tiles
-	draw_texture_rect(_pattern, Rect2(-extent, extent * 2.0), true)
+	if _old_pattern == null:
+		draw_texture_rect(_pattern, Rect2(-extent, extent * 2.0), true)
+		return
+	draw_texture_rect(_old_pattern, Rect2(-extent, extent * 2.0), true)
+	if _wave_radius < 1.0:
+		return
+	# The new floor inside the wave: a textured circle whose UVs continue the
+	# same repeated pattern (UV 0 at the rect's corner, one unit per period).
+	var center: Vector2 = _wave_center - position
+	var points: PackedVector2Array = PackedVector2Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var texture_size: Vector2 = Vector2(tile_size)
+	for i: int in REVEAL_POINTS:
+		var point: Vector2 = center + Vector2.from_angle(TAU * i / REVEAL_POINTS) * _wave_radius
+		points.append(point)
+		uvs.append((point + extent) / texture_size)
+	draw_colored_polygon(points, Color.WHITE, uvs, _pattern)
 
 
 ## One period of the checkerboard: a diamond of color_b in the middle and

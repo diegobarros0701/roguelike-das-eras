@@ -11,11 +11,19 @@ extends RefCounted
 ##   active. Screens marked "Always" keep working; the game stops.
 ##
 ## Static like GameSettings: call reset() when a run starts.
+##
+## Debug (testing animations): `debug_scale` multiplies everything, the
+## requests above and the parts of the game that count real time (the era
+## transition, the HUD title, hit stops). It survives restarts.
+
+## Debug speeds the +/- keys step through.
+const DEBUG_STEPS: Array[float] = [0.1, 0.25, 0.5, 1.0, 2.0]
 
 static var _speeds: Dictionary[StringName, float] = {}
 static var _pauses: Dictionary[StringName, bool] = {}
 ## Bumped on every freeze() of a name, so an older timer doesn't end a newer one.
 static var _freeze_generation: Dictionary[StringName, int] = {}
+static var _debug_scale: float = 1.0
 
 
 ## Clears every request (new run or restart).
@@ -46,7 +54,7 @@ static func freeze(id: StringName, duration: float) -> void:
 	if tree == null:
 		return
 	# Process always, ignore time scale: it must end even while frozen.
-	var timer: SceneTreeTimer = tree.create_timer(duration, true, false, true)
+	var timer: SceneTreeTimer = tree.create_timer(duration / _debug_scale, true, false, true)
 	timer.timeout.connect(func() -> void:
 		if _freeze_generation.get(id, 0) == generation:
 			release(id))
@@ -66,6 +74,10 @@ static func is_paused() -> bool:
 	return not _pauses.is_empty()
 
 
+static func is_paused_by(id: StringName) -> bool:
+	return _pauses.has(id)
+
+
 ## Current speed from the speed requests (1 when there are none).
 static func speed() -> float:
 	var lowest: float = 1.0
@@ -74,8 +86,28 @@ static func speed() -> float:
 	return lowest
 
 
+## Debug speed multiplier (1 = normal).
+static func debug_scale() -> float:
+	return _debug_scale
+
+
+## Debug: next (`direction` 1) or previous (-1) speed in DEBUG_STEPS.
+static func step_debug_scale(direction: int) -> void:
+	var index: int = DEBUG_STEPS.find(_debug_scale)
+	if index < 0:
+		index = DEBUG_STEPS.find(1.0)
+	_debug_scale = DEBUG_STEPS[clampi(index + direction, 0, DEBUG_STEPS.size() - 1)]
+	_apply()
+
+
+## Scales a real-time delta by the debug speed. Use it wherever the game
+## counts real time instead of game time.
+static func real_delta(seconds: float) -> float:
+	return seconds * _debug_scale
+
+
 static func _apply() -> void:
-	Engine.time_scale = speed()
+	Engine.time_scale = speed() * _debug_scale
 	var tree: SceneTree = _tree()
 	if tree != null:
 		tree.paused = is_paused()

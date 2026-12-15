@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://gyq6laqdi1hx" path="res://scenes/levels/era_director.gd" id="20_eras"]
 [ext_resource type="Resource" path="res://data/run.tres" id="21_run"]
 [ext_resource type="PackedScene" path="res://scenes/levels/portal.tscn" id="22_portal"]
+[ext_resource type="PackedScene" path="res://scenes/levels/temporal_wave_view.tscn" id="23_wave"]
 
 [node name="Main" type="Node2D" unique_id=706914065]
 script = ExtResource("1_main")
@@ -55,6 +56,8 @@ ground_layer = NodePath("../GroundEffects")
 [node name="Effects" type="Node2D" parent="." unique_id=703475180 node_paths=PackedStringArray("ground_layer")]
 script = ExtResource("16_effects")
 ground_layer = NodePath("../GroundEffects")
+
+[node name="TemporalWave" parent="." unique_id=2008912045 instance=ExtResource("23_wave")]
 
 [node name="EnemySpawner" type="Node" parent="." unique_id=252524505 node_paths=PackedStringArray("manager", "target")]
 script = ExtResource("7_spawner")

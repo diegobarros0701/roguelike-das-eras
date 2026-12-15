@@ -5,17 +5,30 @@ extends Node
 ## enemy spawner and the level up listen to that signal, so none of them needs
 ## to know about the others.
 ##
-## Leaving an era (rules in RunData.portal, the same for every era): after
-## `open_after` seconds a portal to the next era opens
-## near the player, with a protection zone enemies can't enter. A deadline
-## starts: while it runs the era collapses (more packs, cracks and tremors near
-## the screen edges); when it ends the portal pulls the player in. Touching the
-## portal switches the era (a "dry" switch for now; the transition effects
-## come next).
+## Leaving an era (rules in RunData.portal, the same for every era):
+## 1. After `open_after` seconds a portal to the next era opens near the
+##    player, with a protection zone enemies can't enter. A deadline starts:
+##    while it runs the era collapses (more packs, cracks and tremors near the
+##    screen edges).
+## 2. When the player walks close enough to the portal, or wherever the
+##    player is when the deadline ends, the portal swallows them: the game
+##    slows down and the player is spaghettified into the
+##    ring in one continuous motion (SwallowEffect).
+## 3. Rupture: the swollen portal settles and closes in a flash.
+## 4. Temporal wave: a ring grows from the player until it covers the screen;
+##    inside it the floor is the new era's and enemies dissolve without XP.
+## 5. Arrival: normal speed, the era's title and HUD color, then a calm with
+##    no new enemies.
+## The transition phases count real time, so the slow motion doesn't stretch
+## them.
 
 const GROUP: StringName = &"era_director"
-## The player goes through the portal when this close to its feet (px).
-const ENTER_DISTANCE: float = 10.0
+## Name of the transition's slow motion request in GameSpeed.
+const SLOW_MOTION_ID: StringName = &"era_transition"
+## Longest real time counted in one frame (after a pause, a level up...).
+const MAX_FRAME_TIME: float = 0.1
+
+enum Phase { NONE, SWALLOWED, RUPTURE, WAVE, ARRIVAL, CALM }
 
 @export var run: RunData
 @export var player: Player
@@ -36,28 +49,80 @@ var _deadline_left: float = 0.0
 var _crack_cooldown: float = 0.0
 var _effects: PixelEffects
 
+var _phase: Phase = Phase.NONE
+## Real seconds spent in the current phase.
+var _phase_time: float = 0.0
+var _last_ticks: int = 0
+var _wave_center: Vector2 = Vector2.ZERO
+var _wave_radius_end: float = 0.0
+var _wave_emit_cooldown: float = 0.0
+## The era being left, for the dust on the wave front.
+var _previous_era: EraData
+var _swallow_effect: SwallowEffect
+
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
+	_last_ticks = Time.get_ticks_usec()
 	# Deferred so every listener is ready when the first era is announced.
-	_enter_era.call_deferred(0)
+	_start_run.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
-	if era == null:
+	if era == null or player == null:
 		return
 	time_in_era += delta
+	if _phase != Phase.NONE and _phase != Phase.CALM:
+		return
 	if _portal == null:
-		if has_next_era() and time_in_era >= _rules().open_after:
+		if _phase == Phase.NONE and has_next_era() and time_in_era >= _rules().open_after:
 			open_portal()
 		return
-	if player == null or not player.is_alive():
+	if not player.is_alive():
 		return
-	_update_deadline(delta)
+	if _update_deadline(delta):
+		return
 	_update_collapse(delta)
-	if player.global_position.distance_to(_portal.global_position) <= ENTER_DISTANCE:
-		_go_through_portal()
+	if player.global_position.distance_to(_portal.global_position) <= _rules().swallow_distance:
+		_swallow()
+
+
+func _notification(what: int) -> void:
+	# Time spent paused (level up, debug pause) doesn't advance the transition.
+	if what == NOTIFICATION_UNPAUSED:
+		_last_ticks = Time.get_ticks_usec()
+
+
+## The transition runs in real time (see _real_delta), frame by frame.
+func _process(_delta: float) -> void:
+	var real_delta: float = _real_delta()
+	if _phase == Phase.NONE:
+		return
+	_phase_time += real_delta
+	var rules: PortalRules = _rules()
+	match _phase:
+		Phase.SWALLOWED:
+			_update_swallow(real_delta)
+		Phase.RUPTURE:
+			# First half: the swollen ring settles; second half: it closes.
+			var progress: float = clampf(_phase_time / maxf(rules.rupture_time, 0.001), 0.0, 1.0)
+			var settle: float = clampf(progress * 2.0, 0.0, 1.0)
+			_portal.swell = rules.portal_swell * (1.0 - settle) * (1.0 - settle)
+			var close: float = clampf(progress * 2.0 - 1.0, 0.0, 1.0)
+			_portal.closing = close * close
+			if progress >= 1.0:
+				_start_wave()
+		Phase.WAVE:
+			_update_wave(real_delta)
+		Phase.ARRIVAL:
+			if _phase_time >= rules.arrival_time:
+				player.finish_transition()
+				_set_phase(Phase.CALM)
+		Phase.CALM:
+			if _phase_time >= rules.calm_time:
+				Events.spawning_paused.emit(false)
+				_set_phase(Phase.NONE)
 
 
 ## True when the run has an era after the current one.
@@ -65,9 +130,14 @@ func has_next_era() -> bool:
 	return run != null and _era_index + 1 < run.eras.size()
 
 
+## True from the moment the portal swallows the player until the arrival.
+func is_transitioning() -> bool:
+	return _phase == Phase.SWALLOWED or _phase == Phase.RUPTURE or _phase == Phase.WAVE or _phase == Phase.ARRIVAL
+
+
 ## Opens the portal to the next era near the player (also the debug key).
 func open_portal() -> void:
-	if _portal != null or not has_next_era() or player == null:
+	if _portal != null or not has_next_era() or player == null or is_transitioning():
 		return
 	var destination: EraData = run.eras[_era_index + 1]
 	var angle: float = randf() * TAU
@@ -86,20 +156,36 @@ func open_portal() -> void:
 	Events.collapse_changed.emit(rules.spawn_interval_scale)
 
 
-## Moves on to the next era of the run, if there is one.
+## Debug: switches to the next era at once, without portal or effects.
 func advance() -> void:
-	if has_next_era():
-		_close_portal()
-		_enter_era(_era_index + 1)
-
-
-func _update_deadline(delta: float) -> void:
-	if _deadline_left <= 0.0:
+	if not has_next_era() or is_transitioning():
 		return
+	_remove_portal()
+	_free_swallow_effect()
+	_set_phase(Phase.NONE)
+	Events.spawning_paused.emit(false)
+	_enter_era(_era_index + 1)
+	Events.era_arrived.emit(era, true)
+
+
+func _start_run() -> void:
+	_enter_era(0)
+	Events.era_arrived.emit(era, false)
+
+
+# --- Portal open: deadline, collapse, drag ---
+
+## Counts the deadline down; when it runs out the portal swallows the player
+## from wherever they are. Returns true then.
+func _update_deadline(delta: float) -> bool:
+	if _deadline_left <= 0.0:
+		return false
 	_deadline_left = maxf(_deadline_left - delta, 0.0)
 	Events.portal_countdown.emit(_deadline_left)
-	if _deadline_left <= 0.0:
-		player.pull_toward(_portal.global_position, _rules().pull_speed)
+	if _deadline_left > 0.0:
+		return false
+	_swallow()
+	return true
 
 
 ## Cracks and tremors near the screen edges, more often as time runs out.
@@ -133,12 +219,114 @@ func _random_edge_point() -> Vector2:
 	return (player.global_position + point).round()
 
 
-func _go_through_portal() -> void:
-	player.stop_pull()
-	advance()
+# --- Transition ---
+
+## The portal swallows the player: slow motion, invulnerable, the player is
+## taken apart into pixels that are pulled into the ring.
+func _swallow() -> void:
+	var rules: PortalRules = _rules()
+	_set_phase(Phase.SWALLOWED)
+	_deadline_left = 0.0
+	# Negative: the countdown is over (the HUD hides it).
+	Events.portal_countdown.emit(-1.0)
+	Events.collapse_changed.emit(1.0)
+	Events.spawning_paused.emit(true)
+	var ring_center: Vector2 = _portal.global_position + Vector2(0.0, -Portal.RING_HEIGHT)
+	# How fast the player was already going toward the mouth, as seen on screen
+	# (before the slow motion), so the swallow goes on without a jolt.
+	var toward: Vector2 = (ring_center - player.global_position).normalized()
+	var speed: float = maxf(player.velocity.dot(toward), 0.0) * GameSpeed.speed()
+	GameSpeed.request(SLOW_MOTION_ID, rules.slow_motion_scale)
+	var texture: Texture2D = player.current_frame_texture()
+	var top_left: Vector2 = player.current_frame_top_left()
+	player.begin_suck()
+	_swallow_effect = SwallowEffect.new()
+	# In the y-sorted world just in front of the portal, so the body is drawn
+	# over the ring from every side (from behind, the ring would hide it).
+	_swallow_effect.position = _portal.global_position.round() + Vector2(0.0, 1.0)
+	world.add_child(_swallow_effect)
+	_swallow_effect.start(texture, top_left, ring_center, speed, rules)
+	_last_ticks = Time.get_ticks_usec()
+	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)
 
 
-func _close_portal() -> void:
+func _update_swallow(real_delta: float) -> void:
+	var rules: PortalRules = _rules()
+	if _swallow_effect != null:
+		_swallow_effect.advance(real_delta)
+	var progress: float = clampf(_phase_time / maxf(rules.swallow_time, 0.001), 0.0, 1.0)
+	_portal.pull = lerpf(1.0, 5.0, progress)
+	# Ends when the back tip goes in; the rupture starts with the snap (the
+	# ring pops swollen, then settles and closes).
+	if progress >= 1.0:
+		_free_swallow_effect()
+		_start_rupture()
+
+
+func _free_swallow_effect() -> void:
+	if _swallow_effect != null:
+		_swallow_effect.queue_free()
+		_swallow_effect = null
+
+
+## The swollen portal settles and closes behind a flash.
+func _start_rupture() -> void:
+	var rules: PortalRules = _rules()
+	_set_phase(Phase.RUPTURE)
+	Events.screen_flash.emit(rules.flash_color, rules.rupture_time)
+	Events.screen_shake.emit(0.6)
+	Events.sound_requested.emit(&"portal_rupture", _portal.global_position)
+
+
+## The player is back where the portal was, and the temporal wave starts there.
+func _start_wave() -> void:
+	var rules: PortalRules = _rules()
+	_wave_center = _portal.global_position
+	_remove_portal()
+	player.reappear(_wave_center)
+	_set_phase(Phase.WAVE)
+	_wave_emit_cooldown = 0.0
+	# The wave must reach the farthest visible corner. The camera is centered
+	# near the player, so half the view's diagonal plus a margin covers it.
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_wave_radius_end = view.length() * 0.5 + rules.wave_margin
+	_previous_era = era
+	# The floor needs to know the wave started before the era changes.
+	Events.temporal_wave.emit(_wave_center, 0.0)
+	_enter_era(_era_index + 1)
+	Events.sound_requested.emit(&"temporal_wave", _wave_center)
+
+
+func _update_wave(real_delta: float) -> void:
+	var rules: PortalRules = _rules()
+	var progress: float = clampf(_phase_time / maxf(rules.wave_time, 0.001), 0.0, 1.0)
+	# Fast at first, slowing down as it reaches the edges.
+	var eased: float = 1.0 - (1.0 - progress) * (1.0 - progress)
+	var radius: float = _wave_radius_end * eased
+	Events.temporal_wave.emit(_wave_center, radius)
+	_emit_wave_front(radius, real_delta)
+	if progress >= 1.0:
+		Events.temporal_wave_finished.emit()
+		GameSpeed.release(SLOW_MOTION_ID)
+		_set_phase(Phase.ARRIVAL)
+		Events.era_arrived.emit(era, true)
+
+
+## Old era dust and new era sparks fly off the wave front.
+func _emit_wave_front(radius: float, real_delta: float) -> void:
+	var rules: PortalRules = _rules()
+	_wave_emit_cooldown -= real_delta
+	if _effects == null or _wave_emit_cooldown > 0.0 or radius < 4.0:
+		return
+	_wave_emit_cooldown = rules.wave_front_interval
+	for i: int in rules.wave_front_points:
+		var out: Vector2 = Vector2.from_angle(randf() * TAU)
+		var at: Vector2 = (_wave_center + out * radius).round()
+		var burst: ParticleBurst = era.wave_particles if i % 2 == 0 or _previous_era == null else _previous_era.wave_particles
+		_effects.emit(burst, at, 4.0, 1, out)
+
+
+func _remove_portal() -> void:
 	if _portal == null:
 		return
 	_portal.queue_free()
@@ -146,8 +334,19 @@ func _close_portal() -> void:
 	_deadline_left = 0.0
 	Events.portal_closed.emit()
 	Events.collapse_changed.emit(1.0)
-	if player != null:
-		player.stop_pull()
+
+
+func _set_phase(phase: Phase) -> void:
+	_phase = phase
+	_phase_time = 0.0
+
+
+## Real seconds since the last frame (not scaled by the slow motion).
+func _real_delta() -> float:
+	var now: int = Time.get_ticks_usec()
+	var elapsed: float = (now - _last_ticks) / 1_000_000.0
+	_last_ticks = now
+	return GameSpeed.real_delta(minf(elapsed, MAX_FRAME_TIME))
 
 
 ## Rules of the portal (defaults when the run has none, so it still works).

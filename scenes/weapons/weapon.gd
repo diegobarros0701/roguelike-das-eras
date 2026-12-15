@@ -64,7 +64,7 @@ func level_up() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if enemies == null or not player.is_alive():
+	if enemies == null or not player.can_attack():
 		return
 	_cooldown_left -= delta
 	if _cooldown_left > 0.0:

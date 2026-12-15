@@ -35,8 +35,27 @@ signal era_changed(era: EraData)
 signal portal_opened(at: Vector2, protection_radius: float)
 ## The portal closed (the player went through it).
 signal portal_closed
-## Seconds left before the portal pulls the player in (sent while it is open).
+## Seconds left before the portal pulls the player in (sent while it is open;
+## negative when the countdown is over).
 signal portal_countdown(seconds_left: float)
+## The run finished arriving in `era` (end of the transition, or the start of
+## the run): the HUD takes the era's accent color and, when `announce` is on,
+## shows the era's title. Also the hook for switching the music.
+signal era_arrived(era: EraData, announce: bool)
+## The temporal wave grew to `radius` around `center`: the new era's floor
+## shows inside it and the enemies it touches dissolve.
+signal temporal_wave(center: Vector2, radius: float)
+## The temporal wave covered the screen; enemies it didn't reach (off screen)
+## are removed.
+signal temporal_wave_finished
+## While on, no new enemies spawn (the transition and the calm after it).
+signal spawning_paused(paused: bool)
+## Full-screen flash that fades out in steps over `duration` real seconds.
+signal screen_flash(color: Color, duration: float)
+## Asks for a sound by id (e.g. &"portal_swallow"). Nothing plays them yet:
+## the audio player that listens here will come with the sound files, with a
+## limit on how many play at once.
+signal sound_requested(id: StringName, at: Vector2)
 ## The current era is collapsing: packs come `spawn_interval_scale` times as
 ## often apart (1 = normal, e.g. 0.5 = twice as many packs).
 signal collapse_changed(spawn_interval_scale: float)

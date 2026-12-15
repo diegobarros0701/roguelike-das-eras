@@ -123,6 +123,18 @@ func die(direction: Vector2) -> void:
 	set_process(true)
 
 
+## Comes apart in particles at once (temporal wave): its own death burst plus
+## `extra` (the new era's particles), then hides. No death animation.
+func dissolve(extra: ParticleBurst) -> void:
+	if effects != null:
+		var height: float = 10.0
+		if _data.death_effect != null:
+			height = _data.death_effect.burst_height
+			effects.emit(_data.death_effect.burst, position, height, 1)
+		effects.emit(extra, position, height, 1)
+	deactivate()
+
+
 ## Turns the sprite to a direction, keeping the current point of the run cycle.
 func set_facing(direction: StringName) -> void:
 	if direction == _facing or _dying:

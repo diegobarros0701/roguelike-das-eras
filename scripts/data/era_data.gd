@@ -24,6 +24,16 @@ extends Resource
 ## How the era's enemies spawn.
 @export var wave: WaveData
 
+@export_group("HUD")
+## Accent color of the HUD in this era (XP bar, era title).
+@export var hud_accent: Color = Color(0.37, 0.78, 0.95)
+
+@export_group("Temporal wave look")
+## This era's material in the temporal wave: when leaving it, these particles
+## fly off the wave front (e.g. stone dust); when arriving, they mix in too
+## (e.g. neon sparks) and burst from the enemies the wave dissolves.
+@export var wave_particles: ParticleBurst
+
 @export_group("Collapse look")
 ## Color of the cracks while this era collapses (the portal is open).
 @export var collapse_crack_color: Color = Color(0.16, 0.11, 0.07, 0.9)

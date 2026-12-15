@@ -92,6 +92,7 @@ func _rebuild() -> void:
 	if _god_mode:
 		lines.append(tr("DEBUG_GOD_MODE"))
 	lines.append(tr("DEBUG_DAMAGE_NUMBERS_ON" if GameSettings.damage_numbers else "DEBUG_DAMAGE_NUMBERS_OFF"))
+	lines.append(tr("DEBUG_GAME_SPEED").format({"speed": GameSpeed.debug_scale()}))
 	lines.append(tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}))
 	if _era_name_key != &"":
 		lines.append(tr("DEBUG_ERA").format({"name": tr(_era_name_key)}))

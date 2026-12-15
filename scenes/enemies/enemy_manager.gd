@@ -59,6 +59,8 @@ var _tick: int = 0
 ## Zone enemies can't enter (the portal's protection); radius 0 = none.
 var _repel_center: Vector2 = Vector2.ZERO
 var _repel_radius: float = 0.0
+## Extra particles of enemies dissolved by the temporal wave: the new era's.
+var _wave_burst: ParticleBurst
 ## Speed (px/s) at which enemies already inside the zone are pushed out.
 @export var repel_push_speed: float = 240.0
 
@@ -74,8 +76,27 @@ func _ready() -> void:
 	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
 	Events.portal_opened.connect(set_repel_zone)
 	Events.portal_closed.connect(set_repel_zone.bind(Vector2.ZERO, 0.0))
+	Events.era_changed.connect(func(era: EraData) -> void: _wave_burst = era.wave_particles)
+	Events.temporal_wave.connect(_on_temporal_wave)
+	Events.temporal_wave_finished.connect(_on_temporal_wave_finished)
 	if feedback == null:
 		push_error("EnemyManager has no CombatFeedback")
+
+
+## Enemies the wave reached dissolve (backwards: removal moves the last
+## enemy into the freed slot).
+func _on_temporal_wave(center: Vector2, radius: float) -> void:
+	var reach_squared: float = radius * radius
+	for i: int in range(count - 1, -1, -1):
+		if _positions[i].distance_squared_to(center) <= reach_squared:
+			dissolve(i)
+
+
+## The wave covered the screen: the enemies it didn't reach are off screen,
+## so they just disappear.
+func _on_temporal_wave_finished() -> void:
+	for i: int in range(count - 1, -1, -1):
+		despawn(i)
 
 
 ## Enemies can't enter the circle; those already inside are pushed out.
@@ -107,6 +128,15 @@ func spawn(data: EnemyData, at: Vector2) -> void:
 func despawn(index: int) -> void:
 	var visual: Enemy = _visuals[index]
 	visual.deactivate()
+	_pool.append(visual)
+	_remove(index)
+
+
+## Third way to remove an enemy (besides kill and despawn): it comes apart in
+## particles at once, without dropping XP (the temporal wave).
+func dissolve(index: int) -> void:
+	var visual: Enemy = _visuals[index]
+	visual.dissolve(_wave_burst)
 	_pool.append(visual)
 	_remove(index)
 
@@ -240,10 +270,11 @@ func apply_damage(indices: PackedInt32Array, amount: float, direction: Vector2 =
 
 func _physics_process(delta: float) -> void:
 	_tick += 1
+	# Rebuilt even with no enemies, so queries never see removed ones.
+	_grid.rebuild(_positions, count)
 	if count == 0 or target == null or not target.is_alive():
 		return
 
-	_grid.rebuild(_positions, count)
 	var target_position: Vector2 = target.global_position
 	var target_radius: float = target.data.body_radius
 	var contact_damage: int = 0

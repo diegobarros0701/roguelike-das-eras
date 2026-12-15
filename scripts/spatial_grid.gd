@@ -51,7 +51,8 @@ func query_rect(rect: Rect2) -> PackedInt32Array:
 	return result
 
 
-## Indices of the items within `radius` of `center`.
+## Indices of the items within `radius` of `center`. Items removed since the
+## last rebuild (index past the end of `positions`) are skipped.
 func query_radius(positions: PackedVector2Array, center: Vector2, radius: float) -> PackedInt32Array:
 	var result: PackedInt32Array = PackedInt32Array()
 	var radius_squared: float = radius * radius
@@ -61,7 +62,7 @@ func query_radius(positions: PackedVector2Array, center: Vector2, radius: float)
 		for cell_x: int in range(min_cell.x, max_cell.x + 1):
 			var i: int = heads.get(make_key(cell_x, cell_y), -1)
 			while i != -1:
-				if center.distance_squared_to(positions[i]) <= radius_squared:
+				if i < positions.size() and center.distance_squared_to(positions[i]) <= radius_squared:
 					result.append(i)
 				i = next_index[i]
 	return result
