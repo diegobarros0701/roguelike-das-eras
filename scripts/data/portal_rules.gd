@@ -22,6 +22,26 @@ extends Resource
 ## 8).
 @export var swallow_distance: float = 24.0
 
+@export_group("Indicator")
+## While the portal is open and off screen, an arrow at the screen edge points
+## to it (HUD, PortalIndicator), in the destination era's portal colors, drawn
+## in game pixels. Distance from the screen edges (px; the top one clears the
+## HUD bars and the countdown).
+@export var indicator_margin: float = 8.0
+@export var indicator_top_margin: float = 30.0
+## Arrow length and half width (px).
+@export var indicator_length: float = 12.0
+@export var indicator_half_width: float = 8.0
+## Seconds per pulse at the start of the deadline (x) and at its end (y): it
+## pulses faster as time runs out. On each pulse it brightens and nudges this
+## many px toward the portal, then settles back in steps.
+@export var indicator_pulse_interval: Vector2 = Vector2(1.2, 0.2)
+@export var indicator_pulse_nudge: int = 2
+## How much whiter the arrow gets at the peak of a pulse (0..1), and its
+## outline color.
+@export_range(0.0, 1.0) var indicator_pulse_brighten: float = 0.6
+@export var indicator_outline: Color = Color(0.04, 0.04, 0.07, 1.0)
+
 @export_group("Collapse")
 ## While the portal is open, packs come this many times as often apart
 ## (0.5 = twice as many packs).

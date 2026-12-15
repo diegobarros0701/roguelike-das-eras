@@ -178,7 +178,7 @@ func open_portal() -> void:
 	world.add_child(_portal)
 	_deadline_left = rules.deadline
 	_crack_cooldown = 0.0
-	Events.portal_opened.emit(_portal.global_position, rules.protection_radius)
+	Events.portal_opened.emit(_portal.global_position, rules.protection_radius, _portal.colors)
 	Events.portal_countdown.emit(_deadline_left)
 	Events.collapse_changed.emit(rules.spawn_interval_scale)
 

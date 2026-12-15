@@ -31,8 +31,9 @@ signal hit_stop(duration: float)
 signal settings_changed
 ## The run entered a new era (also emitted once when the run starts).
 signal era_changed(era: EraData)
-## A portal to the next era opened at `at`; enemies can't enter `protection_radius`.
-signal portal_opened(at: Vector2, protection_radius: float)
+## A portal to the next era opened at `at`; enemies can't enter
+## `protection_radius`; `colors` are the destination era's portal colors.
+signal portal_opened(at: Vector2, protection_radius: float, colors: PackedColorArray)
 ## The portal closed (the player went through it).
 signal portal_closed
 ## Seconds left before the portal pulls the player in (sent while it is open;

@@ -74,7 +74,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_grid = SpatialGrid.new(grid_cell_size)
 	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
-	Events.portal_opened.connect(set_repel_zone)
+	Events.portal_opened.connect(set_repel_zone.unbind(1))
 	Events.portal_closed.connect(set_repel_zone.bind(Vector2.ZERO, 0.0))
 	Events.era_changed.connect(func(era: EraData) -> void: _wave_burst = era.wave_particles)
 	Events.temporal_wave.connect(_on_temporal_wave)

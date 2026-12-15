@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scenes/ui/health_bar.gd" id="2_health"]
 [ext_resource type="Resource" path="res://data/vfx/combat_feedback.tres" id="5_feedback"]
+[ext_resource type="Script" path="res://scenes/ui/portal_indicator.gd" id="6_indicator"]
+[ext_resource type="Resource" path="res://data/portal.tres" id="7_portal"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_xp_background"]
 bg_color = Color(0.08, 0.1, 0.14, 0.85)
@@ -15,6 +17,17 @@ bg_color = Color(0.37, 0.78, 0.95, 1)
 [node name="Hud" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
+
+[node name="PortalIndicator" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_indicator")
+rules = ExtResource("7_portal")
 
 [node name="XpBar" type="ProgressBar" parent="."]
 anchors_preset = 10
