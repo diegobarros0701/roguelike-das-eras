@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=3 format=3 uid="uid://d15bvjfxji6g7"]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave"]
 [ext_resource type="Resource" path="res://data/enemies/wolf.tres" id="2_wolf"]

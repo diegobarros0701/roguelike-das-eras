@@ -80,7 +80,7 @@ A cada level up, o jogador escolhe 1 entre 3 opções sorteadas, quase todas da 
 
 **Tipos de escolha no level up**
 
-- **Armas / habilidades ativas:** atacam sozinhas, no estilo Vampire Survivors, e sobem de nível.
+- **Armas / habilidades ativas:** atacam sozinhas, no estilo Vampire Survivors, e sobem de nível. São "ecos do tempo": efeitos que se materializam ao lado do personagem, nunca seguros na mão (exceção: o ataque de assinatura; ver "Arma de assinatura e ataque de assinatura").
 - **Passivas:** cada era tem as suas, com características próprias (proposta abaixo).
 - **Fusões entre eras:** aparecem quando o jogador tem uma combinação válida no nível exigido.
 
@@ -109,6 +109,7 @@ A cada level up, o jogador escolhe 1 entre 3 opções sorteadas, quase todas da 
 - **A arma fundida evolui:** tem 3 níveis próprios. Mesmo que a força suba pouco, cada nível deixa o efeito visual mais exagerado.
 - **Visual:** a arma fundida mistura as duas eras (ex.: lança de pedra com rachaduras de neon).
 - **Fusão tripla** (uma arma fundida se fundir de novo com uma terceira era): bem mais difícil; fica para depois (ver "Banco de ideias").
+- **Fusão do ataque de assinatura:** quando a habilidade de assinatura do personagem é fundida, o ataque de assinatura continua saindo da arma que ele segura, agora com o efeito da fusão. Ex.: com a Lança de plasma, a Kaya continua estocando com a lança dela, o golpe sai com o feixe de plasma e a lança na mão ganha rachaduras de neon durante o golpe.
 
 **Passivas por era e universais:** as passivas seguem a mesma lógica das armas, e cada era tem características próprias.
 
@@ -126,6 +127,17 @@ Um pequeno grupo de passivas universais (velocidade de movimento, sorte) aparece
 
 Personagens jogáveis são um pilar do jogo. Cada personagem vem de uma era e define o estilo inicial: arma de partida, atributos e jeito de jogar.
 
+### Arma de assinatura e ataque de assinatura
+
+O que o personagem segura e as habilidades da run são coisas separadas. Se as habilidades aparecessem na mão, cada personagem precisaria de sprites e animações para cada arma do jogo, o que é inviável com dezenas de armas e arte gerada por IA.
+
+- **Arma de assinatura (visual):** cada personagem tem a sua, que faz parte do desenho e nunca muda (a Kaya sempre com a lança).
+- **Habilidades (efeito):** são "ecos do tempo", armas de outras eras que se materializam ao lado do personagem por causa da linha do tempo quebrada. Nunca aparecem na mão. Se outro personagem pegar a Lança, uma lança de pedra **conjurada** aparece, estoca e some.
+- **Ataque de assinatura:** a habilidade inicial de cada personagem é a da sua arma de assinatura, e ela é executada **pelo próprio personagem**, com a arma que ele segura (a Kaya estoca com a lança dela). É a única animação de ataque de cada personagem; as outras habilidades disparam sozinhas, e o sprite só anda, fica parado, leva dano e morre.
+- **Durante o ataque de assinatura,** o personagem vira para a direção do ataque enquanto a animação toca.
+- **Fusão:** o ataque de assinatura acompanha a fusão (ver "Regras de fusão").
+- **A Lança da Kaya:** hoje a estocada é um triângulo desenhado por código, provisório. Quando a animação de estocada chegar, a lança que aparece é a da mão da Kaya, e o triângulo deixa de representar a lança: vira o **rastro do golpe** ao longo da linha da estocada, saindo da ponta da lança dela.
+
 ### Kaya, a Caçadora (personagem do protótipo, nome provisório)
 
 | Item | Definição |
@@ -134,7 +146,7 @@ Personagens jogáveis são um pilar do jogo. Cada personagem vem de uma era e de
 | Visual | Manto de pele sobre os ombros, com borda de pelo creme, faixa verde-musgo cruzando o peito, faixas de couro nos braços e pernas, cabelo preso com tira de couro, pintura facial branca e ocre |
 | Silhueta | A lança longa e o cabelo preso devem ser reconhecíveis mesmo em tamanho pequeno |
 | Cores | Marrons, ocre e verde-musgo, com a pintura branca como destaque |
-| Arma inicial | Lança |
+| Arma de assinatura | Lança (é a que ela segura; a habilidade inicial Lança é o ataque de assinatura dela, uma estocada com a própria lança) |
 | Atributos | Velocidade acima da média, vida média |
 
 ### Meta-progressão
@@ -202,6 +214,7 @@ Sinal de alerta: o jogo é ótimo nos primeiros 5 minutos e fica chato na tercei
 - [ ] 2 eras: Pedra e Tecnologia (o maior contraste possível)
 - [ ] Troca de era por portal: o portal aparece depois de um tempo na Pedra (sem chefe por enquanto), com a **onda temporal** (ver "Banco de ideias"): uma onda varre a tela, o chão muda e a era nova fica visualmente diferente (cor do chão, tons dos efeitos). Os inimigos vivos evoluírem para a versão da nova era pode ser simplificado no núcleo (por exemplo, sumirem na onda) enquanto não houver sprites para isso
 - [ ] Armas: Lança (Pedra) e Laser (Tecnologia); a Funda, já pronta, também fica
+- [ ] Ataque de assinatura da Kaya: a Lança sai como uma estocada dela, com a animação do PixelLab (quando chegar), inclusive depois da fusão em Lança de plasma
 - [ ] 1 fusão: Lança + Laser = Lança de plasma, seguindo as "Regras de fusão", com o visual misturando as duas eras
 - [ ] Efeitos visuais (VFX) caprichados nas armas do núcleo (Lança, Funda, Laser) e na fusão, no padrão do teste de espetáculo da Funda
 - [ ] Sons provisórios gerados por IA nas armas, golpes, mortes, dano na Kaya, level up, fusão e troca de era (entram quando os arquivos forem fornecidos; até lá, o código deixa os pontos de disparo prontos)
@@ -224,7 +237,7 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 
 | Era | Arma | Como funciona | Ao subir de nível |
 | --- | --- | --- | --- |
-| Pedra | Lança | Estocada em linha na direção da mira | Mais alcance; passa a perfurar inimigos |
+| Pedra | Lança | Estocada em linha na direção da mira. Com a Kaya, é o ataque de assinatura (ela estoca com a lança que segura); com outros personagens, uma lança conjurada | Mais alcance; passa a perfurar inimigos |
 | Pedra | Funda | Arremessa pedras na direção da mira (com o ataque automático, no inimigo mais próximo) | Mais pedras por disparo; ricochete |
 | Pedra | Clava | Golpe em arco ao redor do jogador, empurra os inimigos | Área maior; empurrão mais forte |
 | Tecnologia | Laser | Feixe contínuo em linha reta que atravessa inimigos | Feixe mais longo e mais grosso |
@@ -265,7 +278,7 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 
 **Visual da Funda (teste de espetáculo, só com recursos do Godot).** Paleta da Pedra: cinzas, marrons e ocre, nada neon. Tudo em blocos do tamanho do pixel do jogo. Valores em `data/vfx/sling_stone.tres`.
 
-- **Arremesso:** antes de cada disparo, a funda gira acima da cabeça da Kaya por 0,15 s. As pedras saem no fim do giro (a recarga não muda).
+- **Arremesso:** antes de cada disparo, uma funda **conjurada** (eco do tempo, ver "Arma de assinatura e ataque de assinatura") aparece no ar ao lado da Kaya, do lado do disparo, sem nada ligando a funda a ela: um nó flutuando, a correia se desenrola com um pequeno sopro de poeira, gira por 0,15 s e as pedras saem dela no fim do giro (a recarga não muda). Depois, a funda vazia se recolhe e some em degraus, com outro sopro. O centro da funda fica a 46 px da Kaya, na altura de onde as pedras partem, para não ficar em cima da lança dela.
 - **Voo:** pedra irregular girando, num arco leve de altura, com a sombra separada no chão e um rastro curto de poeira.
 - **Impacto:** o inimigo pisca em branco e é empurrado um pouco (recuo da Funda, ver "Recuo"); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
 - **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
@@ -350,7 +363,7 @@ Toda a arte e o áudio serão feitos com IA, sem compra de assets nem contrataç
 | Paleta | Limitada e fixa para o jogo todo; sugestão: Endesga 32 (32 cores) |
 | Contorno | Preto em todos os personagens e inimigos (Black outline no PixelLab) |
 | Luz | Vindo de cima à esquerda |
-| Animações do MVP | Parado (respiração) e andando, em 8 direções; a corrida também foi gerada, para comparar com a caminhada no jogo (não há mecânica de correr). Os ataques são as armas, separadas do sprite. Quadros e telas de cada animação: ver o `metadata.json` do export e o CLAUDE.md |
+| Animações do MVP | Parado (respiração) e andando, em 8 direções; a corrida também foi gerada, para comparar com a caminhada no jogo (não há mecânica de correr). Os ataques são as armas, separadas do sprite, com uma exceção: o ataque de assinatura (para a Kaya, a estocada com a lança), a única animação de ataque do personagem. Quadros e telas de cada animação: ver o `metadata.json` do export e o CLAUDE.md |
 
 ### Descrições dos personagens
 
@@ -362,6 +375,12 @@ No PixelLab, a descrição vai no campo Character Description; tamanho, câmera 
 
 ```text
 A young female prehistoric hunter, lean and agile build. She wears a shaggy brown fur cloak draped over her shoulders, with a lighter cream-colored fur trim along the edges, a simple tan leather tunic tied with a rope belt, a moss green cloth sash across her chest, and dark brown leather wraps around her forearms and shins. Bare feet. Long dark brown hair tied back in a ponytail with a leather strap. White and ochre tribal face paint: two horizontal stripes across each cheek. She holds a long wooden spear with a sharp chipped grey stone tip, held upright in her right hand, taller than her. Earthy color palette: browns, ochre, tan and moss green accents, with the white face paint as the brightest detail. Determined expression. Clean, readable silhouette where the long spear and ponytail stand out. Pixel art with a dark outline and light coming from the top-left.
+```
+
+**Ataque de assinatura, estocada (PixelLab, Custom, 4 a 6 quadros).** Começar por uma diagonal lateral (south-east) e conferir antes de gerar as outras direções.
+
+```text
+quick spear thrust in the direction she is facing: she shifts her weight forward, lowers the spear and thrusts it straight ahead with a sharp jab, then pulls it back and returns to her starting stance, holding the spear upright in her right hand. Head and body keep facing the same direction and never turn toward the camera; feet stay in place. Ending in the same pose it started.
 ```
 
 **Retro Diffusion** (o prompt descreve só o personagem; tamanho 64×64 nos campos de largura e altura, um estilo de asset como Game Asset, e movimento só na aba Advanced Animations):
@@ -481,4 +500,5 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
+- [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada.
 - [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar ao testar a troca de era.)

@@ -10,14 +10,27 @@ extends Resource
 ## `spin_frames` rotations so the pixels stay on the grid).
 
 @export_group("Launch swing")
+## The sling is conjured beside the player (an "echo of time", never in her
+## hand): it appears, swings, the stones leave and it fades away.
 ## Duration of the swing before the shot (s). 0 = no swing.
 @export var swing_duration: float = 0.15
 ## How much of a turn the swing covers, ending at the shot direction.
 @export var swing_arc_degrees: float = 300.0
 ## Swing ellipse (x wider than y: a flat circle seen from the isometric camera).
 @export var swing_radius: Vector2 = Vector2(12.0, 4.0)
-## Height of the swing's center above the player's feet (over the head).
-@export var swing_height: float = 60.0
+## Height of the conjured sling's center above the ground. Keep it equal to
+## launch_height, so the stones leave from the sling.
+@export var swing_height: float = 44.0
+## Horizontal distance from the player to the sling's center, on the side of
+## the shot. The stones leave from there.
+@export var swing_side: float = 46.0
+## Seconds the strap takes to unfurl when the sling appears.
+@export var conjure_time: float = 0.04
+## Seconds the empty sling takes to fade away after the shot.
+@export var vanish_time: float = 0.1
+## Small puff where the sling appears and where it vanishes.
+@export var conjure_burst: ParticleBurst
+@export var swing_knot_color: Color = Color(0.3, 0.2, 0.12)
 ## Fading blocks behind the stone during the swing.
 @export var swing_tail: int = 5
 ## Angle between two blocks of the tail, in degrees.
