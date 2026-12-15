@@ -66,6 +66,28 @@ extends Resource
 @export var muzzle_flash_time: float = 0.05
 @export var max_level_flash_size: int = 5
 
+@export_group("Lightning")
+## Variation "lightning": the beam is a zigzag between the emitter and the tip,
+## with a joint about every `joint_spacing` px moved sideways by up to the
+## level's deviation, drawn anew every `redraw_interval` seconds, with the
+## beam's layers. On every pulse of damage a few short branches jump from the
+## beam toward enemies near it (only visual: the damage stays on the line).
+## Turning off, the zigzag breaks into pieces that vanish in steps.
+@export var joint_spacing: float = 12.0
+@export var joint_spacing_jitter: float = 2.0
+@export var deviation_by_level: PackedInt32Array = PackedInt32Array([3, 3, 3, 4, 4, 6])
+@export var redraw_interval: float = 0.05
+@export var branch_count_by_level: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 3, 5])
+## Length range of a branch (px) and how far from the beam enemies attract one.
+@export var branch_length: Vector2 = Vector2(8.0, 16.0)
+@export var branch_search: float = 24.0
+## Seconds a branch stays, joints in it and their sideways jitter (px).
+@export var branch_time: float = 0.07
+@export var branch_joints: int = 2
+@export var branch_jitter: float = 2.0
+@export var branch_color: Color = Color(0.25, 0.9, 1.0)
+@export var branch_core_color: Color = Color(1.0, 1.0, 1.0)
+
 @export_group("Hits")
 ## Sparks on every enemy the beam hits (at most `max_sparks_per_hit` enemies
 ## per hit, so a crowded beam doesn't flood the screen).
@@ -78,6 +100,14 @@ extends Resource
 ## Small screen shake when the beam comes out, from this level on (0 = none).
 @export var shake_from_level: int = 6
 @export_range(0.0, 1.0) var shake_amount: float = 0.08
+
+
+func deviation(level: int) -> int:
+	return deviation_by_level[clampi(level - 1, 0, deviation_by_level.size() - 1)] if not deviation_by_level.is_empty() else 3
+
+
+func branch_count(level: int) -> int:
+	return branch_count_by_level[clampi(level - 1, 0, branch_count_by_level.size() - 1)] if not branch_count_by_level.is_empty() else 2
 
 
 func emitter_radius(level: int) -> int:

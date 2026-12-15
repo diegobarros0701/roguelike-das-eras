@@ -9,8 +9,11 @@ extends Weapon
 ##    lights up in steps and a dashed line shows where the beam will go;
 ## 3. fire: the beam is on for the level's `duration`, hitting every enemy on
 ##    the line in pulses every `hit_interval` seconds (the first as it comes
-##    out);
-## 4. off: the beam goes out and the emitter is taken apart in lines.
+##    out). Variation "lightning": the beam is a zigzag drawn anew every few
+##    frames, and on every pulse short branches jump toward enemies near it
+##    (only visual: the damage stays on the line);
+## 4. off: the zigzag breaks into pieces that vanish in steps; the emitter is
+##    taken apart in lines.
 ## The cooldown counts after the whole sequence, so shots never overlap. The
 ## emitter and the beam follow the player while she moves; only the direction
 ## stays locked. Everything is drawn by code on the game's pixel grid; the
@@ -39,6 +42,13 @@ var _next_hit: float = 0.0
 var _fire_start: float = 0.0
 var _fire_end: float = 0.0
 var _off_announced: bool = false
+## Random seed of this shot (zigzag shapes).
+var _seed: int = 0
+## Branches of the pulses: where they leave the beam (px from the mouth),
+## where they point (from that point) and when they appeared.
+var _branch_along: PackedFloat32Array = PackedFloat32Array()
+var _branch_reach: PackedVector2Array = PackedVector2Array()
+var _branch_times: PackedFloat32Array = PackedFloat32Array()
 ## Per line of the emitter: when it appears (and, scaled, when it goes), and
 ## its sideways shift while it flickers in or out.
 var _line_times: PackedFloat32Array = PackedFloat32Array()
@@ -76,6 +86,10 @@ func _attack(current: WeaponLevel) -> void:
 	_fire_end = _fire_start + current.duration
 	_next_hit = _fire_start
 	_off_announced = false
+	_seed = randi()
+	_branch_along.clear()
+	_branch_reach.clear()
+	_branch_times.clear()
 	_shuffle_lines()
 	# The cooldown counts after the whole sequence.
 	_cooldown_left += _fire_end + style.off_time
@@ -113,9 +127,33 @@ func _on_fire() -> void:
 		Events.screen_shake.emit(style.shake_amount)
 
 
-## One pulse of damage along the whole beam.
+## One pulse of damage along the whole beam, and its branches.
 func _pulse(_index: int) -> void:
+	_add_branches()
 	_hit_line(damage_of(_stats))
+
+
+## Short branches toward enemies near the beam (the closest ones along it
+## first); without enemies near, toward random sides. Only visual.
+func _add_branches() -> void:
+	var origin: Vector2 = _emitter_ground() + _direction * (_radius + 1.0)
+	var tip: Vector2 = origin + _direction * _stats.reach
+	var near: PackedInt32Array = enemies.query_line(origin, tip, _stats.width * 0.5 + style.branch_search)
+	var count: int = style.branch_count(level)
+	var side: Vector2 = _direction.orthogonal()
+	for k: int in count:
+		var along: float = randf() * _stats.reach
+		var toward: Vector2 = side if randf() < 0.5 else -side
+		if not near.is_empty():
+			var target: Vector2 = enemies.position_of(near[randi() % near.size()])
+			along = clampf((target - origin).dot(_direction), 0.0, _stats.reach)
+			var away: Vector2 = target - (origin + _direction * along)
+			if away.length() > 1.0:
+				toward = away.normalized()
+		var length: float = randf_range(style.branch_length.x, style.branch_length.y)
+		_branch_along.append(along)
+		_branch_reach.append(toward * length)
+		_branch_times.append(_time)
 
 
 ## Damages every enemy on the beam's line, with sparks.
@@ -254,23 +292,95 @@ func _draw_aim_line() -> void:
 			_beam_canvas.draw_rect(Rect2((start + _direction * d).floor(), Vector2.ONE), style.aim_line_color)
 
 
-## The beam while it is on (`time` since it came out): three layers that
-## reach their full length in `extend_time`, and a flash at the mouth.
+## The joints of the zigzag (from the mouth to the tip) for one redraw step.
+func _zigzag(step: int, reach: float) -> PackedVector2Array:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(_seed + step * 7919)
+	var mouth: Vector2 = _mouth()
+	var side: Vector2 = _direction.orthogonal()
+	var deviation: float = float(style.deviation(level))
+	var points: PackedVector2Array = PackedVector2Array([mouth])
+	var along: float = style.joint_spacing
+	while along < reach - style.joint_spacing * 0.5:
+		points.append(mouth + _direction * along + side * rng.randf_range(-deviation, deviation))
+		along += style.joint_spacing + rng.randf_range(-style.joint_spacing_jitter, style.joint_spacing_jitter)
+	points.append(mouth + _direction * reach)
+	return points
+
+
+## The beam while it is on (`time` since it came out): a zigzag with the
+## beam's layers, drawn anew every `redraw_interval`, the branches of the
+## recent pulses and a flash at the mouth.
 func _draw_firing(time: float) -> void:
 	var extension: float = clampf(time / maxf(style.extend_time, 0.001), 0.0, 1.0)
-	_draw_layers(_mouth(), _mouth() + _direction * _stats.reach * extension, _stats.width, 3)
+	var points: PackedVector2Array = _zigzag(floori(time / maxf(style.redraw_interval, 0.001)), _stats.reach * extension)
+	for layers: int in [3, 2, 1]:
+		for k: int in points.size() - 1:
+			_draw_layer(points[k], points[k + 1], layers)
+	_draw_branches()
 	if time < style.muzzle_flash_time:
 		var size: int = style.max_level_flash_size if level >= style.shake_from_level else style.muzzle_flash_size
 		_draw_diamond(_beam_canvas, _mouth(), size, style.core_color)
 
 
-## The beam going out (`progress` 0..1): it thins in steps, outline first,
-## then the cyan, then the white core.
+## One layer of the beam (3 = magenta outline, 2 = cyan, 1 = white core)
+## along one piece. Drawn layer by layer over the whole zigzag, so the outline
+## of a piece never covers the core of the next.
+func _draw_layer(from: Vector2, to: Vector2, layer: int) -> void:
+	var inner: float = maxf(_stats.width - style.outline_pixels * 2.0, 1.0)
+	match layer:
+		3:
+			_draw_thick_line(_beam_canvas, from, to, _stats.width, style.outline_color)
+		2:
+			_draw_thick_line(_beam_canvas, from, to, inner, style.inner_color)
+		_:
+			_draw_thick_line(_beam_canvas, from, to, maxf(roundf(inner * style.core_fraction), 1.0), style.core_color)
+
+
+## Each branch: a thin zigzag of `branch_joints` joints from the beam toward
+## its end, cyan with a white core, while it lasts.
+func _draw_branches() -> void:
+	var mouth: Vector2 = _mouth()
+	for k: int in _branch_times.size():
+		var age: float = _visual - _branch_times[k]
+		if age < 0.0 or age > style.branch_time:
+			continue
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(_seed + k * 31 + floori(age / maxf(style.redraw_interval, 0.001)))
+		var start: Vector2 = mouth + _direction * _branch_along[k]
+		var reach: Vector2 = _branch_reach[k]
+		var side: Vector2 = reach.normalized().orthogonal()
+		var previous: Vector2 = start
+		var joints: int = maxi(style.branch_joints, 0)
+		for j: int in joints + 1:
+			var point: Vector2 = start + reach * float(j + 1) / (joints + 1)
+			if j < joints:
+				point += side * rng.randf_range(-style.branch_jitter, style.branch_jitter)
+			_draw_thick_line(_beam_canvas, previous, point, 2.0, style.branch_color)
+			_draw_thick_line(_beam_canvas, previous, point, 1.0, style.branch_core_color)
+			previous = point
+
+
+## The beam going out (`progress` 0..1): the last zigzag breaks into its
+## pieces, which vanish in random order and thin in steps.
 func _draw_off(progress: float) -> void:
+	var step: int = floori((_fire_end - _fire_start) / maxf(style.redraw_interval, 0.001))
+	var points: PackedVector2Array = _zigzag(step, _stats.reach)
 	var layers: int = 3 - floori(progress * 3.0)
-	if layers <= 0:
-		return
-	_draw_layers(_mouth(), _mouth() + _direction * _stats.reach, _stats.width, layers)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(_seed + 104729)
+	var keep: PackedByteArray = PackedByteArray()
+	for k: int in points.size() - 1:
+		keep.append(1 if rng.randf() >= progress else 0)
+	for layer: int in [3, 2, 1]:
+		if layer > layers:
+			continue
+		for k: int in points.size() - 1:
+			if keep[k] == 1:
+				# A gap at each end: the pieces come apart.
+				var piece: Vector2 = points[k + 1] - points[k]
+				var gap: Vector2 = piece.normalized() * minf(progress * 4.0, piece.length() * 0.3)
+				_draw_layer(points[k] + gap, points[k + 1] - gap, layer)
 
 
 ## The beam's layers for a width: a magenta outline on both sides, cyan
