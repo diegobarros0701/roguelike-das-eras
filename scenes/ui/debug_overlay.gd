@@ -1,6 +1,6 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Debug info in the top-left corner: FPS, enemies, kills, player health,
+## Debug info in the top-left corner: game version, FPS, enemies, kills, player health,
 ## weapon levels, god mode, spawning off and the options changed by debug keys.
 ## Only shown in debug builds (running from the editor or a debug export).
 
@@ -82,6 +82,7 @@ func _refresh() -> void:
 
 func _rebuild() -> void:
 	var lines: PackedStringArray = PackedStringArray([
+		GameVersion.label(),
 		tr("DEBUG_FPS").format({"fps": _fps}),
 		tr("DEBUG_ENEMIES").format({"count": _enemy_count}),
 		tr("DEBUG_KILLS").format({"count": _kills}),

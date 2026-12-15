@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
 ## In-game HUD: XP bar across the top of the screen, the health bar under it,
-## the character level, whether auto aim is on, the portal countdown, the
+## the character level, whether auto aim is on, the game version (always, in
+## the bottom-right corner), the portal countdown, the
 ## era's title when arriving in it and full-screen flashes. The XP bar takes
 ## the era's accent color. The health bar updates itself from
 ## Events.player_health_changed.
@@ -23,6 +24,7 @@ const MAX_FRAME_TIME: float = 0.1
 @onready var _xp_bar: ProgressBar = $XpBar
 @onready var _level_label: Label = $LevelLabel
 @onready var _aim_label: Label = $AimLabel
+@onready var _version_label: Label = $VersionLabel
 @onready var _portal_label: Label = $PortalLabel
 @onready var _era_title: Label = $EraTitle
 @onready var _flash: ColorRect = $Flash
@@ -46,6 +48,7 @@ func _ready() -> void:
 	Events.portal_closed.connect(_portal_label.hide)
 	Events.era_arrived.connect(_on_era_arrived)
 	Events.screen_flash.connect(_on_screen_flash)
+	_version_label.text = GameVersion.label()
 	_portal_label.hide()
 	_era_title.hide()
 	_flash.hide()
