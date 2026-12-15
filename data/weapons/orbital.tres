@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" uid="uid://fwwy38ml2spe" path="res://scripts/data/weapon_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://g75krbu2jodx" path="res://scripts/data/weapon_level.gd" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/orbital.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("2_level")
+damage = 4.0
+cooldown = 1.4
+reach = 24.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[sub_resource type="Resource" id="Level_2"]
+script = ExtResource("2_level")
+damage = 4.0
+cooldown = 1.2
+reach = 28.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[sub_resource type="Resource" id="Level_3"]
+script = ExtResource("2_level")
+damage = 5.0
+cooldown = 1.0
+reach = 32.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[sub_resource type="Resource" id="Level_4"]
+script = ExtResource("2_level")
+damage = 5.0
+cooldown = 0.8
+reach = 36.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[sub_resource type="Resource" id="Level_5"]
+script = ExtResource("2_level")
+damage = 6.0
+cooldown = 0.6
+reach = 42.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[sub_resource type="Resource" id="Level_6"]
+script = ExtResource("2_level")
+damage = 8.0
+cooldown = 0.4
+reach = 56.0
+pierce = 99
+duration = 2.0
+hit_interval = 0.4
+
+[resource]
+script = ExtResource("1_data")
+id = &"orbital"
+name_key = &"WEAPON_ORBITAL_NAME"
+description_key = &"WEAPON_ORBITAL_DESC"
+era = &"technology"
+scene = ExtResource("3_scene")
+levels = Array[ExtResource("2_level")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6")])

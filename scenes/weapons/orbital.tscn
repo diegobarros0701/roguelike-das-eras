@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/weapons/orbital.gd" id="1_orbital"]
+[ext_resource type="Resource" path="res://data/vfx/orbital.tres" id="2_style"]
+
+[node name="Orbital" type="Node2D"]
+script = ExtResource("1_orbital")
+style = ExtResource("2_style")
