@@ -18,8 +18,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="18_level_up"]
 [ext_resource type="Resource" uid="uid://wk2gk1lb4y0u" path="res://data/vfx/combat_feedback.tres" id="19_feedback"]
-[ext_resource type="Script" path="res://scenes/levels/era_director.gd" id="20_eras"]
+[ext_resource type="Script" uid="uid://gyq6laqdi1hx" path="res://scenes/levels/era_director.gd" id="20_eras"]
 [ext_resource type="Resource" path="res://data/run.tres" id="21_run"]
+[ext_resource type="PackedScene" path="res://scenes/levels/portal.tscn" id="22_portal"]
 
 [node name="Main" type="Node2D" unique_id=706914065]
 script = ExtResource("1_main")
@@ -60,9 +61,13 @@ script = ExtResource("7_spawner")
 manager = NodePath("../World/EnemyManager")
 target = NodePath("../World/Player")
 
-[node name="EraDirector" type="Node" parent="."]
+[node name="EraDirector" type="Node" parent="." unique_id=1610961398 node_paths=PackedStringArray("player", "world", "ground_layer")]
 script = ExtResource("20_eras")
 run = ExtResource("21_run")
+player = NodePath("../World/Player")
+portal_scene = ExtResource("22_portal")
+world = NodePath("../World")
+ground_layer = NodePath("../GroundEffects")
 
 [node name="LevelingSystem" type="Node" parent="." unique_id=1304316705 node_paths=PackedStringArray("player", "screen")]
 script = ExtResource("11_leveling")

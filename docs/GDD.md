@@ -70,6 +70,8 @@ A troca de era é o momento mais marcante da run. Regra geral: **quando a calma 
 - **Zona de proteção:** o portal distorce o tempo ao redor; inimigos não entram num círculo em volta dele, e quem chega perto é empurrado para fora. O caminho até o portal é sempre possível, e correr para ele também é fugir da horda.
 - **Prazo com colapso:** um contador visível de cerca de 60 segundos começa a correr. Enquanto isso, a era colapsa: a horda continua e fica mais intensa, e o chão perto das bordas da tela treme e racha. Quando o contador zera, o portal **puxa a Kaya** e a transição acontece do mesmo jeito. Com 3 portais (jogo completo), ela é puxada para o **mais próximo**.
 - O jogador escolhe quando entrar (por exemplo, terminar de subir uma arma antes), mas não consegue adiar para sempre, e a run nunca trava.
+- **As regras do portal são as mesmas para todas as eras** (`data/portal.tres`): no jogo completo as eras são sorteadas, então o que muda a dificuldade é a etapa da run, não a era. Só o visual depende da era: a cor das rachaduras da era que colapsa e as cores do portal da era de destino (`data/eras/*.tres`).
+- **Valores de teste (protótipo, em `data/portal.tres`):** o portal abre depois de 300 s numa era, num ponto aleatório de uma elipse de 200×110 px em volta da Kaya (começa dentro da tela). Zona de proteção de 175 px de raio, desenhada no chão como um círculo tracejado com as cores do portal e um leve tom por dentro. Prazo de 60 s, mostrado no topo da tela ("The era collapses in N"), vermelho nos últimos 10 s. Durante o prazo, os bandos chegam com metade do intervalo; rachaduras aparecem perto das bordas da tela a cada 0,6 s no começo e 0,1 s no fim, cada uma com um tranco de câmera (intensidade 0,75 no começo e 0,9 no fim: no fim, os trancos se somam num tremor contínuo). No fim do prazo, a Kaya é puxada a 260 px/s, sem controle e sem levar dano. O portal é um anel em pé, maior que a Kaya, com partículas espiralando para dentro.
 
 **3. A transição (cerca de 2,5 s):**
 
@@ -215,7 +217,7 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 | Jogador leva dano | Algumas vezes por minuto | A Kaya pisca em vermelho e, durante a invulnerabilidade, pisca com transparência alternada; tremida pequena; a barra de vida treme e mostra o pedaço perdido sumindo devagar. O inimigo que causou o dano faz uma pequena investida na direção dela |
 
 - **Animação de morte do PixelLab (opcional).** O `EnemyData` aceita uma animação de morte do PixelLab (`death_animation`; o lobo usa `Death`). Ela toca na direção para onde o inimigo estava olhando, e pode ter só 2 ou 4 direções: o jogo usa a exportada mais próxima. Depois dela vêm o piscar e o estouro. Sem animação, vale a queda desenhada por código, que tomba para longe do golpe.
-- **Opções do jogador:** números de dano (ligar/desligar) e intensidade da tremida de tela (desligada, 50%, 100%, 150%), salvos em `user://settings.cfg`. Enquanto não há menu de opções, F7 e F8 trocam esses valores.
+- **Opções do jogador:** números de dano (ligar/desligar) e intensidade da tremida de tela (desligada, 50%, 100%, 150%), salvos em `user://settings.cfg`. Enquanto não há menu de opções, F7 e F11 trocam esses valores.
 
 ## Wiki
 

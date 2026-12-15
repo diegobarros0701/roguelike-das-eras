@@ -56,6 +56,11 @@ var _pool: Array[Enemy] = []
 var _grid: SpatialGrid
 var _effects: PixelEffects
 var _tick: int = 0
+## Zone enemies can't enter (the portal's protection); radius 0 = none.
+var _repel_center: Vector2 = Vector2.ZERO
+var _repel_radius: float = 0.0
+## Speed (px/s) at which enemies already inside the zone are pushed out.
+@export var repel_push_speed: float = 240.0
 
 
 func _enter_tree() -> void:
@@ -67,8 +72,17 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_grid = SpatialGrid.new(grid_cell_size)
 	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
+	Events.portal_opened.connect(set_repel_zone)
+	Events.portal_closed.connect(set_repel_zone.bind(Vector2.ZERO, 0.0))
 	if feedback == null:
 		push_error("EnemyManager has no CombatFeedback")
+
+
+## Enemies can't enter the circle; those already inside are pushed out.
+## Radius 0 removes the zone.
+func set_repel_zone(center: Vector2, radius: float) -> void:
+	_repel_center = center
+	_repel_radius = maxf(radius, 0.0)
 
 
 ## Activates an enemy of the given type at a world position.
@@ -237,6 +251,7 @@ func _physics_process(delta: float) -> void:
 	var knock_fade: float = exp(-feedback.knockback_decay * delta)
 	var facing_stride: int = maxi(facing_update_stride, 1)
 	var separation_stride: int = maxi(separation_update_stride, 1)
+	var repel: bool = _repel_radius > 0.0
 
 	for i: int in count:
 		var data: EnemyData = _types[i]
@@ -256,6 +271,8 @@ func _physics_process(delta: float) -> void:
 			velocity += knock
 			knock *= knock_fade
 			_knock[i] = knock if knock.length_squared() > 1.0 else Vector2.ZERO
+		if repel:
+			velocity = _repel(position_now, velocity, data.body_radius)
 		position_now += velocity * delta
 
 		# Enemies stop at the player's body instead of walking over it.
@@ -276,6 +293,22 @@ func _physics_process(delta: float) -> void:
 	if contact_damage > 0 and target.take_damage(contact_damage):
 		# The enemy that dealt the hit lunges at the player: shows where it came from.
 		_visuals[attacker].lunge(target_position - _positions[attacker])
+
+
+## Velocity of an enemy near the protection zone. Outside, the part of its
+## velocity that would take it into the zone is removed (it slides along the
+## edge). Inside (the zone opened on top of it), it is pushed straight out.
+func _repel(at: Vector2, velocity: Vector2, radius: float) -> Vector2:
+	var from_center: Vector2 = at - _repel_center
+	var distance: float = from_center.length()
+	var edge: float = _repel_radius + radius
+	if distance >= edge + 2.0:
+		return velocity
+	var outward: Vector2 = from_center / distance if distance > 0.001 else Vector2.from_angle(randf() * TAU)
+	if distance < edge - 1.0:
+		return outward * repel_push_speed
+	var inward_speed: float = velocity.dot(outward)
+	return velocity - outward * inward_speed if inward_speed < 0.0 else velocity
 
 
 ## Push away from overlapping neighbors, in pixels of overlap.

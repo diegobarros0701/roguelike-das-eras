@@ -6,3 +6,6 @@ extends Resource
 
 ## Eras in the order they are visited. The run starts in the first one.
 @export var eras: Array[EraData] = []
+## How the player leaves an era (portal, deadline, collapse): the same for
+## every era.
+@export var portal: PortalRules

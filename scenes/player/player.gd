@@ -34,6 +34,11 @@ var _invulnerable_time: float = 0.0
 var _hurt_age: float = INF
 ## Level of each owned passive.
 var _passive_levels: Dictionary[PassiveData, int] = {}
+## While pulled (by the portal), the player moves toward this point on its own,
+## ignores input and takes no damage.
+var _pulled: bool = false
+var _pull_target: Vector2 = Vector2.ZERO
+var _pull_speed: float = 0.0
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _weapons: Node2D = $Weapons
@@ -57,6 +62,12 @@ func _physics_process(delta: float) -> void:
 
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	velocity = input * move_speed()
+	if _pulled:
+		var to_target: Vector2 = _pull_target - global_position
+		var distance: float = to_target.length()
+		input = to_target / distance if distance > 0.5 else Vector2.ZERO
+		# Never overshoot the target in one tick.
+		velocity = input * minf(_pull_speed, distance / maxf(delta, 0.0001))
 	move_and_slide()
 
 	if input.is_zero_approx():
@@ -70,6 +81,22 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_auto_aim"):
 		auto_aim = not auto_aim
+
+
+## Moves the player toward `target` at `speed`, ignoring input and damage,
+## until stop_pull() is called.
+func pull_toward(target: Vector2, speed: float) -> void:
+	_pulled = true
+	_pull_target = target
+	_pull_speed = speed
+
+
+func stop_pull() -> void:
+	_pulled = false
+
+
+func is_pulled() -> bool:
+	return _pulled
 
 
 func is_alive() -> bool:
@@ -185,7 +212,7 @@ func debug_level_up_weapons() -> void:
 ## Applies damage unless the player is invulnerable (just hit, god mode or
 ## dead). Returns whether the hit landed.
 func take_damage(amount: int) -> bool:
-	if not is_alive() or god_mode or _invulnerable_time > 0.0:
+	if not is_alive() or god_mode or _pulled or _invulnerable_time > 0.0:
 		return false
 	health = maxi(health - amount, 0)
 	_invulnerable_time = data.hurt_invulnerability

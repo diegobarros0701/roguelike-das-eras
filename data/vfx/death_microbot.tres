@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DeathEffect" format=3]
+[gd_resource type="Resource" script_class="DeathEffect" format=3 uid="uid://bpeklrvv001rm"]
 
 [ext_resource type="Script" uid="uid://cl3c134kovy8p" path="res://scripts/data/death_effect.gd" id="1_death"]
 [ext_resource type="Script" uid="uid://dse4wt0njs5ly" path="res://scripts/data/particle_burst.gd" id="2_burst"]
@@ -33,7 +33,7 @@ fade_fraction = 0.6
 
 [resource]
 script = ExtResource("1_death")
-burst = SubResource("Resource_burst")
-dust = SubResource("Resource_dust")
 fall_time = 0.12
 blink_time = 0.08
+burst = SubResource("Resource_burst")
+dust = SubResource("Resource_dust")

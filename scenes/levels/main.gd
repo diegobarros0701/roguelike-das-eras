@@ -8,9 +8,12 @@ const DEBUG_HORDE_SIZE: int = 500
 ## Debug keys for player options, until there is an options menu. Physical
 ## keys, read directly (not input actions) since they are temporary.
 const DEBUG_DAMAGE_NUMBERS_KEY: Key = KEY_F7
-const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F8
+## Not F8: when the game runs from the editor, F8 stops it.
+const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F11
 ## Debug: jumps to the next era of the run at once (no portal, no effects).
 const DEBUG_NEXT_ERA_KEY: Key = KEY_F9
+## Debug: opens the portal to the next era at once.
+const DEBUG_OPEN_PORTAL_KEY: Key = KEY_F10
 
 ## Checked for broken links and missing texts at startup (debug builds).
 @export var wiki: WikiData
@@ -53,6 +56,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameSettings.cycle_screen_shake()
 		elif key == DEBUG_NEXT_ERA_KEY:
 			_eras.advance()
+		elif key == DEBUG_OPEN_PORTAL_KEY:
+			_eras.open_portal()
 
 
 ## Freezes the game for `duration` real seconds, then goes back to whatever

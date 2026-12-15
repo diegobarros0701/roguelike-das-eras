@@ -4,7 +4,9 @@
 [ext_resource type="Script" path="res://scripts/data/era_data.gd" id="2_era_data"]
 [ext_resource type="Resource" path="res://data/eras/stone.tres" id="3_stone"]
 [ext_resource type="Resource" path="res://data/eras/technology.tres" id="4_technology"]
+[ext_resource type="Resource" path="res://data/portal.tres" id="5_portal"]
 
 [resource]
 script = ExtResource("1_run")
 eras = Array[ExtResource("2_era_data")]([ExtResource("3_stone"), ExtResource("4_technology")])
+portal = ExtResource("5_portal")

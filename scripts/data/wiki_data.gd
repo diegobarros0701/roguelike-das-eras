@@ -20,6 +20,8 @@ const MOUSE_BUTTON_KEYS: Dictionary[MouseButton, StringName] = {
 @export_group("Sources of numbers")
 @export var leveling: LevelingData
 @export var character: CharacterData
+## The run: the portal numbers come from its PortalRules.
+@export var run: RunData
 
 
 func find(article_id: StringName) -> WikiArticle:
@@ -59,7 +61,17 @@ func facts() -> Dictionary[String, String]:
 		"key_auto_aim": input_name(&"toggle_auto_aim"),
 		"key_aim_mouse": input_name(&"aim_with_mouse"),
 		"hurt_invulnerability": str(character.hurt_invulnerability),
+		"portal_minutes": str(snappedf(_portal_rules().open_after / 60.0, 0.1)),
+		"portal_deadline": str(roundi(_portal_rules().deadline)),
 	}
+
+
+## Portal rules of the run (defaults when there are none, so the facts still
+## have values).
+func _portal_rules() -> PortalRules:
+	if run == null or run.portal == null:
+		return PortalRules.new()
+	return run.portal
 
 
 ## Name of the first key or button bound to an input action, as the player

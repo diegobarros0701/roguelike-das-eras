@@ -11,10 +11,13 @@ extends Node
 
 var _elapsed: float = 0.0
 var _cooldown: float = 0.0
+## Multiplies the interval between packs (lower while the era collapses).
+var _interval_scale: float = 1.0
 
 
 func _ready() -> void:
 	Events.era_changed.connect(_on_era_changed)
+	Events.collapse_changed.connect(func(scale: float) -> void: _interval_scale = scale)
 
 
 func _on_era_changed(era: EraData) -> void:
@@ -30,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown -= delta
 	if _cooldown > 0.0:
 		return
-	_cooldown = wave.interval_at(_elapsed)
+	_cooldown = wave.interval_at(_elapsed) * _interval_scale
 	if manager.count >= wave.max_alive:
 		return
 	_spawn_pack(_random_offscreen_point(), randi_range(wave.pack_size_min, wave.pack_size_max))

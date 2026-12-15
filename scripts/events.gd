@@ -31,3 +31,12 @@ signal hit_stop(duration: float)
 signal settings_changed
 ## The run entered a new era (also emitted once when the run starts).
 signal era_changed(era: EraData)
+## A portal to the next era opened at `at`; enemies can't enter `protection_radius`.
+signal portal_opened(at: Vector2, protection_radius: float)
+## The portal closed (the player went through it).
+signal portal_closed
+## Seconds left before the portal pulls the player in (sent while it is open).
+signal portal_countdown(seconds_left: float)
+## The current era is collapsing: packs come `spawn_interval_scale` times as
+## often apart (1 = normal, e.g. 0.5 = twice as many packs).
+signal collapse_changed(spawn_interval_scale: float)

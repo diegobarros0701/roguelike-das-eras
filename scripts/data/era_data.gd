@@ -2,7 +2,10 @@ class_name EraData
 extends Resource
 ## Tunable data of one era. One .tres per era in res://data/eras/.
 ## The era changes the floor, the enemies that spawn and which new items the
-## level up offers (items whose `era` matches `id`).
+## level up offers (items whose `era` matches `id`). How the player leaves an
+## era is the same for every era (PortalRules, in RunData); only the look of
+## it depends on the era: the cracks of the era that collapses and the colors
+## of the portal that leads here.
 
 ## Stable id, used by weapons and passives to say which era they belong to
 ## (e.g. "stone"). Never change it after release.
@@ -20,3 +23,11 @@ extends Resource
 @export_group("Enemies")
 ## How the era's enemies spawn.
 @export var wave: WaveData
+
+@export_group("Collapse look")
+## Color of the cracks while this era collapses (the portal is open).
+@export var collapse_crack_color: Color = Color(0.16, 0.11, 0.07, 0.9)
+
+@export_group("Portal look")
+## Colors of a portal that leads to this era (the ring alternates between them).
+@export var portal_colors: PackedColorArray = PackedColorArray([Color.WHITE])

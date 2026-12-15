@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WikiData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WikiData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wiki_data.gd" id="1_wiki"]
 [ext_resource type="Script" path="res://scripts/data/wiki_article.gd" id="2_article"]
@@ -11,10 +11,13 @@
 [ext_resource type="Resource" path="res://data/wiki/articles/projectiles.tres" id="9_projectiles"]
 [ext_resource type="Resource" path="res://data/wiki/articles/taking_damage.tres" id="10_damage"]
 [ext_resource type="Resource" path="res://data/wiki/articles/knockback.tres" id="11_knockback"]
+[ext_resource type="Resource" path="res://data/wiki/articles/era_portal.tres" id="12_portal"]
+[ext_resource type="Resource" path="res://data/run.tres" id="13_run"]
 
 [resource]
 script = ExtResource("1_wiki")
-articles = Array[ExtResource("2_article")]([ExtResource("3_xp"), ExtResource("4_aiming"), ExtResource("9_projectiles"), ExtResource("10_damage"), ExtResource("11_knockback"), ExtResource("5_slots")])
+articles = Array[ExtResource("2_article")]([ExtResource("3_xp"), ExtResource("4_aiming"), ExtResource("9_projectiles"), ExtResource("10_damage"), ExtResource("11_knockback"), ExtResource("5_slots"), ExtResource("12_portal")])
 codex = ExtResource("6_codex")
 leveling = ExtResource("7_leveling")
 character = ExtResource("8_kaya")
+run = ExtResource("13_run")

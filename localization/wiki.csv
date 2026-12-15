@@ -30,4 +30,10 @@ WIKI_DAMAGE_BODY,"Enemies hurt you by touching you. The enemy that lands the hit
 
 After a hit you are invulnerable for {hurt_invulnerability} s: while it lasts, your character blinks, and enemies touching you deal no damage.",,,,,
 WIKI_KNOCKBACK_TITLE,Knockback,,,,,
+WIKI_ERA_PORTAL_TITLE,Changing eras,,,,,
+WIKI_ERA_PORTAL_BODY,"After about {portal_minutes} minutes in an era, a portal to the next era opens near you. Enemies can't enter the circle around it, so running to the portal is also a way to escape the horde.
+
+Once the portal opens, you have {portal_deadline} seconds to go through it. Meanwhile the era collapses: the horde grows and the ground cracks at the edges. When time runs out, the portal pulls you in.
+
+In the new era, you keep every weapon and passive you have. New items offered on level up come from the new era, and items you already own can still level up.",,,,,
 WIKI_KNOCKBACK_BODY,"Your hits push enemies back a little, in the direction of the hit. Each weapon pushes with its own strength, and heavier enemies resist part of the push or all of it.",,,,,
