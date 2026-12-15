@@ -45,12 +45,13 @@ func _lingering() -> bool:
 	return not _mark_times.is_empty()
 
 
-## Radius of the glowing pool now (it grows while the beam is on).
+## Radius of the glowing pool now: it grows from its start size (wider at
+## max level) to the whole damage zone when the beam goes out.
 func _pool_radius(progress: float) -> float:
-	var scale: float = lerpf(style.pool_scale.x, style.pool_scale.y, progress)
+	var start: float = style.pool_start_scale
 	if level >= style.more_sparks_from_level:
-		scale *= style.max_level_pool_scale
-	return _radius * scale
+		start *= style.max_level_pool_scale
+	return _radius * lerpf(minf(start, 1.0), 1.0, progress)
 
 
 func _on_warning() -> void:
@@ -82,15 +83,12 @@ func _draw_ground(canvas: Node2D) -> void:
 		draw_ground_ellipse(canvas, _center, _radius, style.area_fill_color, true)
 		draw_ground_ellipse(canvas, _center, _radius, style.area_edge_color, false)
 		var progress: float = clampf((_visual - _on_start) / maxf(_on_end - _on_start, 0.001), 0.0, 1.0)
-		# The last color (magenta) fills the whole damage zone; the others
-		# (white center, cyan) are the pool that grows in the middle.
-		var rings: int = style.pool_colors.size()
-		if rings > 0:
-			draw_ground_ellipse(canvas, _center, _radius, style.pool_colors[rings - 1], true)
+		# The pool (white center, cyan, magenta edge) grows until its edge
+		# reaches the edge of the damage zone when the beam goes out.
 		var pool: float = _pool_radius(progress)
-		var inner: int = rings - 1
-		for k: int in inner:
-			draw_ground_ellipse(canvas, _center, roundf(pool * float(inner - k) / inner), style.pool_colors[inner - 1 - k], true)
+		var rings: int = style.pool_colors.size()
+		for k: int in rings:
+			draw_ground_ellipse(canvas, _center, roundf(pool * float(rings - k) / rings), style.pool_colors[rings - 1 - k], true)
 	else:
 		var alpha: float = stepped(1.0 - off_progress(), style.fade_steps)
 		draw_ground_ellipse(canvas, _center, _radius, Color(style.area_edge_color, style.area_edge_color.a * alpha), false)

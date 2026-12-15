@@ -60,11 +60,11 @@ extends Resource
 @export var spark_interval: float = 0.06
 @export var more_sparks_from_level: int = 6
 @export var more_sparks_factor: int = 2
-## Glowing ground: the last color (magenta) fills the whole damage zone; the
-## others (white center, cyan around it) are a pool whose size (fractions of
-## the area's radius) grows from when the beam lands to when it goes out; at
-## max level it is wider by `max_level_pool_scale`.
-@export var pool_scale: Vector2 = Vector2(0.35, 0.6)
+## Glowing pool: rings from the center out (white, cyan, magenta). It lands
+## at `pool_start_scale` of the area's radius (times `max_level_pool_scale`
+## at max level) and grows until its magenta edge reaches the edge of the
+## damage zone when the beam goes out.
+@export var pool_start_scale: float = 0.35
 @export var max_level_pool_scale: float = 1.4
 @export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0, 0.9), Color(0.25, 0.9, 1.0, 0.7), Color(0.95, 0.3, 0.85, 0.5)])
 ## The molten mark after the beam: seconds it stays and the colors it cools
