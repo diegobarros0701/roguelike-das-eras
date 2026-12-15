@@ -12,9 +12,10 @@ extends Node
 ##    screen edges).
 ## 2. When the player walks close enough to the portal, or wherever the
 ##    player is when the deadline ends, the portal swallows them: the game
-##    slows down and the player is spaghettified into the
-##    ring in one continuous motion (SwallowEffect).
-## 3. Rupture: the swollen portal settles and closes in a flash.
+##    slows down and the player, standing still, flickers between the colors
+##    of the eras (FlickerEffect).
+## 3. Rupture: a hard cut (the player is gone) with a short white flash; the
+##    portal closes.
 ## 4. Temporal wave: a ring grows from the player until it covers the screen;
 ##    inside it the floor is the new era's and enemies dissolve without XP.
 ## 5. Arrival: normal speed, the era's title and HUD color, then a calm with
@@ -58,7 +59,9 @@ var _wave_radius_end: float = 0.0
 var _wave_emit_cooldown: float = 0.0
 ## The era being left, for the dust on the wave front.
 var _previous_era: EraData
-var _swallow_effect: SwallowEffect
+var _swallow_effect: FlickerEffect
+## Where the player stood while flickering (they come back there).
+var _flicker_spot: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -105,12 +108,9 @@ func _process(_delta: float) -> void:
 		Phase.SWALLOWED:
 			_update_swallow(real_delta)
 		Phase.RUPTURE:
-			# First half: the swollen ring settles; second half: it closes.
+			# The portal closes behind the flash.
 			var progress: float = clampf(_phase_time / maxf(rules.rupture_time, 0.001), 0.0, 1.0)
-			var settle: float = clampf(progress * 2.0, 0.0, 1.0)
-			_portal.swell = rules.portal_swell * (1.0 - settle) * (1.0 - settle)
-			var close: float = clampf(progress * 2.0 - 1.0, 0.0, 1.0)
-			_portal.closing = close * close
+			_portal.closing = progress
 			if progress >= 1.0:
 				_start_wave()
 		Phase.WAVE:
@@ -231,21 +231,16 @@ func _swallow() -> void:
 	Events.portal_countdown.emit(-1.0)
 	Events.collapse_changed.emit(1.0)
 	Events.spawning_paused.emit(true)
-	var ring_center: Vector2 = _portal.global_position + Vector2(0.0, -Portal.RING_HEIGHT)
-	# How fast the player was already going toward the mouth, as seen on screen
-	# (before the slow motion), so the swallow goes on without a jolt.
-	var toward: Vector2 = (ring_center - player.global_position).normalized()
-	var speed: float = maxf(player.velocity.dot(toward), 0.0) * GameSpeed.speed()
 	GameSpeed.request(SLOW_MOTION_ID, rules.slow_motion_scale)
 	var texture: Texture2D = player.current_frame_texture()
 	var top_left: Vector2 = player.current_frame_top_left()
 	player.begin_suck()
-	_swallow_effect = SwallowEffect.new()
-	# In the y-sorted world just in front of the portal, so the body is drawn
-	# over the ring from every side (from behind, the ring would hide it).
-	_swallow_effect.position = _portal.global_position.round() + Vector2(0.0, 1.0)
+	_flicker_spot = player.global_position
+	_swallow_effect = FlickerEffect.new()
+	# In the y-sorted world where the player stands.
+	_swallow_effect.position = player.global_position.round()
 	world.add_child(_swallow_effect)
-	_swallow_effect.start(texture, top_left, ring_center, speed, rules)
+	_swallow_effect.start(texture, top_left, rules)
 	_last_ticks = Time.get_ticks_usec()
 	Events.sound_requested.emit(&"portal_swallow", _portal.global_position)
 
@@ -254,7 +249,7 @@ func _update_swallow(real_delta: float) -> void:
 	var rules: PortalRules = _rules()
 	if _swallow_effect != null:
 		_swallow_effect.advance(real_delta)
-	var progress: float = clampf(_phase_time / maxf(rules.swallow_time, 0.001), 0.0, 1.0)
+	var progress: float = clampf(_phase_time / maxf(rules.flicker_time, 0.001), 0.0, 1.0)
 	_portal.pull = lerpf(1.0, 5.0, progress)
 	# Ends when the back tip goes in; the rupture starts with the snap (the
 	# ring pops swollen, then settles and closes).
@@ -273,7 +268,7 @@ func _free_swallow_effect() -> void:
 func _start_rupture() -> void:
 	var rules: PortalRules = _rules()
 	_set_phase(Phase.RUPTURE)
-	Events.screen_flash.emit(rules.flash_color, rules.rupture_time)
+	Events.screen_flash.emit(rules.flash_color, rules.flash_time)
 	Events.screen_shake.emit(0.6)
 	Events.sound_requested.emit(&"portal_rupture", _portal.global_position)
 
@@ -283,7 +278,7 @@ func _start_wave() -> void:
 	var rules: PortalRules = _rules()
 	_wave_center = _portal.global_position
 	_remove_portal()
-	player.reappear(_wave_center)
+	player.reappear(_flicker_spot)
 	_set_phase(Phase.WAVE)
 	_wave_emit_cooldown = 0.0
 	# The wave must reach the farthest visible corner. The camera is centered

@@ -40,12 +40,14 @@ extends Resource
 @export var slow_motion_scale: float = 0.3
 ## Seconds (real time) of the rupture (the portal swells and closes behind a
 ## flash) and of the temporal wave.
-@export var rupture_time: float = 0.3
-@export var wave_time: float = 1.4
+@export var rupture_time: float = 0.1
+@export var wave_time: float = 1.3
 ## How much the portal swells at the start of the rupture (0.35 = 35% bigger).
 @export var portal_swell: float = 0.35
-## Full-screen flash when the portal closes over the player.
+## Full-screen flash when the portal closes over the player, and how long it
+## takes to fade (real seconds).
 @export var flash_color: Color = Color(1.0, 1.0, 1.0, 0.75)
+@export var flash_time: float = 0.15
 ## How far past the screen corners the wave goes (px).
 @export var wave_margin: float = 48.0
 ## Particles along the wave front: points per emission and seconds between them.
@@ -83,3 +85,25 @@ extends Resource
 @export_range(0.0, 1.5) var taper: float = 0.9
 ## Thinnest the body gets, as a part of its width (it never vanishes sideways).
 @export_range(0.0, 1.0) var min_width: float = 0.12
+
+@export_group("Flicker")
+## Variation "era flicker": the player stands still and their silhouette jumps
+## between the colors of the eras, faster and faster, like a TV channel being
+## changed; then a hard cut (gone from one frame to the next) and a flash.
+## Times are real seconds.
+@export var flicker_time: float = 0.6
+## Seconds between two color changes: at the start (x) and at the end (y).
+@export var flicker_interval: Vector2 = Vector2(0.14, 0.02)
+## How the changes speed up (1 = steadily, higher = later and faster).
+@export var flicker_ease: float = 1.5
+## Most pixels the body shifts sideways on each change (1 or 2).
+@export var flicker_shift: int = 2
+## One palette per era, darkest to brightest: each pixel takes the shade that
+## matches its brightness. Stone/earth, ember/orange, metal/blue-grey,
+## neon/cyan-magenta.
+@export var flicker_palettes: Array[PackedColorArray] = [
+	PackedColorArray([Color(0.23, 0.17, 0.12), Color(0.45, 0.34, 0.22), Color(0.66, 0.53, 0.36), Color(0.85, 0.76, 0.6)]),
+	PackedColorArray([Color(0.3, 0.08, 0.04), Color(0.65, 0.2, 0.05), Color(0.95, 0.45, 0.1), Color(1.0, 0.8, 0.35)]),
+	PackedColorArray([Color(0.16, 0.19, 0.24), Color(0.33, 0.38, 0.46), Color(0.55, 0.62, 0.7), Color(0.8, 0.86, 0.92)]),
+	PackedColorArray([Color(0.12, 0.05, 0.2), Color(0.85, 0.2, 0.75), Color(0.3, 0.9, 1.0), Color(0.9, 1.0, 1.0)]),
+]
