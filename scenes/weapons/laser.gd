@@ -15,8 +15,8 @@ extends Weapon
 ## 4. off: the zigzag breaks into pieces that vanish in steps; the emitter is
 ##    taken apart in lines.
 ## The cooldown counts after the whole sequence, so shots never overlap. The
-## emitter and the beam follow the player while she moves; only the direction
-## stays locked. Everything is drawn by code on the game's pixel grid; the
+## emitter and the beam stay where the shot started, fixed in the world, while
+## the player keeps moving. Everything is drawn by code on the game's pixel grid; the
 ## look is in `style`.
 
 ## Visuals of the emitter, the beam and its hits.
@@ -29,8 +29,8 @@ var _direction: Vector2 = Vector2.RIGHT
 var _locked: bool = false
 ## Emitter size of this shot (the level may change during it).
 var _radius: int = 4
-## Emitter's ground point, relative to the player.
-var _offset: Vector2 = Vector2.ZERO
+## Emitter's ground point in the world, fixed for the whole shot.
+var _anchor: Vector2 = Vector2.ZERO
 ## Game seconds since the shot started (hits), and the same clock advanced
 ## every frame (drawing).
 var _time: float = 0.0
@@ -54,8 +54,10 @@ var _branch_times: PackedFloat32Array = PackedFloat32Array()
 var _line_times: PackedFloat32Array = PackedFloat32Array()
 var _line_shifts: PackedInt32Array = PackedInt32Array()
 var _drawn_last_frame: bool = false
-## The beam is drawn on this child, above the characters (the emitter is drawn
-## by the weapon itself, sorted with the player).
+## The emitter and the beam are drawn on these children, in world
+## coordinates (`top_level`: they don't move with the player). The beam's is
+## above the characters; the emitter's is sorted with the player.
+var _emitter_canvas: Node2D
 var _beam_canvas: Node2D
 
 
@@ -64,7 +66,12 @@ func _ready() -> void:
 	if style == null:
 		push_error("Laser has no style")
 	_effects = get_tree().get_first_node_in_group(PixelEffects.GROUP)
+	_emitter_canvas = Node2D.new()
+	_emitter_canvas.top_level = true
+	_emitter_canvas.draw.connect(_draw_emitter)
+	add_child(_emitter_canvas)
 	_beam_canvas = Node2D.new()
+	_beam_canvas.top_level = true
 	_beam_canvas.z_index = 1
 	_beam_canvas.draw.connect(_draw_beam)
 	add_child(_beam_canvas)
@@ -77,7 +84,7 @@ func _attack(current: WeaponLevel) -> void:
 	_radius = style.emitter_radius(level)
 	# Only where the emitter appears; the aim itself is locked at the charge.
 	var side: float = 1.0 if attack_direction().x >= 0.0 else -1.0
-	_offset = Vector2(style.emitter_side * side, 0.0)
+	_anchor = player.global_position + Vector2(style.emitter_side * side, 0.0)
 	_locked = false
 	_time = 0.0
 	_visual = 0.0
@@ -191,17 +198,17 @@ func _process(delta: float) -> void:
 
 
 func _redraw() -> void:
-	queue_redraw()
+	_emitter_canvas.queue_redraw()
 	_beam_canvas.queue_redraw()
 
 
 func _emitter_ground() -> Vector2:
-	return player.global_position + _offset
+	return _anchor
 
 
-## Center of the emitter, relative to the player (in the air).
+## Center of the emitter in the world (in the air).
 func _emitter_center() -> Vector2:
-	return (_offset + Vector2(0.0, -style.emitter_height)).floor()
+	return (_anchor + Vector2(0.0, -style.emitter_height)).floor()
 
 
 ## Where the beam starts: the emitter's tip on the side of the shot.
@@ -227,7 +234,7 @@ func _shuffle_lines() -> void:
 ## while the beam goes out; each line flickers sideways as it comes and goes.
 ## During the charge the core lights up in steps and stays lit while firing.
 ## At max level a glow pulses around it.
-func _draw() -> void:
+func _draw_emitter() -> void:
 	_drawn_last_frame = _stats != null
 	if _stats == null:
 		return
@@ -241,7 +248,7 @@ func _draw() -> void:
 	var assembled: bool = _visual >= style.appear_time and _visual < _fire_end
 	if assembled and level >= style.glow_from_level:
 		var grow: int = 1 + (floori(_visual / maxf(style.glow_interval, 0.001)) % 2)
-		_draw_diamond_outline(self, center, radius + grow, style.glow_color)
+		_draw_diamond_outline(_emitter_canvas, center, radius + grow, style.glow_color)
 	for line: int in radius * 2 + 1:
 		var y: int = line - radius
 		var shift: int = _line_shift(line)
@@ -250,7 +257,7 @@ func _draw() -> void:
 		var half: int = radius - absi(y)
 		for x: int in range(-half, half + 1):
 			var border: bool = absi(x) == half or absi(y) == radius
-			draw_rect(Rect2(center + Vector2(x + shift, y), Vector2.ONE), style.emitter_border_color if border else core)
+			_emitter_canvas.draw_rect(Rect2(center + Vector2(x + shift, y), Vector2.ONE), style.emitter_border_color if border else core)
 
 
 ## Sideways shift of a line of the emitter now, or 999 if it isn't showing.
