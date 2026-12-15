@@ -93,6 +93,16 @@ A animação de reação só existe na direção sudeste; quando o portal fica �
 
 Quase tudo é feito por código (anel, troca do chão, partículas, desaceleração, título); o portal pode ganhar um sprite se precisar de um desenho mais elaborado. Os inimigos **evoluírem** para a versão da nova era, em vez de se desfazerem, fica para quando existirem os sprites (ver "Banco de ideias"). Todos os tempos, o prazo, o tamanho da zona de proteção e a intensidade do colapso ficam nos dados, para ajustar jogando (`data/portal.tres`; as fases da transição contam tempo real, então a câmera lenta não as alonga). As partículas da onda vêm de cada era (`wave_particles` em `data/eras/*.tres`): na frente da onda, metade é da era que acaba e metade da que começa; os inimigos desfeitos soltam as partículas da morte deles e as da era nova.
 
+**Variações da entrada testadas e descartadas** (dez/2026), para não repetir o experimento. Os branches `portal/*` ficam no repositório até serem apagados.
+
+- `portal/spaghetti`: a primeira versão. O portal sugava a Kaya como um aspirador de desenho animado, esticando e afinando o corpo até a boca do anel; descartada porque deforma a pixel art.
+- `portal/pixel-vortex`: o corpo da Kaya se desmontava em pixels que entravam um a um no portal, numa espiral cada vez mais fechada e rápida.
+- `portal/time-tear`: em vez da onda temporal, rachaduras retas (como vidro quebrado) saíam do portal pela tela, já com a cor da era nova dentro, e os pedaços do chão antigo caíam e sumiam, levando os inimigos.
+- `portal/cinematic`: o jogo congelava em cinza (só a Kaya e o portal coloridos), ela era sugada para um túnel de luz com as cores das eras e caía do céu onde estava o portal, com poeira, tremida e achatamento.
+- `portal/era-flicker-trail`: o piscar entre as cores das eras, mas a cada troca a Kaya saltava um passo na direção do portal, deixando um fantasma nas cores da era anterior.
+- `portal/era-flicker-tether-fx`: o fio de energia sem animação de reação: ao ser preso, a Kaya levava um tranco (flash branco e faíscas no peito) e era erguida do chão (a sombra ficava e encolhia) antes do puxão; o escorregar e a poeira foram testados e tirados por quase não aparecerem.
+- `portal/era-flicker-tether-anim-fx`: o arrasto com `Pull_resist` escolhido, somado a efeitos: tranco com flash e faíscas, a ponta da lança riscando um sulco no chão (poeira e lascas), a lança arrancada do chão no puxão final e os pés escorregando.
+
 **Modo infinito (depois do MVP).** O modo infinito não tenta ficar equilibrado para sempre. O poder do jogador cresce rápido no começo e depois desacelera. O dos inimigos cresce devagar no começo e depois sem limite. Por um tempo o jogador se sente muito forte, até que as curvas se cruzam e a run termina. O jogo existe para ver o quão longe cada build chega.
 
 1. **Ciclos de eras:** depois do chefe final, a run continua no Ciclo II, III, e assim por diante. Cada ciclo repete as etapas com inimigos mais fortes e um modificador novo.
@@ -489,6 +499,34 @@ O teste passa se o personagem for o mesmo em todas as direções e quadros, se d
 
 **Ataque do lobo, 1ª tentativa (14/12, PixelLab, Custom, direção north):** reprovada. O prompt pedia a boca aberta e as presas visíveis, e de costas a IA virou a cabeça para a câmera para mostrar a boca. A descrição foi reescrita (ver Lobo → Ataque).
 
+### Código, sprite ou animação
+
+Regra prática: **o código cuida do movimento e do comportamento; o sprite cuida da forma.** Na maioria dos casos, o resultado é uma mistura dos dois.
+
+- **Feito por código** quando a forma é simples (pedra, feixe, anel, faísca, poeira), o movimento depende do jogo (trajetória, arco, giro, ricochete), a aparência muda com os dados (tamanho por nível, cor esquentando) ou aparece em grande quantidade (partículas, projéteis). É fácil de ajustar e acompanha o balanceamento.
+- **Sprite ou animação pronta** quando a forma precisa ser reconhecível (drone, clava, portal elaborado, personagens), o movimento é orgânico, quadro a quadro (bicho correndo, explosão desenhada), ou é um momento especial em que o desenho importa mais que a flexibilidade (golpe de chefe, estouro de fusão).
+- **Teste do quadrado:** "se eu trocar essa coisa por um quadrado, o jogador ainda entende o que é?" Se sim (a pedra da Funda vira um quadradinho cinza e continua parecendo uma pedra voando), código basta. Se não (o drone vira um quadrado e deixa de ser um drone), precisa de sprite.
+
+| Habilidade | Forma | Movimento e efeitos |
+| --- | --- | --- |
+| Funda | Código: pedra simples | Código: arco, giro, rastro, estilhaços |
+| Laser | Código: feixe brilhante | Código: pulsação, impacto |
+| Pulso EMP | Código: anel de energia | Código: expansão, faíscas |
+| Drone | Sprite: o drone precisa parecer um drone | Código: órbita, disparos |
+| Lança (Kaya) | Animação da Kaya estocando | Código: rastro do golpe |
+| Lança conjurada | Sprite de uma lança de pedra | Código: aparecer, estocar, sumir |
+| Clava conjurada | Sprite de uma clava | Código: arco do golpe, empurrão |
+
+### 2D ou 3D
+
+**Decisão atual:** arte em 2D, gerada direto como pixel art no PixelLab. A comparação com o caminho 3D (modelo 3D animado e renderizado como pixel art) fica para explorar depois.
+
+- **A favor do 2D:** rápido, já validado com a Kaya e o Lobo, pixel art de verdade, sem aprender outra ferramenta.
+- **A favor do 3D:** consistência total entre direções e quadros, animações reaproveitáveis entre personagens, variações baratas (equipamento, estilo por era) e direções extras de graça.
+- **Contra o 3D:** curva de aprendizado (Blender, esqueleto, renderização com pixelização), muito trabalho antes do primeiro resultado, risco de visual "renderizado demais" e quadrúpedes mais difíceis de animar. Misturar 2D e 3D no mesmo jogo exige calibrar paleta e tamanho de pixel.
+- **Quando reavaliar:** se o número de personagens e animações crescer muito (vertical slice), se o PixelLab falhar repetidamente num tipo de animação, ou se o **estilo do personagem por era** (Banco de ideias) for adotado. Um teste pequeno (um modelo, uma animação, visto no jogo) decide sem apostar o projeto.
+- **Para decidir com dados:** anotar quanto custa cada personagem completo no 2D (gerações, tentativas reprovadas e horas).
+
 ### Áudio e Steam
 
 **Áudio:** efeitos sonoros e músicas também por IA. Antes de usar qualquer ferramenta, confirmar que o plano escolhido permite uso comercial.
@@ -529,6 +567,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - **Fusão depende da era:** o mesmo par de armas gera resultados diferentes conforme a era em que a fusão acontece. Como os portais são sorteados, adiar uma fusão vira uma aposta.
 - **O Viajante:** elite raro de outra era; ao ser derrotado, permite pegar um item daquela era antes da hora.
 - **Afinidade do personagem:** armas da era do personagem ganham bônus e aparecem um pouco mais.
+- **Estilo do personagem por era:** a roupa-base continua a da era do personagem, mas ganha detalhes da era em que ele está (ex.: a Kaya na Tecnologia com detalhes neon no manto de pele). Em aberto: o visual **troca** (só a era atual; cerca de 5 versões por personagem) ou **acumula** (um pedaço de cada era visitada, contando o caminho da run; o número de combinações explode). No 2D, cada versão exige todas as animações de novo; é um dos motivos para avaliar o 3D (ver "2D ou 3D").
 
 **Mais tarde**
 

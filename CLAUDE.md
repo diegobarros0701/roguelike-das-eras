@@ -68,8 +68,9 @@ docs/
 4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
 5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem. **Mecânica nova que o jogador precisa entender ganha (ou atualiza) o seu artigo da wiki no mesmo passo.**
 6. **Efeitos e sons:** cada arma só é aprovada com os efeitos visuais (VFX) feitos. Os sons (SFX) entram quando eu fornecer os arquivos; até lá, deixe o ponto de disparo do som pronto no código. Sons precisam de limite de quantos tocam ao mesmo tempo.
-7. **Banco de ideias:** ideias do "Banco de ideias" do GDD não são implementadas sem pedido explícito, exceto as marcadas para o protótipo.
-8. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
+7. **Código, sprite ou animação:** por padrão, efeitos, projéteis e formas simples são feitos por código (regra e "teste do quadrado" em "Código, sprite ou animação" no GDD). Quando algo novo precisar de sprite ou animação para ser reconhecível, não improvise um desenho detalhado por código: avise, use um placeholder simples e deixe o ponto de troca pronto para quando o asset chegar do PixelLab.
+8. **Banco de ideias:** ideias do "Banco de ideias" do GDD não são implementadas sem pedido explícito, exceto as marcadas para o protótipo.
+9. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte.
 
 ## Ordem do protótipo
 
