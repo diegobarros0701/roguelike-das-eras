@@ -3,6 +3,17 @@
 All notable changes to Roguelike das Eras, for players. The game follows
 [Semantic Versioning](https://semver.org/): `0.x.y` until release.
 
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- **Zenith**, a new Technology weapon: a beam of energy from the sky
+  locks onto a random enemy on screen, aiming where it is heading. After a
+  short warning on the ground it burns like a blowtorch for 2 seconds,
+  spraying sparks; every enemy inside the glowing area takes damage until
+  the beam goes out. At level 6 the area is much larger and the beam strikes
+  almost without pause.
+
 ## [0.1.0] - 2026-12-15
 
 The first prototype: survive the hordes of two eras and travel between them
