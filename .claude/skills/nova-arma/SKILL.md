@@ -27,7 +27,7 @@ Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquit
 - **Dano:** sempre por `damage_of()`, para incluir as passivas.
 - **Alvos:** pela grade do `EnemyManager` (`query_radius`, `query_line`, `query_nearest`, `apply_damage`), nunca `Area2D`. Para lembrar de um inimigo entre passos, use `id_of(index)`.
 - **Projéteis** vão para o `ProjectileManager`. **Feixes** seguem o padrão do Laser. Outro tipo (área, órbita): proponha a estrutura antes de escrever.
-- **Habilidades nunca aparecem na mão do personagem.** São ecos conjurados ao lado dele.
+- **Habilidades nunca aparecem na mão do personagem.** São ecos conjurados ao lado dele (a única exceção é o ataque de assinatura: ver "Arma de assinatura e ataque de assinatura" no GDD).
 
 ## 3. Catálogo e textos
 
@@ -36,7 +36,7 @@ Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquit
 
 ## 4. Wiki
 
-- A página do item é montada a partir do catálogo: confira se nome, era e efeito por nível aparecem.
+- A página do item é montada a partir do catálogo. Quando houver a tela da wiki, confira se nome, era e efeito por nível aparecem; por enquanto, confira o `id`, as chaves de tradução e a `lore_key`.
 - Se a arma traz uma **mecânica nova** que o jogador precisa entender (atordoamento, órbita, queimadura), crie ou atualize o artigo em `data/wiki/articles/` e `localization/wiki.csv`, com números e teclas por placeholder em `WikiData.facts()`.
 - Rode o jogo em debug e confira no log que `WikiData.validate()` não acusou nada.
 
@@ -55,11 +55,11 @@ Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquit
 
 ## 7. Verificação antes de pedir teste
 
-- Rode `--headless --path . --quit-after 300` e leia o log (sem erros de script nem avisos da wiki).
+- Rode `--headless --path . --quit-after 300` e leia o log (sem erros de script nem avisos da wiki). Essa checagem só carrega as armas com que a Kaya começa: rode também uma cena temporária que equipa a arma e a sobe até o nível 6, lendo o log.
 - **Desempenho:** meça a arma no nível 6 com ~1000 lobos, sozinha e junto com as outras armas no nível 6. Atualize a "Medição de referência" no `CLAUDE.md`. Se o pior quadro passar do orçamento, avise e proponha alternativas antes de otimizar.
 
 ## 8. Teste e encerramento
 
-- Diga ao usuário exatamente o que testar e o que esperar: como pegar a arma (level up ou F4), com inimigos (F2 para estresse), e o nível 6 (F4). Peça um vídeo com inimigos na tela e outro no nível 6.
+- Diga ao usuário exatamente o que testar e o que esperar: como pegar a arma (no level up; F6 dá o XP que falta para o próximo nível), com inimigos (F2) e no nível 6 (F4 cinco vezes). Peça um vídeo com inimigos na tela e outro no nível 6.
 - Se algum número ou comportamento mudar durante os ajustes, atualize a ficha no GDD no mesmo passo.
 - Commit só depois do "Aprovado", com mensagem curta em inglês.

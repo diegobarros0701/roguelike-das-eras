@@ -24,7 +24,7 @@ Use quando o usuário pedir para testar várias versões de uma mesma coisa (uma
 
 ## 3. Entregar para teste
 
-- Explique como trocar de branch (comando exato no Git Bash, ou ofereça trocar por ele) e lembre de fechar e reabrir o jogo no editor depois de trocar.
+- Explique como trocar de branch (comando exato no terminal, ou ofereça trocar por ele) e lembre de fechar e reabrir o jogo no editor depois de trocar.
 - Para cada variação: o que testar, o que esperar e como provocar a situação rapidamente (teclas de debug, como F10 para o portal e F4 para o nível 6).
 - Peça um vídeo de cada variação, nas mesmas condições.
 
