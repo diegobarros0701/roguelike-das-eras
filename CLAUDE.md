@@ -39,7 +39,7 @@ Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must
   - `--check-only --script` e scripts rodados com `-s` **não carregam autoloads** (como `Events`) e acusam falsos erros. Para checar de verdade, rode o jogo: `--headless --path . --quit-after 300`. Para medir desempenho ou tirar capturas, rode uma cena temporária (`--path . res://cena.tscn`), que carrega os autoloads, e apague-a depois.
 - Use uma única instalação do Godot para o projeto (esta), para não bagunçar a pasta de cache `.godot/`.
 - Git pelo Git for Windows (não pelo WSL), para não alternar dois Gits no mesmo repositório. O `.gitattributes` com `* text=auto eol=lf` mantém os fins de linha consistentes.
-- `.gitignore`: ignore a pasta `.godot/` (cache que o Godot recria). Os arquivos `.import` ao lado dos PNGs devem ser commitados.
+- `.gitignore`: ignore a pasta `.godot/` (cache que o Godot recria) e os `*.translation` (gerados pelo Godot a partir dos CSV de `localization/`; versionados, eles mudavam a cada troca de branch e travavam o `git switch`). Os arquivos `.import` ao lado dos PNGs e dos CSV devem ser commitados.
 - Para o teste de jogabilidade, sou eu quem joga: diga o que testar e o que esperar.
 
 ## Estrutura de pastas
