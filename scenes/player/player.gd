@@ -91,6 +91,11 @@ func damage_multiplier() -> float:
 	return 1.0 + stat_bonus(PassiveData.Stat.DAMAGE) / 100.0
 
 
+## Multiplier applied to the cooldown of every weapon (never below 10%).
+func cooldown_multiplier() -> float:
+	return maxf(1.0 - stat_bonus(PassiveData.Stat.COOLDOWN) / 100.0, 0.1)
+
+
 func pickup_radius() -> float:
 	return data.pickup_radius
 

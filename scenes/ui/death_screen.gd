@@ -11,10 +11,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"restart"):
-		get_tree().paused = false
+		GameSpeed.reset()
 		get_tree().reload_current_scene()
 
 
 func _on_player_died() -> void:
 	show()
-	get_tree().paused = true
+	GameSpeed.pause(&"death")

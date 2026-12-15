@@ -7,11 +7,14 @@ extends Node
 ## items the player already owns can always be leveled up. Full slots and
 ## maxed items are never offered.
 
+## Name of this system's pause request in GameSpeed.
+const PAUSE_ID: StringName = &"level_up"
+
 @export var rules: LevelingData
 @export var player: Player
 @export var screen: LevelUpScreen
-## Era whose new items are offered (will come from EraData once eras exist).
-@export var current_era: StringName = &"stone"
+## Era whose new items are offered (from Events.era_changed).
+var current_era: StringName = &""
 ## Catalog of every weapon and passive that can be offered.
 @export var codex: Codex
 
@@ -24,6 +27,7 @@ var _pending: int = 0
 
 func _ready() -> void:
 	Events.xp_collected.connect(_on_xp_collected)
+	Events.era_changed.connect(func(era: EraData) -> void: current_era = era.id)
 	screen.option_chosen.connect(_on_option_chosen)
 	_emit_experience.call_deferred()
 
@@ -53,7 +57,7 @@ func _present_next() -> void:
 	if options.is_empty() or not player.is_alive():
 		_pending = 0
 		return
-	get_tree().paused = true
+	GameSpeed.pause(PAUSE_ID)
 	screen.present(options)
 
 
@@ -64,7 +68,7 @@ func _on_option_chosen(option: UpgradeOption) -> void:
 		_present_next()
 	if _pending <= 0:
 		screen.hide()
-		get_tree().paused = false
+		GameSpeed.unpause(PAUSE_ID)
 
 
 func _roll_options() -> Array[UpgradeOption]:

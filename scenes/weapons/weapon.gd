@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	if _cooldown_left > 0.0:
 		return
 	var current: WeaponLevel = stats()
-	_cooldown_left = current.cooldown
+	_cooldown_left = current.cooldown * player.cooldown_multiplier()
 	_attack(current)
 
 

@@ -47,6 +47,51 @@ static func load_from_metadata(metadata_path: String, state_index: int = 0) -> P
 	return sprite_set
 
 
+## A stand-in for a character without sprites yet: one still frame with a
+## simple shape (an oval body, a darker outline and an accent "eye"), used for
+## every active direction of `animation`. Cached by `key`.
+static func placeholder(key: String, size: Vector2i, color: Color, accent: Color, animation: StringName) -> PixelLabSpriteSet:
+	var cache_key: String = "placeholder#%s" % key
+	if _cache.has(cache_key):
+		return _cache[cache_key]
+	var sprite_set: PixelLabSpriteSet = PixelLabSpriteSet.new()
+	sprite_set.frames.remove_animation(&"default")
+	var texture: ImageTexture = ImageTexture.create_from_image(_placeholder_image(size, color, accent))
+	for direction: StringName in Directions.ACTIVE:
+		var anim_name: StringName = animation_name(animation, direction)
+		sprite_set.frames.add_animation(anim_name)
+		sprite_set.frames.set_animation_speed(anim_name, 1.0)
+		sprite_set.frames.add_frame(anim_name, texture)
+		# Feet (the bottom row) on the node origin, like the exported sprites.
+		sprite_set.offsets[anim_name] = Vector2(-floorf(size.x / 2.0), -size.y)
+	_cache[cache_key] = sprite_set
+	return sprite_set
+
+
+static func _placeholder_image(size: Vector2i, color: Color, accent: Color) -> Image:
+	var image: Image = Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var half: Vector2 = Vector2(size) / 2.0
+	var outline: Color = color.darkened(0.55)
+	for y: int in size.y:
+		for x: int in size.x:
+			var dx: float = (x + 0.5 - half.x) / half.x
+			var dy: float = (y + 0.5 - half.y) / half.y
+			if dx * dx + dy * dy > 1.0:
+				continue
+			var inner_x: float = (x + 0.5 - half.x) / maxf(half.x - 1.0, 0.5)
+			var inner_y: float = (y + 0.5 - half.y) / maxf(half.y - 1.0, 0.5)
+			var is_edge: bool = inner_x * inner_x + inner_y * inner_y > 1.0
+			# Lighter top half, darker bottom half: reads as a rounded body.
+			var fill: Color = color.lightened(0.15) if y < half.y else color
+			image.set_pixel(x, y, outline if is_edge else fill)
+	# Eye: 2x1 accent pixels a little above the middle.
+	var eye_y: int = maxi(floori(half.y) - 2, 1)
+	var eye_x: int = floori(half.x) - 1
+	for x: int in range(eye_x, mini(eye_x + 2, size.x)):
+		image.set_pixel(x, eye_y, accent)
+	return image
+
+
 ## Name of the SpriteFrames animation for a PixelLab animation and direction.
 static func animation_name(animation: StringName, direction: StringName) -> StringName:
 	return StringName("%s_%s" % [String(animation).to_snake_case(), String(direction).replace("-", "_")])

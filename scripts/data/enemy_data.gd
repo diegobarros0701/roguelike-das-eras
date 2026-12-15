@@ -36,7 +36,8 @@ extends Resource
 @export var death_fps: float = 12.0
 
 @export_group("Sprites")
-## metadata.json of the enemy's PixelLab export.
+## metadata.json of the enemy's PixelLab export. Empty = the enemy is drawn as
+## a simple placeholder shape (see the Placeholder group) until it has sprites.
 @export_file("*.json") var sprite_metadata_path: String = ""
 ## Which state of the export to use (index in "states" of the metadata).
 @export var sprite_state_index: int = 0
@@ -44,3 +45,18 @@ extends Resource
 @export var move_animation: StringName = &"Running"
 ## Frames per second of the move animation.
 @export var move_fps: float = 12.0
+
+@export_group("Placeholder")
+## Size in pixels of the placeholder shape (an oval body with an "eye"), used
+## while the enemy has no sprites.
+@export var placeholder_size: Vector2i = Vector2i(10, 8)
+@export var placeholder_color: Color = Color(0.55, 0.58, 0.64)
+## Color of the eye and the outline accent.
+@export var placeholder_accent: Color = Color(0.25, 0.9, 1.0)
+
+
+## Sprites of this enemy: its PixelLab export, or a placeholder shape.
+func sprite_set() -> PixelLabSpriteSet:
+	if sprite_metadata_path.is_empty():
+		return PixelLabSpriteSet.placeholder(resource_path, placeholder_size, placeholder_color, placeholder_accent, move_animation)
+	return PixelLabSpriteSet.load_from_metadata(sprite_metadata_path, sprite_state_index)

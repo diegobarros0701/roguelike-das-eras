@@ -5,6 +5,7 @@ extends Node2D
 ## endless, the node follows the target (the player) in steps of one pattern
 ## period, so the jump is invisible and nothing is ever redrawn.
 ## Will be replaced by a TileMapLayer once there are real tiles.
+## The colors come from the current era (Events.era_changed).
 
 @export var target: Node2D
 ## Size of one diamond in pixels (2:1).
@@ -13,6 +14,8 @@ extends Node2D
 @export var radius_tiles: int = 26
 @export var color_a: Color = Color("4a5a3a")
 @export var color_b: Color = Color("52633f")
+## Thin line on the tile edges (alpha 0 = none).
+@export var line_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 var _pattern: ImageTexture
@@ -26,6 +29,15 @@ func _ready() -> void:
 	# the whole floor is a single draw call.
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_pattern = _build_pattern()
+	Events.era_changed.connect(_on_era_changed)
+
+
+func _on_era_changed(era: EraData) -> void:
+	color_a = era.ground_color_a
+	color_b = era.ground_color_b
+	line_color = era.ground_line_color
+	_pattern = _build_pattern()
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
@@ -44,13 +56,19 @@ func _draw() -> void:
 
 ## One period of the checkerboard: a diamond of color_b in the middle and
 ## quarter diamonds of color_a in the corners (centers of even tiles).
+## With a line color, the diamond edges get a 1 px line, 2 px wide per row
+## (the 2:1 slope), blended over the tile colors.
 func _build_pattern() -> ImageTexture:
 	var image: Image = Image.create(tile_size.x, tile_size.y, false, Image.FORMAT_RGBA8)
 	var half: Vector2 = Vector2(tile_size) / 2.0
+	var edge_width: float = 2.0 / half.x
 	for y: int in tile_size.y:
 		for x: int in tile_size.x:
-			var inside_center: bool = absf(x + 0.5 - half.x) / half.x + absf(y + 0.5 - half.y) / half.y <= 1.0
-			image.set_pixel(x, y, color_b if inside_center else color_a)
+			var distance: float = absf(x + 0.5 - half.x) / half.x + absf(y + 0.5 - half.y) / half.y
+			var color: Color = color_b if distance <= 1.0 else color_a
+			if line_color.a > 0.0 and absf(distance - 1.0) < edge_width:
+				color = color.blend(line_color)
+			image.set_pixel(x, y, color)
 	return ImageTexture.create_from_image(image)
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EraData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/era_data.gd" id="1_era"]
+[ext_resource type="Resource" uid="uid://d15bvjfxji6g7" path="res://data/waves/stone_wolves.tres" id="2_wave"]
+
+[resource]
+script = ExtResource("1_era")
+id = &"stone"
+name_key = &"ERA_STONE_NAME"
+ground_color_a = Color(0.2902, 0.3529, 0.2275, 1)
+ground_color_b = Color(0.3216, 0.3882, 0.2471, 1)
+ground_line_color = Color(0, 0, 0, 0)
+wave = ExtResource("2_wave")

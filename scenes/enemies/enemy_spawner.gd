@@ -1,6 +1,8 @@
 class_name EnemySpawner
 extends Node
 ## Spawns packs of enemies just outside the screen, following a WaveData.
+## The wave comes from the current era (Events.era_changed); a new era starts
+## its wave from the beginning.
 
 @export var wave: WaveData
 @export var manager: EnemyManager
@@ -9,6 +11,16 @@ extends Node
 
 var _elapsed: float = 0.0
 var _cooldown: float = 0.0
+
+
+func _ready() -> void:
+	Events.era_changed.connect(_on_era_changed)
+
+
+func _on_era_changed(era: EraData) -> void:
+	wave = era.wave
+	_elapsed = 0.0
+	_cooldown = 0.0
 
 
 func _physics_process(delta: float) -> void:

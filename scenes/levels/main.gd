@@ -1,6 +1,7 @@
 extends Node2D
-## Root of the game scene. Loads the player options, runs hit stops (short
-## pauses for heavy events) and handles debug keys (debug builds only).
+## Root of the game scene. Loads the player options, starts the run with a
+## clean GameSpeed, turns hit stops (short freezes for heavy events) into
+## GameSpeed requests and handles debug keys (debug builds only).
 
 ## Enemies spawned at once by the debug horde key.
 const DEBUG_HORDE_SIZE: int = 500
@@ -8,6 +9,8 @@ const DEBUG_HORDE_SIZE: int = 500
 ## keys, read directly (not input actions) since they are temporary.
 const DEBUG_DAMAGE_NUMBERS_KEY: Key = KEY_F7
 const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F8
+## Debug: jumps to the next era of the run at once (no portal, no effects).
+const DEBUG_NEXT_ERA_KEY: Key = KEY_F9
 
 ## Checked for broken links and missing texts at startup (debug builds).
 @export var wiki: WikiData
@@ -15,10 +18,12 @@ const DEBUG_SCREEN_SHAKE_KEY: Key = KEY_F8
 @onready var _player: Player = $World/Player
 @onready var _spawner: EnemySpawner = $EnemySpawner
 @onready var _leveling: LevelingSystem = $LevelingSystem
+@onready var _eras: EraDirector = $EraDirector
 
 
 func _enter_tree() -> void:
 	GameSettings.load_settings()
+	GameSpeed.reset()
 
 
 func _ready() -> void:
@@ -46,10 +51,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameSettings.toggle_damage_numbers()
 		elif key == DEBUG_SCREEN_SHAKE_KEY:
 			GameSettings.cycle_screen_shake()
+		elif key == DEBUG_NEXT_ERA_KEY:
+			_eras.advance()
 
 
-## Freezes the game for `duration` real seconds (time scale 0), then resumes.
+## Freezes the game for `duration` real seconds, then goes back to whatever
+## speed the other requests ask for (see GameSpeed).
 func _on_hit_stop(duration: float) -> void:
-	Engine.time_scale = 0.0
-	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
+	GameSpeed.freeze(&"hit_stop", duration)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EraData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/era_data.gd" id="1_era"]
+[ext_resource type="Resource" path="res://data/waves/technology_microbots.tres" id="2_wave"]
+
+[resource]
+script = ExtResource("1_era")
+id = &"technology"
+name_key = &"ERA_TECHNOLOGY_NAME"
+ground_color_a = Color(0.17, 0.19, 0.22, 1)
+ground_color_b = Color(0.2, 0.22, 0.26, 1)
+ground_line_color = Color(0.25, 0.9, 1, 0.2)
+wave = ExtResource("2_wave")

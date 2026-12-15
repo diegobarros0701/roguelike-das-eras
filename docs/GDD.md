@@ -337,7 +337,7 @@ A tecla Q liga e desliga o ataque automático; o estado aparece no HUD. As armas
 | Universal | Botas | Mais velocidade de movimento |
 | Universal | Trevo | Mais chance de opções raras no level up |
 
-Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajustáveis em `data/passives/`): Pele grossa +20 → +100 de vida máxima (o ganho também cura); Força bruta +10% → +50% de dano em todas as armas; Botas +8% → +40% de velocidade.
+Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajustáveis em `data/passives/`): Pele grossa +20 → +100 de vida máxima (o ganho também cura); Força bruta +10% → +50% de dano em todas as armas; Botas +8% → +40% de velocidade; Bateria −8% → −40% de recarga em todas as armas (a recarga nunca cai abaixo de 10% da original).
 
 **XP e level up (protótipo)**
 
@@ -355,7 +355,7 @@ Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajust�
 | Pedra | Mamute | Elite | Investe em linha reta depois de um aviso |
 | Tecnologia | Drone kamikaze | Comum | Rápido, explode ao encostar |
 | Tecnologia | Robô soldado | Comum | Avança e atira em rajadas curtas |
-| Tecnologia | Microbot | Comum | Muito fraco, vem em enxames enormes |
+| Tecnologia | Microbot | Comum | Muito fraco, vem em enxames enormes. **Valor de teste:** 8 de vida (morre com um golpe da Lança no nível 1), 95 de velocidade, 3 de dano, bandos de 5 a 9. Até ter sprite, é uma cúpula cinza com olho magenta desenhada por código |
 | Tecnologia | Mecha guardião | Elite | Dá escudo aos inimigos próximos |
 
 **Chefes**

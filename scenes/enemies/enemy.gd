@@ -50,7 +50,7 @@ func _ready() -> void:
 func activate(data: EnemyData, at: Vector2) -> void:
 	if data != _data:
 		_data = data
-		_sprite_set = PixelLabSpriteSet.load_from_metadata(data.sprite_metadata_path, data.sprite_state_index)
+		_sprite_set = data.sprite_set()
 		_sprite.sprite_frames = _sprite_set.frames
 	# show() must come before the reset: on a hidden node the reset is ignored,
 	# and the pooled node would "fly" from where it died to where it respawns.

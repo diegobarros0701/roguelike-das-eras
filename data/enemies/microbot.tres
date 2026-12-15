@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" uid="uid://c4sabwcrs2a2w" path="res://scripts/data/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/vfx/death_microbot.tres" id="2_death"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"microbot"
+name_key = &"ENEMY_MICROBOT_NAME"
+max_health = 8.0
+move_speed = 95.0
+contact_damage = 3
+body_radius = 7.0
+death_effect = ExtResource("2_death")
+placeholder_size = Vector2i(12, 9)
+placeholder_color = Color(0.6, 0.62, 0.68, 1)
+placeholder_accent = Color(1, 0.25, 0.6, 1)

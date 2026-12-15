@@ -29,3 +29,5 @@ signal screen_shake(amount: float)
 signal hit_stop(duration: float)
 ## A player option in GameSettings changed.
 signal settings_changed
+## The run entered a new era (also emitted once when the run starts).
+signal era_changed(era: EraData)

@@ -10,6 +10,7 @@ var _health: int = 0
 var _max_health: int = 0
 var _god_mode: bool = false
 var _kills: int = 0
+var _era_name_key: StringName = &""
 ## Weapon or passive name key -> level, in the order they were added.
 var _weapons: Dictionary[StringName, int] = {}
 ## The text is rebuilt at most once per frame (hundreds of kills can arrive
@@ -31,6 +32,7 @@ func _ready() -> void:
 	Events.weapon_changed.connect(_on_weapon_changed)
 	Events.passive_changed.connect(_on_weapon_changed)
 	Events.settings_changed.connect(_refresh)
+	Events.era_changed.connect(_on_era_changed)
 
 
 func _process(_delta: float) -> void:
@@ -69,6 +71,11 @@ func _on_weapon_changed(name_key: StringName, level: int) -> void:
 	_refresh()
 
 
+func _on_era_changed(era: EraData) -> void:
+	_era_name_key = era.name_key
+	_refresh()
+
+
 func _refresh() -> void:
 	_dirty = true
 
@@ -86,4 +93,6 @@ func _rebuild() -> void:
 		lines.append(tr("DEBUG_GOD_MODE"))
 	lines.append(tr("DEBUG_DAMAGE_NUMBERS_ON" if GameSettings.damage_numbers else "DEBUG_DAMAGE_NUMBERS_OFF"))
 	lines.append(tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}))
+	if _era_name_key != &"":
+		lines.append(tr("DEBUG_ERA").format({"name": tr(_era_name_key)}))
 	_label.text = "\n".join(lines)

@@ -7,6 +7,7 @@ enum Stat {
 	MAX_HEALTH, ## Flat extra health points.
 	DAMAGE, ## Percent extra damage for every weapon.
 	MOVE_SPEED, ## Percent extra movement speed.
+	COOLDOWN, ## Percent shorter cooldown for every weapon.
 }
 
 ## Era value for passives offered in any era.

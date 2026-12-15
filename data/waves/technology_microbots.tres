@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave"]
+[ext_resource type="Resource" path="res://data/enemies/microbot.tres" id="2_enemy"]
+
+[resource]
+script = ExtResource("1_wave")
+enemy = ExtResource("2_enemy")
+spawn_interval_start = 0.8
+spawn_interval_end = 0.3
+ramp_duration = 300.0
+pack_size_min = 5
+pack_size_max = 9
+pack_spread = 20.0
+max_alive = 300
+spawn_margin = 48.0
