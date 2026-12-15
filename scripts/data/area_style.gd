@@ -40,37 +40,58 @@ extends Resource
 @export var lit_fill_color: Color = Color(0.7, 0.95, 1.0, 0.3)
 
 @export_group("Variation torch")
-## Variation "torch": the whole attack is a blowtorch. A thin, concentrated
-## beam (width by level, flickering by a pixel) stays on the point; where it
-## touches, a short flame sprays sideways and sparks fly out in a fan, bounce
-## and go out in steps; the ground under it glows (white center, cyan and
-## magenta edges) and grows a little while it is on. Going out, the beam is
-## cut from the top down and the molten mark cools down and vanishes.
+## Variation "torch": the whole attack is a blowtorch made of energy (only
+## the Technology colors: cyan, magenta and white, never glowing metal). A
+## thin beam comes down and, near the ground, thickens and opens into a cone
+## of flame whose width and brightness flicker; a short flame sprays sideways
+## where it touches and many sparks fly out in a fan, bounce and go out in
+## steps. The ground glows in rings of pixels (white, cyan, magenta) that grow
+## to the edge of the damage zone. Going out, the beam is cut from the top
+## down and the mark cools in steps: the white goes, the cyan shrinks, the
+## magenta darkens.
 @export var torch_width_by_level: PackedInt32Array = PackedInt32Array([3, 3, 3, 4, 4, 5])
-## Seconds between redraws of the flickering parts (beam, flame).
+## Seconds between new shapes of the flickering parts (beam, cone, flame).
 @export var flicker_interval: float = 0.05
-## Flame at the contact point: length sideways (px, min and max) and its
-## colors from the center out.
+## Cone of flame at the bottom of the beam: its height (px), its width at the
+## ground by level (px), how much the width flickers (px) and the range of
+## the white core's share of it (it flickers between both: the brightness).
+@export var cone_height: int = 14
+@export var cone_width_by_level: PackedInt32Array = PackedInt32Array([9, 9, 10, 11, 12, 15])
+@export var cone_flicker: int = 2
+@export var cone_core_fraction: Vector2 = Vector2(0.3, 0.6)
+## Colors of the beam and the cone: edge, middle and core. The edge turns to
+## `bright_edge_color` on bright flickers.
+@export var torch_edge_color: Color = Color(0.95, 0.3, 0.85)
+@export var torch_middle_color: Color = Color(0.25, 0.9, 1.0)
+@export var torch_core_color: Color = Color(1.0, 1.0, 1.0)
+@export var bright_edge_color: Color = Color(0.6, 0.95, 1.0)
+## Flame spraying sideways at the contact point: length (px, min and max),
+## rows and colors from the center out.
 @export var flame_length: Vector2i = Vector2i(5, 10)
 @export var flame_height: int = 3
 @export var flame_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0), Color(0.25, 0.9, 1.0), Color(0.95, 0.3, 0.85)])
-## Sparks: a burst every `spark_interval` seconds while the beam is on, more
-## of them from `more_sparks_from_level` (bursts per emission).
+## Sparks: bursts every `spark_interval` seconds while the beam is on, each
+## thrown to one side (the burst's spread opens the fan); more of them from
+## `more_sparks_from_level` (bursts per emission). Their colors are in the
+## burst (`spark_burst.colors`).
 @export var spark_burst: ParticleBurst
-@export var spark_interval: float = 0.06
+@export var spark_interval: float = 0.025
 @export var more_sparks_from_level: int = 6
 @export var more_sparks_factor: int = 2
-## Glowing pool: rings from the center out (white, cyan, magenta). It lands
-## at `pool_start_scale` of the area's radius (times `max_level_pool_scale`
-## at max level) and grows until its magenta edge reaches the edge of the
-## damage zone when the beam goes out.
+## Glowing pool: rings of solid pixels from the center out (white, cyan,
+## magenta). It lands at `pool_start_scale` of the area's radius (times
+## `max_level_pool_scale` at max level) and grows until its magenta edge
+## reaches the edge of the damage zone when the beam goes out.
 @export var pool_start_scale: float = 0.35
 @export var max_level_pool_scale: float = 1.4
-@export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0, 0.9), Color(0.25, 0.9, 1.0, 0.7), Color(0.95, 0.3, 0.85, 0.5)])
-## The molten mark after the beam: seconds it stays and the colors it cools
-## through, one step each.
+@export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0), Color(0.25, 0.9, 1.0), Color(0.95, 0.3, 0.85)])
+## The mark after the beam, the size of the zone, in `melt_time` seconds and
+## five steps: 1. the pool's rings (white, cyan, magenta); 2. the white goes;
+## 3. the cyan shrinks to half; 4. only magenta, darker (`melt_dark_colors`
+## [0]); 5. darker still ([1]); then it is gone. Solid pixels, never
+## translucent.
 @export var melt_time: float = 1.5
-@export var melt_colors: PackedColorArray = PackedColorArray([Color(0.6, 0.95, 1.0, 0.6), Color(0.25, 0.9, 1.0, 0.45), Color(0.95, 0.3, 0.85, 0.4), Color(0.35, 0.12, 0.3, 0.3), Color(0.1, 0.06, 0.12, 0.2)])
+@export var melt_dark_colors: PackedColorArray = PackedColorArray([Color(0.55, 0.15, 0.5), Color(0.3, 0.08, 0.28)])
 
 @export_group("Hits")
 ## Sparks on enemies hit by a pulse (at most `max_sparks_per_hit` of them).
@@ -83,6 +104,12 @@ extends Resource
 ## From this level on, a light screen shake when the attack lands.
 @export var shake_from_level: int = 6
 @export var shake_amount: float = 0.08
+
+
+func cone_width(level: int) -> int:
+	if cone_width_by_level.is_empty():
+		return 9
+	return cone_width_by_level[clampi(level - 1, 0, cone_width_by_level.size() - 1)]
 
 
 func torch_width(level: int) -> int:
