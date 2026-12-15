@@ -12,7 +12,8 @@ extends AreaWeapon
 ##    stands in it is hit every 0.4 s (5 pulses), whoever leaves stops;
 ## 3. off: the beam is cut from the top down and the molten mark cools down
 ##    and vanishes in steps.
-## The point is fixed where the warning started (it doesn't follow the enemy).
+## The point is where the chosen enemy will be at the end of the warning
+## (aimed ahead), and stays fixed once chosen (it doesn't follow the enemy).
 ## Everything is drawn by code on the game's pixel grid; the look is in
 ## `style`.
 

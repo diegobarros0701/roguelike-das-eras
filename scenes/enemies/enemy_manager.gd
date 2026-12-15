@@ -249,6 +249,22 @@ func query_nearest(center: Vector2, max_radius: float) -> int:
 	return -1
 
 
+## Where the enemy at `index` will be in `seconds` if it keeps walking toward
+## the player at its speed (it stops at the player's body), for attacks that
+## land later and aim ahead.
+func predicted_position(index: int, seconds: float) -> Vector2:
+	var position_now: Vector2 = _positions[index]
+	if target == null:
+		return position_now
+	var data: EnemyData = _types[index]
+	var to_target: Vector2 = target.global_position - position_now
+	var distance: float = to_target.length()
+	var room: float = distance - data.body_radius - target.data.body_radius
+	if room <= 0.0 or distance < 0.001:
+		return position_now
+	return position_now + to_target / distance * minf(data.move_speed * maxf(seconds, 0.0), room)
+
+
 func position_of(index: int) -> Vector2:
 	return _positions[index]
 

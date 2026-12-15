@@ -378,7 +378,7 @@ O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações 
 
 **Ataque orbital** (nome provisório; valores iniciais, ajustáveis em `data/weapons/orbital.tres`). A arma de área da Tecnologia, no lugar do Pulso EMP. O Laser é preciso (uma linha certeira no inimigo mais próximo); o Orbital é o caos que vem de cima. Tudo feito por código (pelo teste do quadrado, uma elipse e uma coluna de luz bastam).
 
-- **Alvo:** um inimigo **aleatório visível na tela**. O ponto trava no começo do aviso, e o raio fica **fixo** ali (não segue o inimigo). Sem inimigos na tela, a arma espera. Não usa a mira (ver "Mira das armas").
+- **Alvo:** um inimigo **aleatório visível na tela**. O ponto é **onde o inimigo vai estar no fim do aviso** (posição + velocidade × duração do aviso, sem passar do corpo da Kaya, onde ele para), escolhido e travado no começo do aviso; o raio fica **fixo** ali (não segue o inimigo). Sem inimigos na tela, a arma espera. Não usa a mira (ver "Mira das armas").
 - **Área:** um círculo no chão, desenhado como elipse 2:1 por causa da câmera isométrica. Acerta todos os inimigos dentro dela.
 - **Sem recuo** (`knockback` 0), como o Laser: a Tecnologia queima, não empurra.
 - **A pausa (recarga) conta depois que o raio apaga**, como no Laser; a Bateria encurta só a pausa.

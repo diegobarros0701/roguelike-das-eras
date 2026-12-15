@@ -79,12 +79,14 @@ func _has_target() -> bool:
 
 
 ## Where the next attack lands, or null to wait. By default: a random enemy
-## visible on screen.
+## visible on screen, aimed ahead: where it will be at the end of the warning
+## (it keeps walking toward the player meanwhile). The point stays fixed
+## once chosen.
 func _pick_target() -> Variant:
 	var index: int = enemies.query_random_in_rect(visible_rect())
 	if index == -1:
 		return null
-	return enemies.position_of(index)
+	return enemies.predicted_position(index, style.warn_time)
 
 
 func _attack(current: WeaponLevel) -> void:
