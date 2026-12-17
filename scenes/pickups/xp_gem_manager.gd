@@ -8,11 +8,17 @@ extends Node2D
 ## and settle (only the drawing; the gem's ground point is where it counts).
 ## Once the player gets within the pickup radius, a gem flies to the player,
 ## speeding up, and is collected on contact.
+##
+## Gem limit (LevelingData.gem_limit): past it, a dying enemy's XP is added
+## to the gem farthest from the player, which turns into a bigger gem. The XP
+## on the ground always adds up to every enemy killed and not collected yet,
+## so an effect that pulls in every gem gets all of it.
 
-## Above this many gems on the ground, new XP is added to an existing gem.
-const MAX_GEMS: int = 3000
+## Fallback when there are no rules.
+const DEFAULT_GEM_LIMIT: int = 400
 
 @export var target: Player
+@export var rules: LevelingData
 ## Initial speed of a gem when it starts flying to the player (px/s).
 @export var attract_speed: float = 50.0
 ## How fast a flying gem speeds up (px/s²).
@@ -28,6 +34,11 @@ const MAX_GEMS: int = 3000
 @export var hop_scatter: float = 22.5
 @export var gem_color: Color = Color("5ec8f2")
 @export var gem_outline: Color = Color("1b3b6f")
+## Gems worth at least this much XP (accumulated ones) are drawn bigger and in
+## their own colors.
+@export var big_gem_from_value: int = 5
+@export var big_gem_color: Color = Color("f2c85e")
+@export var big_gem_outline: Color = Color("6f4b1b")
 
 var count: int = 0
 
@@ -41,21 +52,38 @@ var _rise: PackedFloat32Array = PackedFloat32Array()
 var _drift: PackedVector2Array = PackedVector2Array()
 var _texture: ImageTexture
 var _texture_offset: Vector2 = Vector2.ZERO
+var _big_texture: ImageTexture
+var _big_texture_offset: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	_texture = _build_texture()
+	_texture = _build_texture(Vector2i(9, 11), gem_color, gem_outline)
+	_big_texture = _build_texture(Vector2i(13, 15), big_gem_color, big_gem_outline)
 	# Draw the gem slightly above its ground point, centered on it.
 	_texture_offset = Vector2(-_texture.get_width() / 2.0, -_texture.get_height())
+	_big_texture_offset = Vector2(-_big_texture.get_width() / 2.0, -_big_texture.get_height())
 	Events.enemy_killed.connect(_on_enemy_killed)
+
+
+## Most gems on the ground at once (see LevelingData.gem_limit).
+func gem_limit() -> int:
+	return maxi(rules.gem_limit if rules != null else DEFAULT_GEM_LIMIT, 1)
+
+
+## XP of all the gems on the ground.
+func total_value() -> int:
+	var total: int = 0
+	for value: int in _values:
+		total += value
+	return total
 
 
 ## Drops a gem worth `value` XP at a world position.
 func spawn(at: Vector2, value: int) -> void:
 	if value <= 0:
 		return
-	if count >= MAX_GEMS:
-		_values[randi() % count] += value
+	if count >= gem_limit():
+		_values[_farthest_resting()] += value
 		return
 	_positions.append(at)
 	_values.append(value)
@@ -105,7 +133,27 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for i: int in count:
-		draw_texture(_texture, (_positions[i] + _texture_offset - Vector2(0.0, _heights[i])).floor())
+		var lift: Vector2 = Vector2(0.0, _heights[i])
+		if _values[i] >= big_gem_from_value:
+			draw_texture(_big_texture, (_positions[i] + _big_texture_offset - lift).floor())
+		else:
+			draw_texture(_texture, (_positions[i] + _texture_offset - lift).floor())
+
+
+## Index of the gem farthest from the player that isn't already flying to
+## them (any gem when all are flying).
+func _farthest_resting() -> int:
+	var from: Vector2 = target.global_position if target != null else Vector2.ZERO
+	var best: int = 0
+	var best_distance: float = -1.0
+	for i: int in count:
+		if _speeds[i] > 0.0:
+			continue
+		var distance: float = from.distance_squared_to(_positions[i])
+		if distance > best_distance:
+			best_distance = distance
+			best = i
+	return best
 
 
 ## Advances the drop hop of gem i: up, down, one bounce, rest.
@@ -143,16 +191,15 @@ func _remove(index: int) -> void:
 	count = last
 
 
-## Placeholder gem: a small diamond with a dark outline and a light highlight.
-func _build_texture() -> ImageTexture:
-	var size: Vector2i = Vector2i(9, 11)
+## Placeholder gem: a diamond with a dark outline and a light highlight.
+func _build_texture(size: Vector2i, color: Color, outline: Color) -> ImageTexture:
 	var image: Image = Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var center: Vector2 = Vector2(size) / 2.0
 	for y: int in size.y:
 		for x: int in size.x:
 			var d: float = absf(x + 0.5 - center.x) / center.x + absf(y + 0.5 - center.y) / center.y
 			if d <= 0.7:
-				image.set_pixel(x, y, gem_color.lightened(0.45) if x < center.x and y < center.y else gem_color)
+				image.set_pixel(x, y, color.lightened(0.45) if x < center.x and y < center.y else color)
 			elif d <= 1.0:
-				image.set_pixel(x, y, gem_outline)
+				image.set_pixel(x, y, outline)
 	return ImageTexture.create_from_image(image)

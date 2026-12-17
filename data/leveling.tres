@@ -9,3 +9,4 @@ xp_growth = 6
 choices = 3
 weapon_slots = 4
 passive_slots = 3
+gem_limit = 400

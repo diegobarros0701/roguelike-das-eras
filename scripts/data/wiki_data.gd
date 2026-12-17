@@ -56,6 +56,7 @@ func facts() -> Dictionary[String, String]:
 		"choices": str(leveling.choices),
 		"weapon_slots": str(leveling.weapon_slots),
 		"passive_slots": str(leveling.passive_slots),
+		"gem_limit": str(leveling.gem_limit),
 		"pickup_radius": str(roundi(character.pickup_radius)),
 		"auto_aim_range": str(roundi(character.auto_aim_range)),
 		"key_auto_aim": input_name(&"toggle_auto_aim"),

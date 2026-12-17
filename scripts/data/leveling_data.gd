@@ -13,6 +13,9 @@ extends Resource
 @export var weapon_slots: int = 4
 ## Passive slots.
 @export var passive_slots: int = 3
+## Most XP gems lying on the ground at once. Past it, a dying enemy's XP goes
+## into the gem farthest from the player instead of a new gem (no XP is lost).
+@export var gem_limit: int = 400
 
 
 ## XP needed to go from `level` to the next one.

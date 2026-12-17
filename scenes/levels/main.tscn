@@ -45,6 +45,7 @@ player = NodePath("../../World/Player")
 [node name="XpGems" type="Node2D" parent="." unique_id=158490359 node_paths=PackedStringArray("target")]
 script = ExtResource("10_gems")
 target = NodePath("../World/Player")
+rules = ExtResource("12_rules")
 
 [node name="World" type="Node2D" parent="." unique_id=463762923]
 y_sort_enabled = true

@@ -432,6 +432,7 @@ Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajust�
 **XP e level up (protótipo)**
 
 - Cada inimigo solta uma gema de XP ao morrer (lobo: 1 XP). Gemas a até 50 px da Kaya voam até ela e são coletadas; as outras ficam no chão.
+- **Teto de gemas no chão:** existe um número máximo de gemas soltas no mapa (400, em `gem_limit` de `data/leveling.tres`). Quando um inimigo morre com o teto cheio, a gema dele não é criada: o valor dela é somado à gema mais distante da Kaya, que vira uma gema acumulada (a partir de 5 XP, a gema é desenhada maior e dourada; placeholder até haver sprite). Nenhuma XP é descartada: a soma das gemas no chão é sempre a XP de todos os inimigos mortos e não coletados. Um efeito que puxe toda a XP do mapa (item ou habilidade) traz todas as gemas, inclusive as acumuladas, e o teto mantém esse efeito barato. Explicado no artigo "Experiência e níveis" da wiki.
 - XP para o próximo nível: 5 no nível 1, e +6 a cada nível (5, 11, 17, 23...). Valores em `data/leveling.tres`.
 - O jogo pausa e oferece 3 opções sorteadas entre: armas e passivas **novas da era atual** (e passivas universais) e **níveis a mais de qualquer item que o jogador já tem**, de qualquer era. Itens no nível máximo e itens novos com os espaços cheios (4 armas, 3 passivas) não aparecem.
 

@@ -8,7 +8,9 @@ WIKI_CATEGORY_ERAS,Eras,,,,,
 WIKI_XP_TITLE,Experience and levels,,,,,
 WIKI_XP_BODY,"Defeated enemies drop experience gems. Gems within {pickup_radius} px of you fly to you on their own; walk over the others to collect them.
 
-When the bar at the top of the screen fills up, you level up: the game pauses and offers {choices} choices. Going from level 1 to 2 takes {xp_base} XP, and each level after that takes {xp_growth} XP more than the one before.",,,,,
+When the bar at the top of the screen fills up, you level up: the game pauses and offers {choices} choices. Going from level 1 to 2 takes {xp_base} XP, and each level after that takes {xp_growth} XP more than the one before.
+
+At most {gem_limit} gems can lie on the ground at once. Past that, the experience of a defeated enemy goes into the gem farthest from you, which grows into a bigger gem: no experience is ever lost.",,,,,
 WIKI_AIMING_TITLE,Aiming,,,,,
 WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. Only your signature attack (Kaya's {signature_weapon}) can be aimed:
 
