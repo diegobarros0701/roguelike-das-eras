@@ -20,6 +20,10 @@ extends Resource
 ## Radius of the body around the feet, in pixels: used for contact with the
 ## player and to keep enemies from piling on top of each other.
 @export var body_radius: float = 12.5
+## Personal space in the horde (px, half the width of a 2:1 ellipse on the
+## ground): neighbors keep out of it. Only for spreading the horde; damage,
+## contact and weapons use body_radius.
+@export var crowd_radius: float = 12.5
 ## XP dropped on death.
 @export var xp_value: int = 1
 ## 0 = takes the full knockback of hits, 1 = never pushed back.

@@ -11,6 +11,7 @@ max_health = 8.0
 move_speed = 118.75
 contact_damage = 3
 body_radius = 8.75
+crowd_radius = 10.0
 death_effect = ExtResource("2_death")
 placeholder_size = Vector2i(15, 11)
 placeholder_color = Color(0.6, 0.62, 0.68, 1)

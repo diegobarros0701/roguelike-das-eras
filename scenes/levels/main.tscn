@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/run.tres" id="21_run"]
 [ext_resource type="PackedScene" path="res://scenes/levels/portal.tscn" id="22_portal"]
 [ext_resource type="PackedScene" path="res://scenes/levels/temporal_wave_view.tscn" id="23_wave"]
+[ext_resource type="Resource" path="res://data/crowd.tres" id="30_crowd"]
 
 [node name="Main" type="Node2D" unique_id=706914065]
 script = ExtResource("1_main")
@@ -48,6 +49,7 @@ script = ExtResource("5_manager")
 target = NodePath("../Player")
 enemy_scene = ExtResource("6_enemy")
 feedback = ExtResource("19_feedback")
+crowd = ExtResource("30_crowd")
 
 [node name="Projectiles" type="Node2D" parent="." unique_id=1129197968 node_paths=PackedStringArray("ground_layer")]
 script = ExtResource("15_projectiles")

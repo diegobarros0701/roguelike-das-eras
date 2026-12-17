@@ -24,17 +24,14 @@ const NEIGHBOR_CELLS: Array[Vector2i] = [
 @export var enemy_scene: PackedScene
 ## Look of hits, knockback, lunges and damage numbers.
 @export var feedback: CombatFeedback
-## How strongly overlapping enemies push each other apart (1/s).
-@export var separation_strength: float = 8.0
-## At most this many overlapping neighbors are considered per enemy and tick.
-@export var max_neighbors: int = 6
-## Grid cell size in pixels; should be at least twice the largest enemy radius.
+## How the horde spreads out (personal space, blocked enemies going around).
+@export var crowd: CrowdRules
+## Grid cell size in pixels; grows on its own to twice the largest
+## crowd_radius among the enemies spawned, so the 3x3 search finds every
+## neighbor.
 @export var grid_cell_size: float = 40.0
 ## Largest body radius among enemy types, used to widen area queries.
 @export var max_enemy_radius: float = 20.0
-## Separation is recomputed for 1 in N enemies per tick (the others reuse
-## their last value), to spread the cost.
-@export var separation_update_stride: int = 2
 ## Facing is updated for 1 in N enemies per tick, to spread the cost.
 @export var facing_update_stride: int = 4
 
@@ -42,6 +39,9 @@ var count: int = 0
 
 var _positions: PackedVector2Array = PackedVector2Array()
 var _push: PackedVector2Array = PackedVector2Array()
+## Way around of each enemy whose way to the player is taken: -1..1 (side
+## and strength of the step; 0 = wait), NAN = free. Updated with the push.
+var _detour: PackedFloat32Array = PackedFloat32Array()
 ## Knockback velocity of each enemy (px/s); fades every tick.
 var _knock: PackedVector2Array = PackedVector2Array()
 var _health: PackedFloat32Array = PackedFloat32Array()
@@ -81,6 +81,8 @@ func _ready() -> void:
 	Events.temporal_wave_finished.connect(_on_temporal_wave_finished)
 	if feedback == null:
 		push_error("EnemyManager has no CombatFeedback")
+	if crowd == null:
+		push_error("EnemyManager has no CrowdRules")
 
 
 ## Enemies the wave reached dissolve (backwards: removal moves the last
@@ -110,10 +112,13 @@ func set_repel_zone(center: Vector2, radius: float) -> void:
 func spawn(data: EnemyData, at: Vector2) -> void:
 	if count >= MAX_ENEMIES:
 		return
+	if data.crowd_radius * 2.0 > _grid.cell_size:
+		_grid.cell_size = data.crowd_radius * 2.0
 	var visual: Enemy = _take_visual()
 	visual.activate(data, at)
 	_positions.append(at)
 	_push.append(Vector2.ZERO)
+	_detour.append(NAN)
 	_knock.append(Vector2.ZERO)
 	_health.append(data.max_health)
 	_types.append(data)
@@ -156,6 +161,7 @@ func _remove(index: int) -> void:
 	var last: int = count - 1
 	_positions[index] = _positions[last]
 	_push[index] = _push[last]
+	_detour[index] = _detour[last]
 	_knock[index] = _knock[last]
 	_health[index] = _health[last]
 	_types[index] = _types[last]
@@ -163,6 +169,7 @@ func _remove(index: int) -> void:
 	_visuals[index] = _visuals[last]
 	_positions.resize(last)
 	_push.resize(last)
+	_detour.resize(last)
 	_knock.resize(last)
 	_health.resize(last)
 	_types.resize(last)
@@ -326,7 +333,9 @@ func _physics_process(delta: float) -> void:
 	var attacker: int = -1
 	var knock_fade: float = exp(-feedback.knockback_decay * delta)
 	var facing_stride: int = maxi(facing_update_stride, 1)
-	var separation_stride: int = maxi(separation_update_stride, 1)
+	var separation_stride: int = maxi(crowd.separation_update_stride, 1)
+	var cone_cos: float = cos(deg_to_rad(crowd.blocked_cone_degrees))
+	var max_push: float = crowd.max_push_speed
 	var repel: bool = _repel_radius > 0.0
 
 	for i: int in count:
@@ -336,12 +345,22 @@ func _physics_process(delta: float) -> void:
 		var distance: float = to_target.length()
 		var contact_distance: float = data.body_radius + target_radius
 
+		var heading: Vector2 = to_target / distance if distance > 0.001 else Vector2.ZERO
+		if (i + _tick) % separation_stride == 0:
+			_separation(i, position_now, data.crowd_radius, heading, cone_cos)
 		var velocity: Vector2 = Vector2.ZERO
 		if distance > contact_distance:
-			velocity = to_target / distance * data.move_speed
-		if (i + _tick) % separation_stride == 0:
-			_push[i] = _separation(i, position_now, data.body_radius)
-		velocity += _push[i] * separation_strength
+			var side: float = _detour[i]
+			if is_nan(side):
+				velocity = heading * data.move_speed
+			else:
+				# The way is taken: slow down and step around instead of pushing.
+				velocity = (heading * crowd.blocked_speed_scale
+						+ Vector2(-heading.y, heading.x) * side * crowd.sidestep_speed_scale) * data.move_speed
+		var push: Vector2 = _push[i] * crowd.separation_strength
+		if max_push > 0.0 and push.length_squared() > max_push * max_push:
+			push = push.normalized() * max_push
+		velocity += push
 		var knock: Vector2 = _knock[i]
 		if knock != Vector2.ZERO:
 			velocity += knock
@@ -387,33 +406,52 @@ func _repel(at: Vector2, velocity: Vector2, radius: float) -> Vector2:
 	return velocity - outward * inward_speed if inward_speed < 0.0 else velocity
 
 
-## Push away from overlapping neighbors, in pixels of overlap.
-func _separation(index: int, at: Vector2, radius: float) -> Vector2:
+## Updates the push away from the neighbors inside the personal space of the
+## enemy at `index` (pixels of overlap) and whether its way toward the player
+## (`heading`) is taken. Personal spaces are 2:1 ellipses on the ground:
+## distances are measured with the vertical axis doubled.
+func _separation(index: int, at: Vector2, radius: float, heading: Vector2, cone_cos: float) -> void:
 	var push: Vector2 = Vector2.ZERO
 	var found: int = 0
+	var blockers: int = 0
+	# Which side the neighbors in the way lean to (the detour takes the other):
+	# sum of the sines of their angles to the heading.
+	var lean: float = 0.0
 	var cell: Vector2i = _grid.cell_of(at)
 	# The search stops after max_neighbors, so it must not always start from
 	# the same side: that would push every enemy the same way.
 	var first: int = (index + _tick) % NEIGHBOR_CELLS.size()
+	var limit: int = maxi(crowd.max_neighbors, 1)
 	for step: int in NEIGHBOR_CELLS.size():
 		var offset: Vector2i = NEIGHBOR_CELLS[(first + step) % NEIGHBOR_CELLS.size()]
 		var other: int = _grid.heads.get(SpatialGrid.make_key(cell.x + offset.x, cell.y + offset.y), -1)
-		while other != -1:
+		while other != -1 and found < limit:
 			if other != index:
 				var difference: Vector2 = at - _positions[other]
-				var min_distance: float = radius + _types[other].body_radius
-				var distance_squared: float = difference.length_squared()
+				var squashed: Vector2 = Vector2(difference.x, difference.y * 2.0)
+				var min_distance: float = radius + _types[other].crowd_radius
+				var distance_squared: float = squashed.length_squared()
 				if distance_squared < min_distance * min_distance:
 					if distance_squared > 0.0001:
 						var distance: float = sqrt(distance_squared)
-						push += difference / distance * (min_distance - distance)
+						# Overlap measured on the ellipse, pushed as is: halving the
+						# vertical push would let the horde squeeze twice as much
+						# up and down.
+						push += squashed / distance * (min_distance - distance)
+						var to_other: Vector2 = -difference / difference.length()
+						if to_other.dot(heading) >= cone_cos:
+							blockers += 1
+							lean += heading.cross(to_other)
 					else:
 						push += Vector2.from_angle(randf() * TAU)
 					found += 1
-					if found >= max_neighbors:
-						return push
 			other = _grid.next_index[other]
-	return push
+		if found >= limit:
+			break
+	_push[index] = push
+	# Blocked: step away from the side the blockers lean to, as much as they
+	# lean (one straight ahead, or one on each side: just wait). NAN = free.
+	_detour[index] = -clampf(lean / blockers * 2.0, -1.0, 1.0) if blockers > 0 else NAN
 
 
 func _filter_valid(indices: PackedInt32Array) -> PackedInt32Array:
