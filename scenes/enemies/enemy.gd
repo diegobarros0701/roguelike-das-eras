@@ -52,6 +52,8 @@ func activate(data: EnemyData, at: Vector2) -> void:
 		_data = data
 		_sprite_set = data.sprite_set()
 		_sprite.sprite_frames = _sprite_set.frames
+	# Own animation speed (EnemyData "Variety"), so a pack doesn't run in lockstep.
+	_sprite.speed_scale = 1.0 + randf_range(-1.0, 1.0) * data.animation_speed_variation
 	# show() must come before the reset: on a hidden node the reset is ignored,
 	# and the pooled node would "fly" from where it died to where it respawns.
 	show()
@@ -100,6 +102,8 @@ func die(direction: Vector2) -> void:
 	_lunge_age = INF
 	_sprite.position = Vector2.ZERO
 	_sprite.modulate = Color.WHITE
+	# The death keeps its own timing (its length comes from the fps).
+	_sprite.speed_scale = 1.0
 	_death_animated = false
 	_death_fall_time = _death_effect.fall_time if _death_effect != null else 0.0
 	if _data.death_animation != &"":

@@ -50,6 +50,14 @@ extends Resource
 ## Frames per second of the move animation.
 @export var move_fps: float = 12.0
 
+@export_group("Variety")
+## Each enemy rolls its own animation speed when it comes out of the pool, so
+## a pack doesn't run in lockstep. The sprites' palette is never changed by
+## code (no tint, no scale): variety comes from animation, position and drawn
+## variants.
+## Animation speed: up to this share faster or slower (0.1 = +-10%).
+@export_range(0.0, 0.5) var animation_speed_variation: float = 0.1
+
 @export_group("Placeholder")
 ## Size in pixels of the placeholder shape (an oval body with an "eye"), used
 ## while the enemy has no sprites.
