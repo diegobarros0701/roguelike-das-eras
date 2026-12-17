@@ -75,7 +75,7 @@ CHANGELOG.md                # mudanças por versão, para os jogadores (ver "Ver
 6. **Efeitos e sons:** cada arma só é aprovada com os efeitos visuais (VFX) feitos. Os sons (SFX) entram quando eu fornecer os arquivos; até lá, deixe o ponto de disparo do som pronto no código. Sons precisam de limite de quantos tocam ao mesmo tempo.
 7. **Código, sprite ou animação:** por padrão, efeitos, projéteis e formas simples são feitos por código (regra e "teste do quadrado" em "Código, sprite ou animação" no GDD). Quando algo novo precisar de sprite ou animação para ser reconhecível, não improvise um desenho detalhado por código: avise, use um placeholder simples e deixe o ponto de troca pronto para quando o asset chegar do PixelLab.
 8. **Banco de ideias:** ideias do "Banco de ideias" do GDD não são implementadas sem pedido explícito, exceto as marcadas para o protótipo.
-9. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte. As atualizações que vêm do planejamento chegam pela caixa `.claude/inbox/` e são aplicadas com a skill `aplicar-docs` quando eu pedir `/aplicar-docs`.
+9. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte. As atualizações que vêm do planejamento chegam pela caixa `_inbox/`, na raiz do projeto, e são aplicadas com a skill `aplicar-docs` quando eu pedir `/aplicar-docs`.
 
 ## Versões (Semantic Versioning)
 
