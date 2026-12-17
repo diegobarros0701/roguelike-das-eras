@@ -80,6 +80,8 @@ func _debug_commands() -> Array[DebugCommand]:
 				GameSettings.toggle_damage_numbers),
 		DebugCommand.new(func() -> String: return tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}),
 				GameSettings.cycle_screen_shake),
+		DebugCommand.new(func() -> String: return tr("DEBUG_BASE_RESOLUTION").format(_base_size_args()),
+				func() -> void: DebugResolution.cycle(get_window())),
 		DebugCommand.new(func() -> String: return tr("DEBUG_NEXT_ERA"), _eras.advance),
 		DebugCommand.new(func() -> String: return tr("DEBUG_OPEN_PORTAL"), _eras.open_portal),
 		DebugCommand.new(func() -> String: return tr("DEBUG_SLOWER").format({"speed": GameSpeed.debug_scale()}),
@@ -90,6 +92,11 @@ func _debug_commands() -> Array[DebugCommand]:
 				DebugAlwaysKeys.toggle_pause),
 		DebugCommand.new(func() -> String: return tr("DEBUG_RESTART"), DebugAlwaysKeys.restart.bind(get_tree())),
 	]
+
+
+func _base_size_args() -> Dictionary[String, int]:
+	var base: Vector2i = get_window().content_scale_size
+	return {"width": base.x, "height": base.y}
 
 
 func _debug_toggle_spawning() -> void:

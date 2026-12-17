@@ -1,12 +1,15 @@
 class_name DebugOverlay
 extends CanvasLayer
 ## Debug info in the top-left corner (game version, FPS, enemies, kills,
-## player health, weapon levels, era, game speed) and, below it, every debug
+## player health, weapon levels, era, game speed, base resolution) and, below it, every debug
 ## option as a clickable button (DebugCommandList; the same commands as the
 ## debug keys and the debug menu). Only shown in debug builds (running from
 ## the editor or a debug export).
 
 var _fps: int = -1
+## Base resolution, zoom and visible size, checked each frame (DebugResolution
+## changes them; the window can be resized too).
+var _view_info: Vector4i = Vector4i.ZERO
 var _enemy_count: int = 0
 var _health: int = 0
 var _max_health: int = 0
@@ -46,6 +49,12 @@ func _process(_delta: float) -> void:
 	var fps: int = roundi(Engine.get_frames_per_second())
 	if fps != _fps:
 		_fps = fps
+		_dirty = true
+	var window: Window = get_window()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var info: Vector4i = Vector4i(window.content_scale_size.x, DebugResolution.scale_of(window), roundi(view.x), roundi(view.y))
+	if info != _view_info:
+		_view_info = info
 		_dirty = true
 	if _dirty:
 		_dirty = false
@@ -100,4 +109,9 @@ func _rebuild() -> void:
 	if _era_name_key != &"":
 		lines.append(tr("DEBUG_ERA").format({"name": tr(_era_name_key)}))
 	lines.append(tr("DEBUG_GAME_SPEED").format({"speed": GameSpeed.debug_scale()}))
+	var base: Vector2i = get_window().content_scale_size
+	lines.append(tr("DEBUG_BASE_RESOLUTION_INFO").format({
+		"width": base.x, "height": base.y, "scale": _view_info.y,
+		"view_width": _view_info.z, "view_height": _view_info.w,
+	}))
 	_label.text = "\n".join(lines)
