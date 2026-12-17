@@ -19,6 +19,9 @@ signal death_finished(enemy: Enemy)
 var feedback: CombatFeedback
 ## Where the death burst goes (set by EnemyManager; may be null).
 var effects: PixelEffects
+## Position at the previous physics step (set by EnemyManager before moving
+## the node), so the shadow can be interpolated like the node itself.
+var ground_previous: Vector2 = Vector2.ZERO
 
 var _data: EnemyData
 var _sprite_set: PixelLabSpriteSet
@@ -52,10 +55,13 @@ func activate(data: EnemyData, at: Vector2) -> void:
 		_data = data
 		_sprite_set = data.sprite_set()
 		_sprite.sprite_frames = _sprite_set.frames
+	# Own animation speed (EnemyData "Variety"), so a pack doesn't run in lockstep.
+	_sprite.speed_scale = 1.0 + randf_range(-1.0, 1.0) * data.animation_speed_variation
 	# show() must come before the reset: on a hidden node the reset is ignored,
 	# and the pooled node would "fly" from where it died to where it respawns.
 	show()
 	position = at
+	ground_previous = at
 	# Don't interpolate from wherever this pooled node was before.
 	reset_physics_interpolation()
 	_reset_look()
@@ -94,12 +100,16 @@ func lunge(direction: Vector2) -> void:
 func die(direction: Vector2) -> void:
 	_dying = true
 	_death_age = 0.0
+	# It no longer moves: the shadow stays where it fell.
+	ground_previous = position
 	_death_direction = direction.normalized() if not direction.is_zero_approx() else Vector2.from_angle(randf() * TAU)
 	_death_effect = _data.death_effect
 	_hit_age = INF
 	_lunge_age = INF
 	_sprite.position = Vector2.ZERO
 	_sprite.modulate = Color.WHITE
+	# The death keeps its own timing (its length comes from the fps).
+	_sprite.speed_scale = 1.0
 	_death_animated = false
 	_death_fall_time = _death_effect.fall_time if _death_effect != null else 0.0
 	if _data.death_animation != &"":
@@ -133,6 +143,18 @@ func dissolve(extra: ParticleBurst) -> void:
 			effects.emit(_data.death_effect.burst, position, height, 1)
 		effects.emit(extra, position, height, 1)
 	deactivate()
+
+
+## Where the shadow goes this frame: the node's interpolated position plus the
+## sprite's own slide (lunge, death fall). `fraction` is the physics
+## interpolation fraction.
+func shadow_position(fraction: float) -> Vector2:
+	return ground_previous.lerp(position, fraction) + _sprite.position
+
+
+## Half width of this enemy's shadow before the style's scale.
+func shadow_radius() -> float:
+	return _data.crowd_radius if _data != null else 0.0
 
 
 ## Turns the sprite to a direction, keeping the current point of the run cycle.

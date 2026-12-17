@@ -83,6 +83,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		auto_aim = not auto_aim
 
 
+## Whether the player's body is on screen (not swallowed by the portal).
+func shows_body() -> bool:
+	return visible and _sprite.visible
+
+
 ## The portal swallows the player: the player stops, can't be hurt and
 ## vanishes (a FlickerEffect takes their current frame apart and draws it
 ## going into the portal). The EraDirector brings them back with reappear().

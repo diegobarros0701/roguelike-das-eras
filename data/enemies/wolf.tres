@@ -10,5 +10,6 @@ name_key = &"ENEMY_WOLF_NAME"
 max_health = 30.0
 move_speed = 137.5
 body_radius = 10.0
+crowd_radius = 20.0
 death_effect = ExtResource("2_death")
 sprite_metadata_path = "res://assets/sprites/enemies/Wolf/metadata.json"

@@ -1,12 +1,18 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/characters/kaya.tres" id="2_kaya"]
 [ext_resource type="Script" path="res://scenes/player/camera_shake.gd" id="3_camera"]
 [ext_resource type="Resource" path="res://data/vfx/combat_feedback.tres" id="4_feedback"]
+[ext_resource type="Script" path="res://scenes/player/player_silhouette.gd" id="5_silhouette"]
+[ext_resource type="Shader" path="res://scenes/player/silhouette.gdshader" id="6_shader"]
+[ext_resource type="Resource" path="res://data/vfx/silhouette.tres" id="7_style"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 8.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_silhouette"]
+shader = ExtResource("6_shader")
 
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
@@ -16,6 +22,15 @@ feedback = ExtResource("4_feedback")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 centered = false
+
+[node name="Silhouette" type="Sprite2D" parent="." node_paths=PackedStringArray("source")]
+visible = false
+z_index = 1
+material = SubResource("ShaderMaterial_silhouette")
+centered = false
+script = ExtResource("5_silhouette")
+source = NodePath("../AnimatedSprite2D")
+style = ExtResource("7_style")
 
 [node name="Weapons" type="Node2D" parent="."]
 

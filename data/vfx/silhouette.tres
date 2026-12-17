@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SilhouetteStyle" format=3 uid="uid://6s5hpyitin0s"]
+
+[ext_resource type="Script" uid="uid://cra6jo4j2dqb6" path="res://scripts/data/silhouette_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")

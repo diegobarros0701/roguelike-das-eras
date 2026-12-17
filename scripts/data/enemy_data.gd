@@ -20,6 +20,10 @@ extends Resource
 ## Radius of the body around the feet, in pixels: used for contact with the
 ## player and to keep enemies from piling on top of each other.
 @export var body_radius: float = 12.5
+## Personal space in the horde (px, half the width of a 2:1 ellipse on the
+## ground): neighbors keep out of it. Only for spreading the horde; damage,
+## contact and weapons use body_radius.
+@export var crowd_radius: float = 12.5
 ## XP dropped on death.
 @export var xp_value: int = 1
 ## 0 = takes the full knockback of hits, 1 = never pushed back.
@@ -45,6 +49,14 @@ extends Resource
 @export var move_animation: StringName = &"Running"
 ## Frames per second of the move animation.
 @export var move_fps: float = 12.0
+
+@export_group("Variety")
+## Each enemy rolls its own animation speed when it comes out of the pool, so
+## a pack doesn't run in lockstep. The sprites' palette is never changed by
+## code (no tint, no scale): variety comes from animation, position and drawn
+## variants.
+## Animation speed: up to this share faster or slower (0.1 = +-10%).
+@export_range(0.0, 0.5) var animation_speed_variation: float = 0.1
 
 @export_group("Placeholder")
 ## Size in pixels of the placeholder shape (an oval body with an "eye"), used

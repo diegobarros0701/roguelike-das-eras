@@ -16,6 +16,8 @@ extends Resource
 @export var move_speed: float = 162.5
 ## Radius of the body around the feet, in pixels. Enemies touching it deal damage.
 @export var body_radius: float = 10.0
+## Half width of the character's shadow on the ground (px; see ShadowStyle).
+@export var shadow_radius: float = 14.0
 ## XP gems closer than this (in pixels) fly to the character.
 @export var pickup_radius: float = 50.0
 ## With auto aim on, weapons aim at the closest enemy within this distance (px).
