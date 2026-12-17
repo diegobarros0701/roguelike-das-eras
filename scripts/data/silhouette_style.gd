@@ -22,5 +22,5 @@ extends Resource
 ## An enemy covers the player when it stands lower on screen than the
 ## player's feet, by less than `cover_depth` px (its sprite reaches up over
 ## them), and less than `cover_half_width` px to either side.
-@export var cover_half_width: float = 10.0
+@export var cover_half_width: float = 36.0
 @export var cover_depth: float = 40.0
