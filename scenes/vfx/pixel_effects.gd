@@ -256,6 +256,7 @@ func _draw_digits(text: String, origin: Vector2, color: Color) -> void:
 		var glyph: String = DIGITS[text.unicode_at(c) - 48]
 		for pixel: int in glyph.length():
 			if glyph[pixel] == "#":
+				@warning_ignore("integer_division")
 				draw_rect(Rect2(origin + Vector2(c * 4 + pixel % 3, pixel / 3), Vector2.ONE), color)
 
 
@@ -301,7 +302,9 @@ func _walk_crack(image: Image, from: Vector2, angle: float, steps: int) -> void:
 		angle += randf_range(-0.5, 0.5)
 		at += Vector2(cos(angle), sin(angle) * 0.5)
 		_set_crack_pixel(image, at)
+		@warning_ignore("integer_division")
 		if step == steps / 2 and steps >= 4 and randf() < 0.5:
+			@warning_ignore("integer_division")
 			_walk_crack(image, at, angle + randf_range(0.6, 1.1) * (1.0 if randf() < 0.5 else -1.0), steps / 2)
 
 

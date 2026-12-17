@@ -8,9 +8,9 @@ var text: Callable
 var action: Callable
 
 
-func _init(text_function: Callable, run: Callable) -> void:
+func _init(text_function: Callable, run_function: Callable) -> void:
 	text = text_function
-	action = run
+	action = run_function
 
 
 func label() -> String:

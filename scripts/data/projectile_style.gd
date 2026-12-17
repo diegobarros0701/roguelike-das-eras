@@ -168,6 +168,7 @@ func _build_frame(size: int, index: int, glow: bool) -> Texture2D:
 		for x: int in dim:
 			if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), outline):
 				cells[y * dim + x] = 1
+	@warning_ignore("integer_division")
 	var middle: int = dim / 2
 	cells[middle * dim + middle] = 1  # tiny stones never vanish
 	_grow(cells, dim, 1, 2)

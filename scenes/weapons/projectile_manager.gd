@@ -215,7 +215,6 @@ func _resolve_hit(i: int) -> bool:
 	if hit == -1:
 		return true
 
-	var style: ProjectileStyle = _styles[i]
 	var direction: Vector2 = _velocities[i].normalized()
 
 	# Pick the ricochet target before damaging: damage can remove enemies,

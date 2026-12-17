@@ -1,6 +1,8 @@
 extends Node
 ## Global signal bus (autoload "Events"). Systems that are far apart in the
 ## scene tree talk through these signals instead of referencing each other.
+## The signals are emitted by other classes, never here.
+@warning_ignore_start("unused_signal")
 
 ## The player's health changed.
 signal player_health_changed(current: int, maximum: int)

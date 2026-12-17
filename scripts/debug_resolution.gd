@@ -23,4 +23,5 @@ static func scale_of(window: Window) -> int:
 	var base: Vector2i = window.content_scale_size
 	if base.x <= 0 or base.y <= 0:
 		return 1
+	@warning_ignore("integer_division")
 	return maxi(1, mini(window.size.x / base.x, window.size.y / base.y))

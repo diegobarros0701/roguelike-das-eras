@@ -283,7 +283,6 @@ func _swallow(forced: bool) -> void:
 
 
 func _update_swallow(real_delta: float) -> void:
-	var rules: PortalRules = _rules()
 	if _swallow_effect != null:
 		_swallow_effect.advance(real_delta)
 	var progress: float = clampf(_phase_time / maxf(_swallow_time(), 0.001), 0.0, 1.0)

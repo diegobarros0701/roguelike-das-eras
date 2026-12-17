@@ -236,5 +236,6 @@ func _draw_flame(canvas: Node2D, rng: RandomNumberGenerator) -> void:
 		for side: float in [-1.0, 1.0]:
 			var length: int = rng.randi_range(style.flame_length.x, style.flame_length.y) - row * 2
 			for x: int in maxi(length, 0):
+				@warning_ignore("integer_division")
 				var color: Color = style.flame_colors[mini(x * colors / maxi(length, 1), colors - 1)]
 				canvas.draw_rect(Rect2(_center.x + side * (x + 1) - (1.0 if side < 0.0 else 0.0), y, 1.0, 1.0), color)

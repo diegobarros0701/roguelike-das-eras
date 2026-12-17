@@ -72,8 +72,9 @@ func _has_target() -> bool:
 	if style == null or _stats != null:
 		return false
 	var target: Variant = _pick_target()
-	if target == null:
+	if not target is Vector2:
 		return false
+	@warning_ignore("unsafe_cast")
 	_pending = target as Vector2
 	return true
 
