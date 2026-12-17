@@ -23,22 +23,22 @@ func _ready() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	center.add_child(panel)
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 6)
+	box.add_theme_constant_override(&"separation", 9)
 	panel.add_child(box)
 	var title: Label = Label.new()
 	title.text = "DEBUG_MENU_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", 12)
+	title.add_theme_font_size_override(&"font_size", 18)
 	box.add_child(title)
 	_list = DebugCommandList.new()
 	_list.columns = 2
-	_list.font_size = 10
-	_list.add_theme_constant_override(&"h_separation", 16)
+	_list.font_size = 15
+	_list.add_theme_constant_override(&"h_separation", 24)
 	box.add_child(_list)
 	var resume: Button = Button.new()
 	resume.text = "DEBUG_MENU_RESUME"
 	resume.focus_mode = Control.FOCUS_NONE
-	resume.add_theme_font_size_override(&"font_size", 10)
+	resume.add_theme_font_size_override(&"font_size", 15)
 	resume.pressed.connect(close)
 	box.add_child(resume)
 

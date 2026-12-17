@@ -13,7 +13,7 @@ extends Resource
 ## How far the sprite turns while falling (degrees).
 @export var fall_degrees: float = 30.0
 ## How far it slides along the hit (px).
-@export var fall_slide: float = 6.0
+@export var fall_slide: float = 7.5
 ## Scale at the end of the fall (flatter: x up, y down).
 @export var fall_squash: Vector2 = Vector2(1.12, 0.72)
 
@@ -24,7 +24,7 @@ extends Resource
 
 @export_group("Burst")
 ## Height above the feet where the body bursts (px).
-@export var burst_height: float = 10.0
+@export var burst_height: float = 12.5
 ## Pieces in the enemy's colors.
 @export var burst: ParticleBurst
 @export var dust: ParticleBurst

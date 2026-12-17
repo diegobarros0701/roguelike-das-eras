@@ -18,7 +18,7 @@ extends Resource
 ## Dashed ring that closes in to the size of the area during the warning:
 ## how much bigger it starts (1 = twice the area), its dashes and color.
 @export var ring_start_scale: float = 1.0
-@export var ring_dash: int = 3
+@export var ring_dash: int = 4
 @export var ring_gap: int = 2
 @export var ring_color: Color = Color(0.95, 0.3, 0.85)
 ## Thin line of light from the top of the screen to the center, lit during
@@ -31,7 +31,7 @@ extends Resource
 @export_group("Strike")
 ## Column of light from the top of the screen to the ground: width by level
 ## (px), its layers and how the column thins in steps when it goes out.
-@export var column_width_by_level: PackedInt32Array = PackedInt32Array([5, 5, 6, 6, 7, 9])
+@export var column_width_by_level: PackedInt32Array = PackedInt32Array([6, 6, 8, 8, 9, 11])
 @export var column_edge_color: Color = Color(0.25, 0.9, 1.0)
 @export var column_core_color: Color = Color(1.0, 1.0, 1.0)
 ## Fraction of the width that is the white core.
@@ -49,14 +49,14 @@ extends Resource
 ## to the edge of the damage zone. Going out, the beam is cut from the top
 ## down and the mark cools in steps: the white goes, the cyan shrinks, the
 ## magenta darkens.
-@export var torch_width_by_level: PackedInt32Array = PackedInt32Array([3, 3, 3, 4, 4, 5])
+@export var torch_width_by_level: PackedInt32Array = PackedInt32Array([4, 4, 4, 5, 5, 6])
 ## Seconds between new shapes of the flickering parts (beam, cone, flame).
 @export var flicker_interval: float = 0.05
 ## Cone of flame at the bottom of the beam: its height (px), its width at the
 ## ground by level (px), how much the width flickers (px) and the range of
 ## the white core's share of it (it flickers between both: the brightness).
-@export var cone_height: int = 14
-@export var cone_width_by_level: PackedInt32Array = PackedInt32Array([9, 9, 10, 11, 12, 15])
+@export var cone_height: int = 18
+@export var cone_width_by_level: PackedInt32Array = PackedInt32Array([11, 11, 13, 14, 15, 19])
 @export var cone_flicker: int = 2
 @export var cone_core_fraction: Vector2 = Vector2(0.3, 0.6)
 ## Colors of the beam and the cone: edge, middle and core. The edge turns to
@@ -67,8 +67,8 @@ extends Resource
 @export var bright_edge_color: Color = Color(0.6, 0.95, 1.0)
 ## Flame spraying sideways at the contact point: length (px, min and max),
 ## rows and colors from the center out.
-@export var flame_length: Vector2i = Vector2i(5, 10)
-@export var flame_height: int = 3
+@export var flame_length: Vector2i = Vector2i(6, 13)
+@export var flame_height: int = 4
 @export var flame_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0), Color(0.25, 0.9, 1.0), Color(0.95, 0.3, 0.85)])
 ## Sparks: bursts every `spark_interval` seconds while the beam is on, each
 ## thrown to one side (the burst's spread opens the fan); more of them from
@@ -90,7 +90,7 @@ extends Resource
 @export var pool_start_scale: float = 0.35
 @export var max_level_pool_scale: float = 1.4
 @export var pool_colors: PackedColorArray = PackedColorArray([Color(1.0, 1.0, 1.0), Color(0.25, 0.9, 1.0), Color(0.95, 0.3, 0.85)])
-@export var pool_center_radius_by_level: PackedInt32Array = PackedInt32Array([4, 4, 5, 5, 6, 8])
+@export var pool_center_radius_by_level: PackedInt32Array = PackedInt32Array([5, 5, 6, 6, 8, 10])
 @export var pool_dither_density: float = 0.25
 ## The mark after the beam, the size of the zone and drawn like the pool
 ## (solid edge, dithered inside at `melt_dither_density`), cools in
@@ -107,7 +107,7 @@ extends Resource
 @export var hit_burst: ParticleBurst
 @export var max_sparks_per_hit: int = 10
 ## Height of the sparks over the ground (px).
-@export var hit_height: float = 10.0
+@export var hit_height: float = 12.5
 
 @export_group("Max level")
 ## From this level on, a light screen shake when the attack lands.

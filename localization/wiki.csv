@@ -13,12 +13,14 @@ WIKI_AIMING_TITLE,Aiming,,,,,
 WIKI_AIMING_BODY,"Your weapons attack on their own whenever they are ready. Only your signature attack (Kaya's {signature_weapon}) can be aimed:
 
 - Holding {key_aim_mouse}: toward the mouse cursor.
-- Auto aim on: at the closest enemy within {auto_aim_range} px. With no enemy that close, where you are facing.
+- Auto aim on: at the closest enemy it can reach. With no enemy that close, where you are facing.
 - Auto aim off: where you are facing, that is, the direction you last moved.
 
 Press {key_auto_aim} to turn its auto aim on or off. The current mode is shown below your level.
 
-Your other weapons pick their own targets. Those that attack in a direction always fire at the closest enemy within {auto_aim_range} px, or where you are facing when no enemy is that close; the mouse and {key_auto_aim} don't change them.
+Your other weapons pick their own targets. Those that attack in a direction always fire at the closest enemy they can reach, or where you are facing when no enemy is that close; the mouse and {key_auto_aim} don't change them.
+
+A weapon only picks enemies within its own reach, and never farther than {auto_aim_range} px: it never aims at an enemy it can't hit.
 
 Each attack takes its direction when it fires and keeps it until it ends: a beam doesn't sweep to follow its target.",,,,,
 WIKI_ITEMS_TITLE,"Weapons, passives and slots",,,,,

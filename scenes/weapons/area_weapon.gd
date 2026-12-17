@@ -22,7 +22,7 @@ var _effects: PixelEffects
 var _stats: WeaponLevel
 ## Where the attack lands (ground point) and its radius, fixed per attack.
 var _center: Vector2 = Vector2.ZERO
-var _radius: float = 24.0
+var _radius: float = 30.0
 ## The point found by _has_target, used by the next _attack.
 var _pending: Vector2 = Vector2.ZERO
 ## Game seconds since the attack started (hits), and the same clock advanced

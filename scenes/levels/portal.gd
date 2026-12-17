@@ -10,9 +10,9 @@ extends Node2D
 ## `closing` (the ring collapses onto its center when it closes over them).
 
 ## Half size of the ring (px): narrower than tall, standing on the ground.
-const RING_HALF_SIZE: Vector2 = Vector2(16.0, 26.0)
+const RING_HALF_SIZE: Vector2 = Vector2(20.0, 32.5)
 ## Height of the ring's center above the portal's feet (px).
-const RING_HEIGHT: float = 30.0
+const RING_HEIGHT: float = 37.5
 const RING_POINTS: int = 48
 ## Turns per second of the color pattern around the ring.
 const SPIN_SPEED: float = 0.8
@@ -21,10 +21,10 @@ const OPEN_TIME: float = 0.35
 const MOTE_COUNT: int = 22
 const MOTE_LIFETIME: float = 0.9
 ## Motes start this far from the ring's center (px).
-const MOTE_START_RADIUS: float = 46.0
+const MOTE_START_RADIUS: float = 57.5
 ## The zone edge is a dashed line: pixels per dash and per gap.
-const ZONE_DASH: int = 5
-const ZONE_GAP: int = 3
+const ZONE_DASH: int = 6
+const ZONE_GAP: int = 4
 const ZONE_TURN_SPEED: float = 0.04
 const ZONE_EDGE_ALPHA: float = 0.7
 ## Faint tint inside the zone.

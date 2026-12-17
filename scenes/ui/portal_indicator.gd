@@ -10,7 +10,7 @@ extends Control
 ## Fades and the nudge go in this many steps, never smoothly.
 const PULSE_STEPS: float = 3.0
 ## The portal counts as on screen when any of this box around its feet is.
-const PORTAL_BOX: Rect2 = Rect2(-18.0, -Portal.RING_HEIGHT - 28.0, 36.0, Portal.RING_HEIGHT + 32.0)
+const PORTAL_BOX: Rect2 = Rect2(-22.5, -Portal.RING_HEIGHT - 35.0, 45.0, Portal.RING_HEIGHT + 40.0)
 
 @export var rules: PortalRules
 

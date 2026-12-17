@@ -24,5 +24,5 @@ shape = SubResource("CircleShape2D_feet")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 script = ExtResource("3_camera")
-offset = Vector2(0, -24)
+offset = Vector2(0, -30)
 process_callback = 0

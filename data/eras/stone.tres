@@ -10,11 +10,11 @@ count_min = 3
 count_max = 5
 size_by_level = PackedInt32Array(2)
 colors = PackedColorArray(0.72, 0.64, 0.5, 1, 0.6, 0.52, 0.4, 1, 0.82, 0.76, 0.62, 1, 0.45, 0.38, 0.3, 1)
-speed = Vector2(20, 60)
-jitter = 4.0
-lift = Vector2(10, 40)
+speed = Vector2(25.0, 75.0)
+jitter = 5.0
+lift = Vector2(12.5, 50.0)
 lifetime = Vector2(0.35, 0.6)
-gravity = 120.0
+gravity = 150.0
 drag = 1.5
 
 [resource]

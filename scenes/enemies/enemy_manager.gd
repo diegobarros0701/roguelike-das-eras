@@ -29,9 +29,9 @@ const NEIGHBOR_CELLS: Array[Vector2i] = [
 ## At most this many overlapping neighbors are considered per enemy and tick.
 @export var max_neighbors: int = 6
 ## Grid cell size in pixels; should be at least twice the largest enemy radius.
-@export var grid_cell_size: float = 32.0
+@export var grid_cell_size: float = 40.0
 ## Largest body radius among enemy types, used to widen area queries.
-@export var max_enemy_radius: float = 16.0
+@export var max_enemy_radius: float = 20.0
 ## Separation is recomputed for 1 in N enemies per tick (the others reuse
 ## their last value), to spread the cost.
 @export var separation_update_stride: int = 2
@@ -62,7 +62,7 @@ var _repel_radius: float = 0.0
 ## Extra particles of enemies dissolved by the temporal wave: the new era's.
 var _wave_burst: ParticleBurst
 ## Speed (px/s) at which enemies already inside the zone are pushed out.
-@export var repel_push_speed: float = 240.0
+@export var repel_push_speed: float = 300.0
 
 
 func _enter_tree() -> void:

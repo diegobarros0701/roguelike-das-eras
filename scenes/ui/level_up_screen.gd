@@ -6,8 +6,8 @@ extends CanvasLayer
 
 signal option_chosen(option: UpgradeOption)
 
-const CARD_SIZE: Vector2 = Vector2(150, 100)
-const CARD_FONT_SIZE: int = 9
+const CARD_SIZE: Vector2 = Vector2(225, 150)
+const CARD_FONT_SIZE: int = 14
 const CARD_COLOR: Color = Color(0.13, 0.11, 0.09)
 const CARD_BORDER: Color = Color(0.45, 0.38, 0.28)
 const CARD_HIGHLIGHT: Color = Color(1.0, 0.85, 0.45)
@@ -81,8 +81,8 @@ func _card_style(border: Color) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = CARD_COLOR
 	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_content_margin_all(6)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(9)
 	return style
 
 

@@ -72,7 +72,7 @@ A troca de era é o momento mais marcante da run. Regra geral: **quando a calma 
 - O jogador escolhe quando entrar (por exemplo, terminar de subir uma arma antes), mas não consegue adiar para sempre, e a run nunca trava.
 - **Indicador de portal fora da tela:** durante todo o prazo, enquanto o portal estiver fora da tela, uma seta na borda aponta para ele, nas cores da era de destino, desenhada em blocos de pixel. Ela pulsa (clareia e avança alguns pixels na direção do portal) cada vez mais rápido conforme o prazo acaba, e some quando o portal entra na tela. Tamanho, margens e ritmo do pulso no grupo "Indicator" de `data/portal.tres`.
 - **As regras do portal são as mesmas para todas as eras** (`data/portal.tres`): no jogo completo as eras são sorteadas, então o que muda a dificuldade é a etapa da run, não a era. Só o visual depende da era: a cor das rachaduras da era que colapsa e as cores do portal da era de destino (`data/eras/*.tres`).
-- **Valores de teste (protótipo, em `data/portal.tres`):** o portal abre depois de 300 s numa era, num ponto aleatório de uma elipse de 200×110 px em volta da Kaya (começa dentro da tela). Zona de proteção de 175 px de raio, desenhada no chão como um círculo tracejado com as cores do portal e um leve tom por dentro. Prazo de 60 s, mostrado no topo da tela ("The era collapses in N"), vermelho nos últimos 10 s. Durante o prazo, os bandos chegam com metade do intervalo; rachaduras aparecem perto das bordas da tela a cada 0,6 s no começo e 0,1 s no fim, cada uma com um tranco de câmera (intensidade 0,75 no começo e 0,9 no fim: no fim, os trancos se somam num tremor contínuo). No fim do prazo, o portal **puxa a Kaya à força de onde ela estiver**, com um fio de energia que a arrasta pelo chão até ele (abaixo). O portal é um anel em pé, maior que a Kaya, com partículas espiralando para dentro.
+- **Valores de teste (protótipo, em `data/portal.tres`):** o portal abre depois de 300 s numa era, num ponto aleatório de uma elipse de 300×165 px em volta da Kaya (começa dentro da tela). Zona de proteção de 218,75 px de raio, desenhada no chão como um círculo tracejado com as cores do portal e um leve tom por dentro. Prazo de 60 s, mostrado no topo da tela ("The era collapses in N"), vermelho nos últimos 10 s. Durante o prazo, os bandos chegam com metade do intervalo; rachaduras aparecem perto das bordas da tela a cada 0,6 s no começo e 0,1 s no fim, cada uma com um tranco de câmera (intensidade 0,75 no começo e 0,9 no fim: no fim, os trancos se somam num tremor contínuo). No fim do prazo, o portal **puxa a Kaya à força de onde ela estiver**, com um fio de energia que a arrasta pelo chão até ele (abaixo). O portal é um anel em pé, maior que a Kaya, com partículas espiralando para dentro.
 
 **3. A transição.** Há duas entradas, com tempos próprios nos dados (`data/portal.tres`, grupos "Flicker" e "Tether"); depois delas, a onda e a chegada são iguais.
 
@@ -213,7 +213,7 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 - **Chefe da era:** encerra a era; o avanço de era é pela derrota do chefe (no núcleo do protótipo, o portal ainda aparece por tempo).
 - **Crescimento da dificuldade:** a quantidade e a vida dos inimigos sobem com o tempo. O ritmo vai ser ajustado jogando o protótipo (ver "Controle das hordas").
 - **Contato e dano (regra provisória do protótipo):** os inimigos não bloqueiam o jogador; eles param ao encostar e causam dano por contato. Depois de levar um golpe, o jogador fica invulnerável por um instante (0,5 s), então um bando encostado não tira vida a cada quadro. A cada golpe vale o maior dano entre os inimigos encostados.
-- **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 6 px, Funda 4 px, Laser 0, porque o feixe queima em vez de empurrar) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
+- **Recuo:** cada golpe empurra o inimigo alguns pixels na direção do golpe, um empurrão curto que some rápido. A força vem da arma (`knockback` em `WeaponData`: Lança 7,5 px, Funda 5 px, Laser 0, porque o feixe queima em vez de empurrar) e é reduzida pela resistência do inimigo (`knockback_resistance` em `EnemyData`, de 0 a 1; o lobo tem 0). Inimigos pesados, como elites e chefes, terão resistência alta.
 - **Como nascem:** fora da tela, em bandos pequenos (2 a 4 lobos), com o intervalo entre bandos caindo ao longo da etapa. Os valores ficam nos Resources de onda (`data/waves/`).
 
 ### Controle das hordas
@@ -234,7 +234,7 @@ Os inimigos acompanham a era: animais e tribos rivais na Pedra, soldados e caval
 | Elite ou chefe morre (quando existirem) | Raro | Estouro maior, tremida curta e micro-pausa de ~0,05 s (campos do `DeathEffect`) |
 | Jogador leva dano | Algumas vezes por minuto | A Kaya pisca em vermelho e, durante a invulnerabilidade, pisca com transparência alternada; tremida pequena; a barra de vida treme e mostra o pedaço perdido sumindo devagar. O inimigo que causou o dano faz uma pequena investida na direção dela |
 
-- **Animação de morte do PixelLab (opcional).** O `EnemyData` aceita uma animação de morte do PixelLab (`death_animation`; o lobo usa `Death`). Ela toca na direção para onde o inimigo estava olhando, e pode ter só 2 ou 4 direções: o jogo usa a exportada mais próxima. Depois dela vêm o piscar e o estouro. Sem animação, vale a queda desenhada por código, que tomba para longe do golpe.
+- **Animação de morte do PixelLab (opcional).** O `EnemyData` aceita uma animação de morte do PixelLab (`death_animation`; hoje nenhum inimigo usa: o lobo novo de 56 ainda não tem animação de morte). Ela toca na direção para onde o inimigo estava olhando, e pode ter só 2 ou 4 direções: o jogo usa a exportada mais próxima. Depois dela vêm o piscar e o estouro. Sem animação, vale a queda desenhada por código, que tomba para longe do golpe.
 - **Opções do jogador:** números de dano (ligar/desligar) e intensidade da tremida de tela (desligada, 50%, 100%, 150%), salvos em `user://settings.cfg`. Enquanto não há menu de opções, F7 e F11 trocam esses valores.
 
 ## Wiki
@@ -305,12 +305,14 @@ As tabelas abaixo descrevem o conteúdo completo planejado para as duas eras. **
 | Situação | Para onde o ataque de assinatura mira (a Lança, com a Kaya) |
 | --- | --- |
 | Botão esquerdo do mouse segurado | Na direção do mouse (com o ataque automático ligado ou desligado) |
-| Ataque automático ligado (padrão) | No inimigo mais próximo, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando |
+| Ataque automático ligado (padrão) | No inimigo mais próximo dentro do alcance da arma (ver abaixo); sem inimigo nesse raio, para onde a Kaya está olhando |
 | Ataque automático desligado | Para onde a Kaya está olhando (a direção do último movimento) |
 
-**As outras habilidades que atacam numa direção** (Funda, Laser e as próximas) atiram **sempre no inimigo mais próximo**, a até 320 px; sem inimigo nesse raio, para onde a Kaya está olhando. O mouse e a tecla Q não as afetam. Habilidades com alvo próprio seguem a ficha delas (ex.: o Zenith cai num inimigo aleatório).
+**As outras habilidades que atacam numa direção** (Funda, Laser e as próximas) atiram **sempre no inimigo mais próximo** dentro do alcance da arma (ver abaixo); sem inimigo nesse raio, para onde a Kaya está olhando. O mouse e a tecla Q não as afetam. Habilidades com alvo próprio seguem a ficha delas (ex.: o Zenith cai num inimigo aleatório).
 
-A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira da assinatura. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres`, e vale para os dois casos.
+A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o estado aparece no HUD. As armas sempre disparam sozinhas pela recarga: o modo só muda a mira da assinatura. O raio fica em `auto_aim_range`, em `data/characters/kaya.tres` (480 px), e vale para os dois casos.
+
+**Cada arma só escolhe alvos dentro do próprio alcance:** o raio de busca é o menor entre o `auto_aim_range` e o alcance da arma no nível atual. Assim, uma arma nunca mira um inimigo que não consegue alcançar (por exemplo, a Funda não lança uma pedra num inimigo a 480 px se ela só voa 300 px). Sem inimigo nesse raio, vale a regra de sempre: para onde a Kaya está olhando. Vale para o ataque de assinatura no modo automático e para todas as outras armas que atacam numa direção; as que têm alvo próprio (como o Zenith) seguem a ficha delas.
 
 **A direção trava no disparo.** As habilidades (ecos do tempo) pegam o alvo no momento em que disparam e não mudam durante o ataque: um feixe não varre, uma rajada não se curva para seguir o alvo. Só o **ataque de assinatura** (inclusive depois de fundido) pode acompanhar a mira durante o golpe, porque é o próprio personagem que ataca. Uma habilidade só acompanha a mira se a ficha dela disser isso explicitamente.
 
@@ -318,14 +320,14 @@ A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o est
 
 | Nível | Dano | Recarga | Alcance | Perfuração |
 | --- | --- | --- | --- | --- |
-| 1 | 10 | 1,0 s | 56 px | 1 |
-| 2 | 12 | 1,0 s | 64 px | 1 |
-| 3 | 12 | 0,9 s | 72 px | 3 |
-| 4 | 15 | 0,9 s | 84 px | 3 |
-| 5 | 15 | 0,8 s | 96 px | 6 |
-| 6 | 20 | 0,8 s | 112 px | todos |
+| 1 | 10 | 1,0 s | 70 px | 1 |
+| 2 | 12 | 1,0 s | 80 px | 1 |
+| 3 | 12 | 0,9 s | 90 px | 3 |
+| 4 | 15 | 0,9 s | 105 px | 3 |
+| 5 | 15 | 0,8 s | 120 px | 6 |
+| 6 | 20 | 0,8 s | 140 px | todos |
 
-**Níveis da Funda** (valores iniciais, ajustáveis em `data/weapons/sling.tres`). Arremessa pedras no inimigo mais próximo (ver "Mira das armas"); com mais de uma pedra, elas saem num leque de 12° entre si. Cada pedra voa até 240 px (320 px/s), para no primeiro inimigo que tocar e, com ricochete, salta para o inimigo mais próximo a até 120 px do acerto, uma vez por ricochete.
+**Níveis da Funda** (valores iniciais, ajustáveis em `data/weapons/sling.tres`). Arremessa pedras no inimigo mais próximo (ver "Mira das armas"); com mais de uma pedra, elas saem num leque de 12° entre si. Cada pedra voa até 300 px (400 px/s), para no primeiro inimigo que tocar e, com ricochete, salta para o inimigo mais próximo a até 150 px do acerto, uma vez por ricochete.
 
 | Nível | Dano | Recarga | Pedras | Ricochetes |
 | --- | --- | --- | --- | --- |
@@ -338,7 +340,7 @@ A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o est
 
 **Visual da Funda (teste de espetáculo, só com recursos do Godot).** Paleta da Pedra: cinzas, marrons e ocre, nada neon. Tudo em blocos do tamanho do pixel do jogo. Valores em `data/vfx/sling_stone.tres`.
 
-- **Arremesso:** antes de cada disparo, uma funda **conjurada** (eco do tempo, ver "Arma de assinatura e ataque de assinatura") aparece no ar ao lado da Kaya, do lado do disparo, sem nada ligando a funda a ela: um nó flutuando, a correia se desenrola com um pequeno sopro de poeira, gira por 0,15 s e as pedras saem dela no fim do giro, na direção lida no começo dele (ver "Mira das armas"; a recarga não muda). Depois, a funda vazia se recolhe e some em degraus, com outro sopro. O centro da funda fica a 46 px da Kaya, na altura de onde as pedras partem, para não ficar em cima da lança dela.
+- **Arremesso:** antes de cada disparo, uma funda **conjurada** (eco do tempo, ver "Arma de assinatura e ataque de assinatura") aparece no ar ao lado da Kaya, do lado do disparo, sem nada ligando a funda a ela: um nó flutuando, a correia se desenrola com um pequeno sopro de poeira, gira por 0,15 s e as pedras saem dela no fim do giro, na direção lida no começo dele (ver "Mira das armas"; a recarga não muda). Depois, a funda vazia se recolhe e some em degraus, com outro sopro. O centro da funda fica a 57,5 px da Kaya, na altura de onde as pedras partem, para não ficar em cima da lança dela.
 - **Voo:** pedra irregular girando, num arco leve de altura, com a sombra separada no chão e um rastro curto de poeira.
 - **Impacto:** o inimigo pisca em branco e é empurrado um pouco (recuo da Funda, ver "Recuo"); a pedra se estilhaça em 4 a 6 fragmentos, com uma nuvem de poeira.
 - **Ricochete:** faísca e um pequeno quique; o rastro esquenta a cada ricochete (cinza → ocre → laranja), e no último acerto a pedra se desfaz.
@@ -348,12 +350,12 @@ A tecla Q liga e desliga o ataque automático **do ataque de assinatura**; o est
 
 | Nível | Dano por pulso (x4) | Pausa (recarga) | Alcance | Espessura |
 | --- | --- | --- | --- | --- |
-| 1 | 3 | 0,8 s | 120 px | 4 px |
-| 2 | 3 | 0,7 s | 140 px | 4 px |
-| 3 | 4 | 0,7 s | 160 px | 5 px |
-| 4 | 4 | 0,6 s | 180 px | 5 px |
-| 5 | 5 | 0,5 s | 200 px | 6 px |
-| 6 | 6 | 0,4 s | 400 px (atravessa a tela) | 8 px |
+| 1 | 3 | 0,8 s | 150 px | 5 px |
+| 2 | 3 | 0,7 s | 175 px | 5 px |
+| 3 | 4 | 0,7 s | 200 px | 6,25 px |
+| 4 | 4 | 0,6 s | 225 px | 6,25 px |
+| 5 | 5 | 0,5 s | 250 px | 7,5 px |
+| 6 | 6 | 0,4 s | 600 px (atravessa a tela) | 10 px |
 
 A espessura conta as três camadas (contorno magenta dos dois lados, ciano e centro branco); o centro branco tem pelo menos 1 px em todos os níveis.
 
@@ -361,12 +363,12 @@ A espessura conta as três camadas (contorno magenta dos dois lados, ciano e cen
 
 O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações (ver "Variações do feixe testadas e descartadas", abaixo).
 
-- **Aparição (0,15 s):** um **emissor conjurado** (eco do tempo) se monta no ar a 34 px da Kaya, do lado do disparo, na altura do corpo dos inimigos (12 px), para o feixe passar por dentro deles. É um losango de 9 px (11 px a partir do nível 4), com borda ciano e núcleo magenta bem visível, feito por código. Ele se monta em linhas horizontais, como imagem de TV com interferência (no lugar do sopro de poeira da Funda). Precisa ser bem diferente do Drone, que terá sprite.
+- **Aparição (0,15 s):** um **emissor conjurado** (eco do tempo) se monta no ar a 42,5 px da Kaya, do lado do disparo, na altura do corpo dos inimigos (15 px), para o feixe passar por dentro deles. É um losango de 11 px (13 px a partir do nível 4), com borda ciano e núcleo magenta bem visível, feito por código. Ele se monta em linhas horizontais, como imagem de TV com interferência (no lugar do sopro de poeira da Funda). Precisa ser bem diferente do Drone, que terá sprite.
 - **Carga (0,15 s):** o núcleo do emissor clareia em degraus e uma linha fina e tracejada, ciano, mostra por onde o feixe vai passar. Faz parte da sequência; a pausa da tabela conta só depois.
-- **Disparo (0,4 s):** o feixe é um **zigue-zague** entre o emissor e a ponta, com um ponto a cada cerca de 12 px desviando até 3 px para os lados, redesenhado a cada 0,05 s, com as três camadas (contorno magenta, ciano e centro branco). Um clarão curto na boca do emissor quando ele sai. A cada pulso de dano, 2 **galhos** curtos (8 a 16 px) saltam do feixe na direção de inimigos próximos dele e somem em 0,07 s; sem inimigos por perto, saltam para os lados. Os galhos são só visuais: o dano continua só na linha.
+- **Disparo (0,4 s):** o feixe é um **zigue-zague** entre o emissor e a ponta, com um ponto a cada cerca de 15 px desviando até 4 px para os lados, redesenhado a cada 0,05 s, com as três camadas (contorno magenta, ciano e centro branco). Um clarão curto na boca do emissor quando ele sai. A cada pulso de dano, 2 **galhos** curtos (10 a 20 px) saltam do feixe na direção de inimigos próximos dele e somem em 0,07 s; sem inimigos por perto, saltam para os lados. Os galhos são só visuais: o dano continua só na linha.
 - **Desligar (0,15 s):** o último zigue-zague se parte em pedaços que se separam e somem fora de ordem, afinando em degraus (contorno, depois ciano, depois o centro). Ao mesmo tempo, o emissor se desmonta em linhas, do mesmo jeito que apareceu.
 - **Acerto:** o inimigo pisca em branco (como em todas as armas) e solta faíscas ciano, magenta e brancas (no máximo 10 inimigos com faíscas por golpe). Nenhum empurrão.
-- **Progressão:** o feixe fica mais longo e mais grosso a cada nível, o emissor um pouco maior, o zigue-zague mais aberto (até 4 px a partir do nível 4) e os galhos mais numerosos (3 a partir do nível 3). No **nível 6**, o feixe atravessa a tela, o zigue-zague abre até 6 px, saem 5 galhos por pulso, o emissor ganha um brilho pulsante, e cada disparo vem com um clarão maior e uma leve tremida de tela (como a Funda no nível 6).
+- **Progressão:** o feixe fica mais longo e mais grosso a cada nível, o emissor um pouco maior, o zigue-zague mais aberto (até 5 px a partir do nível 4) e os galhos mais numerosos (3 a partir do nível 3). No **nível 6**, o feixe atravessa a tela, o zigue-zague abre até 8 px, saem 5 galhos por pulso, o emissor ganha um brilho pulsante, e cada disparo vem com um clarão maior e uma leve tremida de tela (como a Funda no nível 6).
 - **Sons (pontos de disparo):** zumbido subindo na carga, o som do disparo, um estalo ao desligar e um chiado no acerto, com limite de quantos tocam ao mesmo tempo.
 
 **Variações do feixe testadas e descartadas** (dez/2026), para não repetir o experimento. Todas tinham a mesma sequência, os mesmos números e o mesmo dano total por disparo. Os branches `laser/*` ficam no repositório até serem apagados (`laser/base` tem só a parte comum, com um feixe reto de três camadas).
@@ -386,12 +388,12 @@ O feixe é um **raio elétrico**, escolhido em dez/2026 entre três variações 
 
 | Nível | Dano por pulso (x5) | Pausa | Raio da área |
 | --- | --- | --- | --- |
-| 1 | 4 | 1,4 s | 24 px |
-| 2 | 4 | 1,2 s | 28 px |
-| 3 | 5 | 1,0 s | 32 px |
-| 4 | 5 | 0,8 s | 36 px |
-| 5 | 6 | 0,6 s | 42 px |
-| 6 | 8 | 0,4 s | 56 px |
+| 1 | 4 | 1,4 s | 30 px |
+| 2 | 4 | 1,2 s | 35 px |
+| 3 | 5 | 1,0 s | 40 px |
+| 4 | 5 | 0,8 s | 45 px |
+| 5 | 6 | 0,6 s | 52,5 px |
+| 6 | 8 | 0,4 s | 70 px |
 
 - **Aviso (0,5 s):** a elipse aparece no chão nas cores da era, com um anel tracejado magenta fechando até o tamanho da área, e uma linha fina de luz acende do alto da tela até o centro.
 - **Raio (maçarico):** a analogia para a animação inteira é um **maçarico**. O feixe desce fino e concentrado, com centro branco e bordas ciano, como a chama azul de um maçarico, e fica ligado **2,0 s**, fixo no ponto. Perto do chão, o feixe **engrossa e abre num cone de chama**, com largura e brilho tremulando. No ponto de contato, uma chama curta espirra para os lados e muitas faíscas saem em leque, quicam no chão e se apagam em degraus. É energia, não metal em brasa: só ciano, magenta e branco (as cores das faíscas e da poça ficam em `data/vfx/orbital.tres`). O chão embaixo fica **incandescente**: uma poça que cresce enquanto o feixe está ligado, até a borda magenta chegar à borda da área quando o feixe apaga. Para não chamar mais atenção que a Kaya e os inimigos (nem parecer ataque inimigo), a cor forte fica só na **borda** (linha magenta) e no **centro**, onde o feixe toca (ponto branco com anel ciano); o interior é um **pontilhado de pixels** (dithering: ciano na metade de dentro, magenta na de fora), com o chão aparecendo entre eles, sem transparência suave. Densidade do pontilhado e cores no `data/vfx/orbital.tres`. **Zona de dano:** quem estiver na área toma dano a cada 0,4 s enquanto o feixe está ligado (5 pulsos); quem sai para de tomar. Não é uma queimadura que acompanha o inimigo. Apagar: o feixe corta de cima para baixo, as últimas faíscas caem e a marca, do tamanho da área e desenhada como a poça (borda sólida e interior pontilhado, mais ralo), esfria em degraus em cerca de 1,5 s, sem mancha lisa ou translúcida: o branco some, o ciano encolhe, o magenta escurece duas vezes e a marca some. Nível 6: mais faíscas e uma poça incandescente mais larga.
@@ -426,7 +428,7 @@ Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajust�
 
 **XP e level up (protótipo)**
 
-- Cada inimigo solta uma gema de XP ao morrer (lobo: 1 XP). Gemas a até 40 px da Kaya voam até ela e são coletadas; as outras ficam no chão.
+- Cada inimigo solta uma gema de XP ao morrer (lobo: 1 XP). Gemas a até 50 px da Kaya voam até ela e são coletadas; as outras ficam no chão.
 - XP para o próximo nível: 5 no nível 1, e +6 a cada nível (5, 11, 17, 23...). Valores em `data/leveling.tres`.
 - O jogo pausa e oferece 3 opções sorteadas entre: armas e passivas **novas da era atual** (e passivas universais) e **níveis a mais de qualquer item que o jogador já tem**, de qualquer era. Itens no nível máximo e itens novos com os espaços cheios (4 armas, 3 passivas) não aparecem.
 
@@ -440,7 +442,7 @@ Valores iniciais das passivas já implementadas (total no nível 1 → 5; ajust�
 | Pedra | Mamute | Elite | Investe em linha reta depois de um aviso |
 | Tecnologia | Drone kamikaze | Comum | Rápido, explode ao encostar |
 | Tecnologia | Robô soldado | Comum | Avança e atira em rajadas curtas |
-| Tecnologia | Microbot | Comum | Muito fraco, vem em enxames enormes. **Valor de teste:** 8 de vida (morre com um golpe da Lança no nível 1), 95 de velocidade, 3 de dano, bandos de 5 a 9. Até ter sprite, é uma cúpula cinza com olho magenta desenhada por código |
+| Tecnologia | Microbot | Comum | Muito fraco, vem em enxames enormes. **Valor de teste:** 8 de vida (morre com um golpe da Lança no nível 1), 118,75 de velocidade, 3 de dano, bandos de 5 a 9. Até ter sprite, é uma cúpula cinza com olho magenta desenhada por código |
 | Tecnologia | Mecha guardião | Elite | Dá escudo aos inimigos próximos |
 
 **Chefes**
@@ -476,12 +478,42 @@ Toda a arte e o áudio serão feitos com IA, sem compra de assets nem contrataç
 
 | Item | Definição |
 | --- | --- |
-| Personagens | Sprites de 64×64 px, com proporções estilizadas (cerca de 3,5 cabeças de altura); inimigos menores numa tela menor, com o mesmo tamanho de pixel (o lobo comum: 48×48 na próxima geração; o atual, gerado em 64×64, ficou grande demais). Subir para 128 px, com proporções mais realistas, fica para depois, se valer assinar o PixelLab |
+| Personagens | Sprites de **80×80 px**, com **proporções adultas** (cerca de 5,5 cabeças de altura), decidido em dez/2026 (ver "Escala e legibilidade"). A Kaya foi gerada de novo em 80×80 (dez/2026); a antiga tinha 64×64, cerca de 3,5 cabeças, proporção de anã. Inimigos e outros personagens em telas proporcionais à altura de cada um, sempre com o mesmo tamanho de pixel. Um teste em 64×64 com proporção adulta falhou: nessa tela, o PixelLab volta para a cabeça grande |
 | Câmera | Isométrica com câmera alta, como em Death Must Die, Hades e Path of Exile; no PixelLab, 8 direções, com o ângulo High Top-Down |
 | Paleta | Limitada e fixa para o jogo todo; sugestão: Endesga 32 (32 cores) |
 | Contorno | Preto em todos os personagens e inimigos (Black outline no PixelLab) |
 | Luz | Vindo de cima à esquerda |
 | Animações do MVP | Parado (respiração) e andando, em 8 direções; a corrida também foi gerada, para comparar com a caminhada no jogo (não há mecânica de correr). Os ataques são as armas, separadas do sprite, com uma exceção: o ataque de assinatura (para a Kaya, a estocada com a lança), a única animação de ataque do personagem. Quadros e telas de cada animação: ver o `metadata.json` do export e o CLAUDE.md |
+
+### Escala e legibilidade
+
+Decidido em dez/2026, depois de testar no jogo: com a Kaya em 64×64 numa base de 640×360, os personagens ocupavam ~17% da altura da tela e pareciam grandes demais (e anões). A regra que manda no tamanho é **quanto da altura da tela cada coisa ocupa**, que depende da altura do sprite e da altura da resolução base juntas (o monitor só muda a escala, que amplia tudo junto).
+
+- **Resolução base: 960×540**, com escala inteira e aspecto `expand`. Em 1080p é exatamente 2x e em 4K, 4x; em 1440p fica em 2x mostrando um pouco mais de mundo (1280×720). Mostra 2,25 vezes mais área de mundo que a base antiga.
+- **Personagens humanos: tela de 80×80**, com a figura ocupando ~75 px de altura, ou seja, **~14% da altura da tela**. O tamanho pode subir no futuro, mas a decisão atual é 80.
+- **Mesmo tamanho de pixel para tudo:** nenhum sprite é ampliado ou reduzido no Godot (nada de escala 0,75x ou 1,5x para acertar tamanho). Cada personagem ou inimigo é gerado numa tela proporcional à sua altura real, porque o PixelLab desenha a figura ocupando a tela inteira.
+- **O tamanho diz o perigo:** na horda, o jogador lê a ameaça pelo tamanho.
+
+| Papel | Exemplos | Tela do sprite | Em relação à Kaya |
+| --- | --- | --- | --- |
+| Enxame | Microbot | 32 a 40 | ~1/4 da altura |
+| Comum pequeno | Lobo, drone kamikaze | 56 a 64 | até o quadril |
+| Comum humano | Guerreiro tribal, robô soldado | 80 | mesma altura |
+| Personagem baixo | Anão, goblin | 56 a 64 | 2/3 a 3/4 |
+| Elite | Mamute, mecha guardião | 112 a 128 | ~1,5x |
+| Chefe | Mamute ancestral, Sentinela | 160 a 256 | 2x ou mais |
+
+- **Personagem baixo com proporção adulta** (não anão): gerar em 80, pedindo na descrição que a figura ocupe menos altura da tela, porque em telas pequenas o PixelLab desenha cabeça grande.
+- **O tamanho acompanha o jogo:** área de colisão proporcional ao tamanho; inimigos maiores com mais resistência ao recuo; inimigos bem maiores que o lobo ocupam mais de uma vaga no teto (ver "Controle das hordas").
+- **Leitura:** contorno preto em tudo, silhueta reconhecível só pela forma e contraste com o chão da era valem mais que o tamanho. Abaixo de 32 px o PixelLab perde consistência: é o limite inferior. Chefes grandes podem esconder a Kaya: prever contorno ou transparência quando ela passa por trás. Acima de 128 px, gerar fica caro e menos consistente: chefes podem precisar de menos direções, menos quadros ou partes animadas por código.
+- **Monitores que não são múltiplos da base:** hoje vale o `expand` (escala inteira + mais mundo). Em aberto: limitar o mundo extra (moldura decorativa no que passar do limite) e uma opção "Preencher a tela" com filtro sharp bilinear (ver "Perguntas em aberto").
+
+**Migração de escala (aplicada em dez/2026, antes da Kaya de 80 chegar).** A base nova e os sprites novos mudam o tamanho do mundo em pixels: os personagens ficam 1,25x maiores (64 → 80) e a tela 1,5x maior (640 → 960). Os números deste documento já são os novos. A regra continua valendo para o que for criado depois:
+
+- **Distâncias ligadas ao tamanho da tela: ×1,5.** Raio do ataque automático (480 px), alcances que atravessam a tela (Laser no nível 6), onde o portal aparece, a folga da câmera no puxão, a tremida de tela, e o HUD e as fontes (para manterem o tamanho físico na tela).
+- **Distâncias e velocidades ligadas ao tamanho dos personagens: ×1,25.** Velocidades de movimento (Kaya e inimigos), alcances e áreas das armas, recuo, coleta de XP, zona de proteção do portal, losango do chão, margens que escondem um corpo fora da tela (nascimento e onda temporal), projéteis e efeitos desenhados em pixels. Tamanhos inteiros de até 2 px ficam como estão; a partir de 3 px, ×1,25 arredondado.
+- **Teto de inimigos e ritmo dos bandos:** ajustados jogando.
+- **Sprites:** a Kaya de 80 entrou no jogo em 17/12 (parada, corrida e reação ao puxão; a estocada ainda está em produção). O lobo novo, de 56×56, entrou no jogo no mesmo dia, com o raio do corpo medido no sprite (10, antes 12). Os sprites do Zenith em teste nos branches `zenith/*` não foram trocados; as áreas novas pedem tamanhos novos (provavelmente gerados em 160 e reduzidos para 120 e 80).
 
 ### Descrições dos personagens
 
@@ -489,10 +521,10 @@ No PixelLab, a descrição vai no campo Character Description; tamanho, câmera 
 
 #### Kaya
 
-**PixelLab** (tela de 64×64):
+**PixelLab** (tela de 80×80, proporção adulta; versão de dez/2026 que substitui a de 64×64):
 
 ```text
-A young female prehistoric hunter, lean and agile build. She wears a shaggy brown fur cloak draped over her shoulders, with a lighter cream-colored fur trim along the edges, a simple tan leather tunic tied with a rope belt, a moss green cloth sash across her chest, and dark brown leather wraps around her forearms and shins. Bare feet. Long dark brown hair tied back in a ponytail with a leather strap. White and ochre tribal face paint: two horizontal stripes across each cheek. She holds a long wooden spear with a sharp chipped grey stone tip, held upright in her right hand, taller than her. Earthy color palette: browns, ochre, tan and moss green accents, with the white face paint as the brightest detail. Determined expression. Clean, readable silhouette where the long spear and ponytail stand out. Pixel art with a dark outline and light coming from the top-left.
+A young female prehistoric hunter with realistic, adult proportions: about six heads tall, long legs, slim but athletic build, a small head relative to her body. She wears a shaggy brown fur cloak draped over her shoulders, with a lighter cream-colored fur trim along the edges, a simple tan leather tunic tied with a rope belt, a moss green cloth sash across her chest, and dark brown leather wraps around her forearms and shins. Bare feet. Long dark brown hair tied back in a ponytail with a leather strap. White and ochre tribal face paint: two horizontal stripes across each cheek. She holds a long wooden spear with a sharp chipped grey stone tip, held upright in her right hand, taller than her. Earthy color palette: browns, ochre, tan and moss green accents, with the white face paint and the cream fur trim as the brightest details. Determined expression. Clean, readable silhouette where the long spear, the ponytail and the cloak stand out. Pixel art with a dark outline and light coming from the top-left.
 ```
 
 **Ataque de assinatura, estocada (PixelLab, Custom, 4 a 6 quadros).** Começar por uma diagonal lateral (south-east) e conferir antes de gerar as outras direções.
@@ -509,10 +541,10 @@ A young female prehistoric hunter standing still and facing forward, seen from a
 
 #### Lobo
 
-**PixelLab** (tela de 48×48, para o lobo sair menor que a Kaya com o mesmo tamanho de pixel; High Top-Down, Black outline, 8 direções). O lobo atual do jogo foi gerado em 64×64 e ficou grande demais (ver Resultados); a tela de 48×48 vale para a próxima geração do lobo comum:
+**PixelLab** (tela de **56×56 a 64×64**, para o lobo ficar com o dorso na altura do quadril da Kaya de 80, com o mesmo tamanho de pixel; High Top-Down, Black outline, 8 direções; ver "Escala e legibilidade"). O lobo antigo foi gerado em 64×64 ao lado da Kaya antiga de 64 e ficou grande demais (ver Resultados); o atual, de 17/12, tem 56×56:
 
 ```text
-A lean, hungry prehistoric wolf on four legs, slightly stylized proportions with a large head and big paws. Shaggy grey-brown fur, with a darker stripe along the back and a light cream-grey muzzle, chest and belly. Thick ruff of fur around the neck. Glowing yellow eyes, bared white fangs, ears pinned back. Low, hunched, aggressive stance, ready to pounce. Long bushy tail. Colors: greys, browns and cream, with the yellow eyes as the brightest detail. Clean, readable silhouette.
+A lean, hungry prehistoric wolf on four legs, realistic proportions. Shaggy grey-brown fur, with a darker stripe along the back and a light cream-grey muzzle, chest and belly. Thick ruff of fur around the neck. Glowing yellow eyes, bared white fangs, ears pinned back. Low, hunched, aggressive stance, ready to pounce. Long bushy tail. Colors: greys, browns and cream, with the yellow eyes as the brightest detail. Clean, readable silhouette.
 ```
 
 **Ataque (PixelLab, Custom, 4 a 6 quadros).** Antes, conferir se há um ataque pronto em Templates → Combat para o modelo "dog".
@@ -658,6 +690,8 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Nome do jogo
 - [ ] Quantas eras na versão final, e quais?
 - [ ] Lista inicial de anomalias e seus pontos
+- [ ] Monitores que não são múltiplos de 960×540 (1440p, ultrawide, 1600×900): limitar o mundo extra do `expand` com moldura decorativa? Oferecer no menu a opção "Preencher a tela" com filtro sharp bilinear?
+- [ ] Personagens em 80×80 ou maiores no futuro (a decisão atual é 80)
 - [x] Nome do Ataque orbital: **Zenith** (Zênite), decidido em dez/2026
 - [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Zenith, ver "Banco de ideias")? Decidir depois de jogar o Zenith sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
 - [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada.

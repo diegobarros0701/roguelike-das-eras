@@ -30,7 +30,7 @@ func _ready() -> void:
 
 ## Direction of the next attack, from the player's position:
 ## 1. holding the mouse button: toward the mouse;
-## 2. auto aim on: toward the closest enemy (if any is in range);
+## 2. auto aim on: toward the closest enemy within target_range();
 ## 3. otherwise: where the player is looking.
 func attack_direction() -> Vector2:
 	var origin: Vector2 = player.global_position
@@ -40,12 +40,19 @@ func attack_direction() -> Vector2:
 		if not to_mouse.is_zero_approx():
 			return to_mouse.normalized()
 	if player.auto_aim or not aimed:
-		var nearest: int = enemies.query_nearest(origin, player.data.auto_aim_range)
+		var nearest: int = enemies.query_nearest(origin, target_range())
 		if nearest != -1:
 			var to_enemy: Vector2 = enemies.position_of(nearest) - origin
 			if not to_enemy.is_zero_approx():
 				return to_enemy.normalized()
 	return player.facing_direction
+
+
+## How far this weapon picks targets: the smaller of the character's auto aim
+## range and the weapon's reach at its current level, so a weapon never aims
+## at an enemy it cannot reach ("Mira das armas" in the GDD).
+func target_range() -> float:
+	return minf(player.data.auto_aim_range, stats().reach)
 
 
 ## Whether this is the character's signature weapon (the one they start

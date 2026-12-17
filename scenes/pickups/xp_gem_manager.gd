@@ -14,18 +14,18 @@ const MAX_GEMS: int = 3000
 
 @export var target: Player
 ## Initial speed of a gem when it starts flying to the player (px/s).
-@export var attract_speed: float = 40.0
+@export var attract_speed: float = 50.0
 ## How fast a flying gem speeds up (px/s²).
-@export var attract_acceleration: float = 900.0
+@export var attract_acceleration: float = 1125.0
 ## Top speed of a flying gem (px/s); must be above the player's speed.
-@export var max_speed: float = 480.0
+@export var max_speed: float = 600.0
 ## Upward speed of the drop hop (px/s) and the gravity that brings it down.
-@export var hop_speed: float = 95.0
-@export var hop_gravity: float = 560.0
+@export var hop_speed: float = 118.75
+@export var hop_gravity: float = 700.0
 ## Part of the fall speed kept on the bounce.
 @export var hop_bounce: float = 0.35
 ## Sideways scatter during the hop (px/s), so gems from one spot spread a bit.
-@export var hop_scatter: float = 18.0
+@export var hop_scatter: float = 22.5
 @export var gem_color: Color = Color("5ec8f2")
 @export var gem_outline: Color = Color("1b3b6f")
 
@@ -145,7 +145,7 @@ func _remove(index: int) -> void:
 
 ## Placeholder gem: a small diamond with a dark outline and a light highlight.
 func _build_texture() -> ImageTexture:
-	var size: Vector2i = Vector2i(7, 9)
+	var size: Vector2i = Vector2i(9, 11)
 	var image: Image = Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var center: Vector2 = Vector2(size) / 2.0
 	for y: int in size.y:

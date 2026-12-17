@@ -19,13 +19,13 @@ extends Resource
 ## Largest number of enemies in one pack.
 @export var pack_size_max: int = 4
 ## How spread out the enemies of a pack are, in pixels.
-@export var pack_spread: float = 24.0
+@export var pack_spread: float = 30.0
 
 @export_group("Limits")
 ## No new packs while this many enemies are alive.
 @export var max_alive: int = 300
 ## Extra distance beyond the screen edge where packs appear, in pixels.
-@export var spawn_margin: float = 48.0
+@export var spawn_margin: float = 60.0
 
 
 ## Seconds between packs after `elapsed` seconds of wave.

@@ -3,4 +3,4 @@
 [ext_resource type="Script" uid="uid://cfxa6lr7qsowb" path="res://scripts/data/portal_rules.gd" id="1_rules"]
 [resource]
 script = ExtResource("1_rules")
-protection_radius = 175.0
+protection_radius = 218.75

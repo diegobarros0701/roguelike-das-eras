@@ -14,7 +14,7 @@ extends Resource
 @export var colors: PackedColorArray = PackedColorArray([Color.WHITE])
 ## Speed along the ground (px/s). Vertical ground speed is halved, so a burst
 ## spreads like a flat circle in the isometric view.
-@export var speed: Vector2 = Vector2(20.0, 40.0)
+@export var speed: Vector2 = Vector2(25.0, 50.0)
 ## Random offset from the emission point (px), so particles don't line up.
 @export var jitter: float = 0.0
 ## Initial upward speed (px/s).

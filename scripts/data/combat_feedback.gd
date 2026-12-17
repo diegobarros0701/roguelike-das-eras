@@ -25,15 +25,15 @@ extends Resource
 @export var damage_number_limit: int = 30
 @export var damage_number_lifetime: float = 0.55
 ## How far a number rises while it lives (px).
-@export var damage_number_rise: float = 12.0
+@export var damage_number_rise: float = 15.0
 ## Height above the enemy's feet where numbers appear (px).
-@export var damage_number_height: float = 26.0
+@export var damage_number_height: float = 32.5
 @export var damage_number_color: Color = Color(1.0, 0.96, 0.86)
 @export var damage_number_shadow: Color = Color(0.12, 0.08, 0.06)
 
 @export_group("Enemy attack")
 ## The enemy that hurts the player lunges toward them by this much (px).
-@export var lunge_distance: float = 6.0
+@export var lunge_distance: float = 7.5
 @export var lunge_time: float = 0.16
 
 @export_group("Player hurt")
@@ -52,7 +52,7 @@ extends Resource
 @export var health_lost_drain: float = 0.5
 @export var health_shake_time: float = 0.25
 ## Largest shake offset (px).
-@export var health_shake_pixels: int = 2
+@export var health_shake_pixels: int = 3
 @export var health_fill_color: Color = Color(0.78, 0.16, 0.13)
 @export var health_lost_color: Color = Color(0.98, 0.84, 0.6)
 @export var health_back_color: Color = Color(0.14, 0.08, 0.07, 0.9)

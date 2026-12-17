@@ -5,7 +5,7 @@ extends GridContainer
 ## change). The buttons never take keyboard focus, so the game keys still
 ## work.
 
-@export var font_size: int = 10
+@export var font_size: int = 15
 
 var _commands: Array[DebugCommand] = []
 var _buttons: Array[Button] = []
@@ -23,7 +23,7 @@ func set_commands(commands: Array[DebugCommand]) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.add_theme_font_size_override(&"font_size", font_size)
-		button.add_theme_constant_override(&"outline_size", 3)
+		button.add_theme_constant_override(&"outline_size", 5)
 		button.add_theme_color_override(&"font_outline_color", Color.BLACK)
 		button.add_theme_color_override(&"font_color", Color.WHITE)
 		button.add_theme_color_override(&"font_hover_color", Color(0.4, 0.95, 1.0))
@@ -34,7 +34,7 @@ func set_commands(commands: Array[DebugCommand]) -> void:
 			box.content_margin_top = 0.0
 			box.content_margin_bottom = 0.0
 			box.content_margin_left = 0.0
-			box.content_margin_right = 6.0
+			box.content_margin_right = 9.0
 			button.add_theme_stylebox_override(state, box)
 		button.pressed.connect(command.run)
 		button.text = command.label()

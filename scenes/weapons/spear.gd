@@ -5,7 +5,7 @@ extends Weapon
 ## The thrust effect is a placeholder shape drawn in code.
 
 ## Height of the hands above the feet, where the thrust effect starts.
-const HAND_HEIGHT: float = 18.0
+const HAND_HEIGHT: float = 22.5
 ## Duration of the thrust effect (out and back), in seconds.
 const THRUST_TIME: float = 0.18
 const THRUST_COLOR: Color = Color(1.0, 0.95, 0.8, 0.8)

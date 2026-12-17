@@ -21,7 +21,7 @@ const GROUP: StringName = &"projectile_manager"
 const MAX_PROJECTILES: int = 2000
 
 ## How far a ricochet looks for its next enemy (px).
-@export var ricochet_range: float = 120.0
+@export var ricochet_range: float = 150.0
 ## Node drawn under the characters (shadows). Placed before World in the scene.
 @export var ground_layer: Node2D
 

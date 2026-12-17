@@ -371,7 +371,7 @@ func _emit_wave_front(radius: float, real_delta: float) -> void:
 		var out: Vector2 = Vector2.from_angle(randf() * TAU)
 		var at: Vector2 = (_wave_center + out * radius).round()
 		var burst: ParticleBurst = era.wave_particles if i % 2 == 0 or _previous_era == null else _previous_era.wave_particles
-		_effects.emit(burst, at, 4.0, 1, out)
+		_effects.emit(burst, at, 5.0, 1, out)
 
 
 func _remove_portal() -> void:

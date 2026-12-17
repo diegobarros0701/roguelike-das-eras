@@ -8,10 +8,10 @@ extends Node2D
 ## Pixels of circumference per block of the leading edge.
 const EDGE_STEP: float = 2.0
 ## How far behind the edge the trail runs (px), and its opacity.
-const TRAIL_OFFSET: float = 5.0
+const TRAIL_OFFSET: float = 6.25
 const TRAIL_ALPHA: float = 0.45
 ## Colors run around the ring in bands this long (px of circumference).
-const BAND_LENGTH: float = 14.0
+const BAND_LENGTH: float = 17.5
 
 var _colors: PackedColorArray = PackedColorArray([Color.WHITE])
 var _center: Vector2 = Vector2.ZERO

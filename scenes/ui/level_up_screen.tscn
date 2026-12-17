@@ -24,18 +24,18 @@ grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 15
 
 [node name="Title" type="Label" parent="Center/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.6, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
 text = "UI_LEVEL_UP_TITLE"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Center/Box"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 alignment = 1

@@ -14,12 +14,12 @@ extends Resource
 ## Maximum health points (used once weapons exist).
 @export var max_health: float = 10.0
 ## Movement speed in pixels per second.
-@export var move_speed: float = 100.0
+@export var move_speed: float = 125.0
 ## Damage dealt to the player on contact.
 @export var contact_damage: int = 5
 ## Radius of the body around the feet, in pixels: used for contact with the
 ## player and to keep enemies from piling on top of each other.
-@export var body_radius: float = 10.0
+@export var body_radius: float = 12.5
 ## XP dropped on death.
 @export var xp_value: int = 1
 ## 0 = takes the full knockback of hits, 1 = never pushed back.
@@ -49,7 +49,7 @@ extends Resource
 @export_group("Placeholder")
 ## Size in pixels of the placeholder shape (an oval body with an "eye"), used
 ## while the enemy has no sprites.
-@export var placeholder_size: Vector2i = Vector2i(10, 8)
+@export var placeholder_size: Vector2i = Vector2i(13, 10)
 @export var placeholder_color: Color = Color(0.55, 0.58, 0.64)
 ## Color of the eye and the outline accent.
 @export var placeholder_accent: Color = Color(0.25, 0.9, 1.0)

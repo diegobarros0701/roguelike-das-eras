@@ -11,27 +11,27 @@ extends Resource
 @export var open_after: float = 300.0
 ## Where the portal opens, relative to the player: a random point on an
 ## ellipse of these half sizes (px), so it starts inside the view.
-@export var offset: Vector2 = Vector2(200.0, 110.0)
+@export var offset: Vector2 = Vector2(300.0, 165.0)
 ## Radius (px) around the portal that enemies can't enter.
-@export var protection_radius: float = 64.0
+@export var protection_radius: float = 80.0
 ## Seconds the player has to go through the portal; when they run out, the
 ## portal takes the player by force from wherever they are ("Tether").
 @export var deadline: float = 60.0
 ## The player walks into the portal when their feet are this close to the
 ## portal's feet (px; 24 = the ring's half width, 16, plus the player's feet,
 ## 8).
-@export var swallow_distance: float = 24.0
+@export var swallow_distance: float = 30.0
 
 @export_group("Indicator")
 ## While the portal is open and off screen, an arrow at the screen edge points
 ## to it (HUD, PortalIndicator), in the destination era's portal colors, drawn
 ## in game pixels. Distance from the screen edges (px; the top one clears the
 ## HUD bars and the countdown).
-@export var indicator_margin: float = 8.0
-@export var indicator_top_margin: float = 30.0
+@export var indicator_margin: float = 12.0
+@export var indicator_top_margin: float = 45.0
 ## Arrow length and half width (px).
-@export var indicator_length: float = 12.0
-@export var indicator_half_width: float = 8.0
+@export var indicator_length: float = 18.0
+@export var indicator_half_width: float = 12.0
 ## Seconds per pulse at the start of the deadline (x) and at its end (y): it
 ## pulses faster as time runs out. On each pulse it brightens and nudges this
 ## many px toward the portal, then settles back in steps.
@@ -54,7 +54,7 @@ extends Resource
 ## about 0.6 a single crack moves the view less than one pixel.
 @export var shake: Vector2 = Vector2(0.75, 0.9)
 ## Length of each crack branch (px).
-@export var crack_length: int = 9
+@export var crack_length: int = 11
 ## Seconds until a crack fades.
 @export var crack_lifetime: float = 3.0
 
@@ -71,7 +71,7 @@ extends Resource
 @export var flash_color: Color = Color(1.0, 1.0, 1.0, 0.75)
 @export var flash_time: float = 0.15
 ## How far past the screen corners the wave goes (px).
-@export var wave_margin: float = 48.0
+@export var wave_margin: float = 60.0
 ## Particles along the wave front: points per emission and seconds between them.
 @export var wave_front_points: int = 6
 @export var wave_front_interval: float = 0.04
@@ -121,13 +121,13 @@ extends Resource
 ## fast it closes the gap, per second (higher = quicker, snappier).
 @export var tether_camera_glide_rate: float = 5.0
 @export var tether_camera_follow_rate: float = 20.0
-@export var tether_camera_margin: float = 48.0
+@export var tether_camera_margin: float = 72.0
 ## Tether: seconds the thread takes to shoot from the portal to the player
 ## (the colors start changing after it); its width from start to fully charged
 ## (px); how much whiter it gets; seconds each pulse lasts after a change; how
 ## much it crackles sideways (px).
 @export var tether_attach_time: float = 0.15
-@export var tether_width: Vector2 = Vector2(1.0, 3.0)
+@export var tether_width: Vector2 = Vector2(1.0, 4.0)
 @export_range(0.0, 1.0) var tether_brighten: float = 0.6
 @export var tether_pulse_time: float = 0.05
 @export var tether_wobble: float = 1.0
@@ -142,4 +142,4 @@ extends Resource
 ## most this many px behind it).
 @export var tether_pull_ease: float = 2.0
 @export var tether_streak_images: int = 4
-@export var tether_streak_length: float = 48.0
+@export var tether_streak_length: float = 60.0

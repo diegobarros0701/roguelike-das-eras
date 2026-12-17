@@ -7,8 +7,9 @@ extends RefCounted
 ## without restarting the run (it lives on the window, so it also survives a
 ## restart). The game numbers do not change.
 
-## The first one is the project's base (Project Settings → Display → Window).
-const SIZES: Array[Vector2i] = [Vector2i(640, 360), Vector2i(800, 450), Vector2i(960, 540)]
+## The first one is the project's base (Project Settings → Display → Window);
+## the others are the old base (640×360) and one in between, to compare.
+const SIZES: Array[Vector2i] = [Vector2i(960, 540), Vector2i(640, 360), Vector2i(800, 450)]
 
 
 ## Moves the window to the next base size in SIZES (after the last, the first).

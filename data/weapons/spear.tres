@@ -10,38 +10,38 @@ script = ExtResource("2_level")
 [sub_resource type="Resource" id="Level_2"]
 script = ExtResource("2_level")
 damage = 12.0
-reach = 64.0
+reach = 80.0
 
 [sub_resource type="Resource" id="Level_3"]
 script = ExtResource("2_level")
 damage = 12.0
 cooldown = 0.9
-reach = 72.0
-width = 14.0
+reach = 90.0
+width = 17.5
 pierce = 3
 
 [sub_resource type="Resource" id="Level_4"]
 script = ExtResource("2_level")
 damage = 15.0
 cooldown = 0.9
-reach = 84.0
-width = 14.0
+reach = 105.0
+width = 17.5
 pierce = 3
 
 [sub_resource type="Resource" id="Level_5"]
 script = ExtResource("2_level")
 damage = 15.0
 cooldown = 0.8
-reach = 96.0
-width = 16.0
+reach = 120.0
+width = 20.0
 pierce = 6
 
 [sub_resource type="Resource" id="Level_6"]
 script = ExtResource("2_level")
 damage = 20.0
 cooldown = 0.8
-reach = 112.0
-width = 16.0
+reach = 140.0
+width = 20.0
 pierce = 99
 
 [resource]
@@ -50,6 +50,6 @@ id = &"spear"
 name_key = &"WEAPON_SPEAR_NAME"
 description_key = &"WEAPON_SPEAR_DESC"
 era = &"stone"
-knockback = 6.0
+knockback = 7.5
 scene = ExtResource("3_scene")
 levels = Array[ExtResource("2_level")]([SubResource("Level_1"), SubResource("Level_2"), SubResource("Level_3"), SubResource("Level_4"), SubResource("Level_5"), SubResource("Level_6")])

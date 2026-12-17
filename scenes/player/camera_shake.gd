@@ -10,7 +10,7 @@ extends Camera2D
 ## the pixel art never deforms).
 
 ## Largest offset at full trauma, in game pixels.
-@export var max_offset: float = 3.0
+@export var max_offset: float = 4.5
 ## Trauma lost per second.
 @export var decay: float = 3.0
 

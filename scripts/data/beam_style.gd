@@ -20,12 +20,12 @@ extends Resource
 ## The emitter is conjured beside the player (an "echo of time", never in her
 ## hand) and follows her while she moves.
 ## Horizontal distance from the player to the emitter, on the side of the shot.
-@export var emitter_side: float = 34.0
+@export var emitter_side: float = 42.5
 ## Height of the emitter (and of the beam) above the ground: the height of the
 ## enemies' bodies, so the beam goes through them.
-@export var emitter_height: float = 12.0
+@export var emitter_height: float = 15.0
 ## The emitter is a diamond of pixels: pixels from its center to a tip.
-@export var emitter_radius_by_level: PackedInt32Array = PackedInt32Array([4, 4, 4, 5, 5, 5])
+@export var emitter_radius_by_level: PackedInt32Array = PackedInt32Array([5, 5, 5, 6, 6, 6])
 @export var emitter_border_color: Color = Color(0.25, 0.9, 1.0)
 @export var emitter_core_color: Color = Color(0.95, 0.3, 0.85)
 ## During the charge the core lights up in steps, up to this color.
@@ -44,10 +44,10 @@ extends Resource
 @export_group("Aim line")
 ## During the charge a thin dashed line shows where the beam will go.
 @export var aim_line_color: Color = Color(0.25, 0.9, 1.0, 0.7)
-@export var aim_dash: int = 3
-@export var aim_gap: int = 3
+@export var aim_dash: int = 4
+@export var aim_gap: int = 4
 ## Pixels per second the dashes move toward the tip.
-@export var aim_dash_speed: float = 60.0
+@export var aim_dash_speed: float = 75.0
 
 @export_group("Beam")
 ## The width of the level counts all layers: a magenta outline of
@@ -64,7 +64,7 @@ extends Resource
 ## and seconds); bigger, with a small screen shake, at max level.
 @export var muzzle_flash_size: int = 2
 @export var muzzle_flash_time: float = 0.05
-@export var max_level_flash_size: int = 5
+@export var max_level_flash_size: int = 6
 
 @export_group("Lightning")
 ## Variation "lightning": the beam is a zigzag between the emitter and the tip,
@@ -73,18 +73,18 @@ extends Resource
 ## beam's layers. On every pulse of damage a few short branches jump from the
 ## beam toward enemies near it (only visual: the damage stays on the line).
 ## Turning off, the zigzag breaks into pieces that vanish in steps.
-@export var joint_spacing: float = 12.0
-@export var joint_spacing_jitter: float = 2.0
-@export var deviation_by_level: PackedInt32Array = PackedInt32Array([3, 3, 3, 4, 4, 6])
+@export var joint_spacing: float = 15.0
+@export var joint_spacing_jitter: float = 2.5
+@export var deviation_by_level: PackedInt32Array = PackedInt32Array([4, 4, 4, 5, 5, 8])
 @export var redraw_interval: float = 0.05
 @export var branch_count_by_level: PackedInt32Array = PackedInt32Array([2, 2, 3, 3, 3, 5])
 ## Length range of a branch (px) and how far from the beam enemies attract one.
-@export var branch_length: Vector2 = Vector2(8.0, 16.0)
-@export var branch_search: float = 24.0
+@export var branch_length: Vector2 = Vector2(10.0, 20.0)
+@export var branch_search: float = 30.0
 ## Seconds a branch stays, joints in it and their sideways jitter (px).
 @export var branch_time: float = 0.07
 @export var branch_joints: int = 2
-@export var branch_jitter: float = 2.0
+@export var branch_jitter: float = 2.5
 @export var branch_color: Color = Color(0.25, 0.9, 1.0)
 @export var branch_core_color: Color = Color(1.0, 1.0, 1.0)
 

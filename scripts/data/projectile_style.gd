@@ -17,13 +17,13 @@ extends Resource
 ## How much of a turn the swing covers, ending at the shot direction.
 @export var swing_arc_degrees: float = 300.0
 ## Swing ellipse (x wider than y: a flat circle seen from the isometric camera).
-@export var swing_radius: Vector2 = Vector2(12.0, 4.0)
+@export var swing_radius: Vector2 = Vector2(15.0, 5.0)
 ## Height of the conjured sling's center above the ground. Keep it equal to
 ## launch_height, so the stones leave from the sling.
-@export var swing_height: float = 44.0
+@export var swing_height: float = 55.0
 ## Horizontal distance from the player to the sling's center, on the side of
 ## the shot. The stones leave from there.
-@export var swing_side: float = 46.0
+@export var swing_side: float = 57.5
 ## Seconds the strap takes to unfurl when the sling appears.
 @export var conjure_time: float = 0.04
 ## Seconds the empty sling takes to fade away after the shot.
@@ -40,7 +40,7 @@ extends Resource
 
 @export_group("Projectile")
 ## Stone diameter by level.
-@export var size_by_level: PackedInt32Array = PackedInt32Array([3, 3, 4, 4, 5, 6])
+@export var size_by_level: PackedInt32Array = PackedInt32Array([4, 4, 5, 5, 6, 8])
 ## Light, mid and dark tone (light comes from the top left).
 @export var colors: PackedColorArray = PackedColorArray([
 	Color(0.8, 0.77, 0.7), Color(0.58, 0.55, 0.5), Color(0.36, 0.33, 0.3)])
@@ -57,18 +57,18 @@ extends Resource
 @export_group("Flight")
 ## Height at launch (where the swing releases it); the throw comes down to
 ## flight_height by the end of its range.
-@export var launch_height: float = 44.0
+@export var launch_height: float = 55.0
 ## Height above the ground point at hits and during ricochets.
-@export var flight_height: float = 14.0
+@export var flight_height: float = 17.5
 ## Extra height at the middle of the throw.
-@export var arc_height: float = 8.0
+@export var arc_height: float = 10.0
 ## Extra height at the middle of each ricochet hop.
-@export var bounce_arc_height: float = 5.0
+@export var bounce_arc_height: float = 6.25
 @export var shadow_color: Color = Color(0.0, 0.0, 0.0, 0.3)
 
 @export_group("Trail")
 ## One trail particle every this many pixels of flight.
-@export var trail_spacing: float = 6.0
+@export var trail_spacing: float = 7.5
 @export var trail: ParticleBurst
 ## Trail color by ricochets done so far (cold to hot). The last one is
 ## reused after more ricochets.
@@ -96,7 +96,7 @@ extends Resource
 @export var crack_from_level: int = 6
 @export var crack_color: Color = Color(0.2, 0.14, 0.09, 0.85)
 ## Length of each crack branch (px).
-@export var crack_length: int = 7
+@export var crack_length: int = 9
 ## Seconds until the crack disappears.
 @export var crack_lifetime: float = 1.6
 ## Screen shake when the stone breaks, from this level on (0 = none).
