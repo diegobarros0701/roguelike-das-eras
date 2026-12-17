@@ -81,11 +81,16 @@ func _has_target() -> bool:
 ## Where the next attack lands, or null to wait. By default: a random enemy
 ## visible on screen, aimed ahead: where it will be at the end of the warning
 ## (it keeps walking toward the player meanwhile). The point stays fixed
-## once chosen.
+## once chosen. With Weapon.debug_fire_without_enemies and no enemy on
+## screen: a random point on screen.
 func _pick_target() -> Variant:
-	var index: int = enemies.query_random_in_rect(visible_rect())
+	var screen: Rect2 = visible_rect()
+	var index: int = enemies.query_random_in_rect(screen)
 	if index == -1:
-		return null
+		if not Weapon.debug_fire_without_enemies:
+			return null
+		var inner: Rect2 = screen.grow(-48.0)
+		return Vector2(randf_range(inner.position.x, inner.end.x), randf_range(inner.position.y, inner.end.y))
 	return enemies.predicted_position(index, style.warn_time)
 
 

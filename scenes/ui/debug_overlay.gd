@@ -1,8 +1,10 @@
 class_name DebugOverlay
 extends CanvasLayer
-## Debug info in the top-left corner: game version, FPS, enemies, kills, player health,
-## weapon levels, god mode, spawning off and the options changed by debug keys.
-## Only shown in debug builds (running from the editor or a debug export).
+## Debug info in the top-left corner (game version, FPS, enemies, kills,
+## player health, weapon levels, era, game speed) and, below it, every debug
+## option as a clickable button (DebugCommandList; the same commands as the
+## debug keys and the debug menu). Only shown in debug builds (running from
+## the editor or a debug export).
 
 var _fps: int = -1
 var _enemy_count: int = 0
@@ -17,7 +19,8 @@ var _weapons: Dictionary[StringName, int] = {}
 ## in one frame).
 var _dirty: bool = false
 
-@onready var _label: Label = $Label
+@onready var _label: Label = $Box/Label
+@onready var _commands: DebugCommandList = $Box/Commands
 
 
 func _ready() -> void:
@@ -33,6 +36,10 @@ func _ready() -> void:
 	Events.passive_changed.connect(_on_weapon_changed)
 	Events.settings_changed.connect(_refresh)
 	Events.era_changed.connect(_on_era_changed)
+
+
+func set_commands(commands: Array[DebugCommand]) -> void:
+	_commands.set_commands(commands)
 
 
 func _process(_delta: float) -> void:
@@ -90,13 +97,7 @@ func _rebuild() -> void:
 	])
 	for name_key: StringName in _weapons:
 		lines.append(tr("DEBUG_WEAPON").format({"name": tr(name_key), "level": _weapons[name_key]}))
-	if _god_mode:
-		lines.append(tr("DEBUG_GOD_MODE"))
-	if EnemySpawner.debug_disabled:
-		lines.append(tr("DEBUG_SPAWNING_OFF"))
-	lines.append(tr("DEBUG_DAMAGE_NUMBERS_ON" if GameSettings.damage_numbers else "DEBUG_DAMAGE_NUMBERS_OFF"))
-	lines.append(tr("DEBUG_GAME_SPEED").format({"speed": GameSpeed.debug_scale()}))
-	lines.append(tr("DEBUG_SCREEN_SHAKE").format({"percent": roundi(GameSettings.screen_shake * 100.0)}))
 	if _era_name_key != &"":
 		lines.append(tr("DEBUG_ERA").format({"name": tr(_era_name_key)}))
+	lines.append(tr("DEBUG_GAME_SPEED").format({"speed": GameSpeed.debug_scale()}))
 	_label.text = "\n".join(lines)

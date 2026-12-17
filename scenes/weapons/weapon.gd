@@ -4,6 +4,10 @@ extends Node2D
 ## of its current level. Each weapon scene has a script that extends this one
 ## and implements _attack(). Weapons are children of the player.
 
+## Debug: weapons that wait for an enemy on screen (area weapons) attack
+## anyway, at a random point on screen. Survives restarts.
+static var debug_fire_without_enemies: bool = false
+
 var data: WeaponData
 var level: int = 1
 var player: Player
