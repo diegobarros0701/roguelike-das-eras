@@ -684,6 +684,15 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - **Hub-museu:** entre runs, um museu da história onde cada arma, fusão e inimigo descoberto vira uma peça exposta.
 - **Tela final como linha do tempo:** o caminho de eras da run, as fusões criadas e onde o jogador caiu.
 - **Perigo de ambiente por era:** manada de mamutes (Pedra), incêndio que se espalha (Fogo), grades de laser (Tecnologia).
+- **Eras candidatas:** além das cinco do "Sistema de Eras", cada uma com uma mecânica própria, não só um visual novo. Escolher só depois de o ciclo de uma era estar redondo no protótipo (cada era nova pede inimigos, chefe, chão e efeitos).
+  - **Dinossauros** (antes da Pedra): garras, ovos explosivos, rugido, ossos; inimigos de tamanhos bem variados (raptores em bando, T-rex como chefe).
+  - **Gelo** (glacial): estalactites, nevasca, lança de gelo; lentidão e congelamento, o contraponto do Fogo (abre fusões como fogo + gelo = vapor).
+  - **Antiguidade** (gregos e romanos): lança e escudo, raios divinos, bigas; mitologia como magia, chefes como Minotauro e Medusa.
+  - **Vapor** (industrial): engrenagens giratórias, jatos de vapor, bobina elétrica; empurrão e pressão, ponte entre a Pólvora e a Tecnologia.
+  - **Atômica:** ondas de radiação, núcleos instáveis; dano que se espalha entre inimigos e explosões em cadeia.
+  - **Espaço** (futuro distante): gravidade, buracos negros, meteoros; puxar e agrupar inimigos.
+  - **Glitch** (o tempo quebrado): cópias, rebobinar, pixels corrompidos; amarra a história dos ecos do tempo e do portal. Candidata a era final ou secreta, com o chefe final.
+- **Variantes por paleta:** o mesmo sprite com outra paleta representa outro tipo de inimigo, com atributos próprios, inclusive velocidade de movimento e de animação (ex.: lobo cinza comum, lobo branco mais rápido, lobo negro mais resistente). A troca é feita cor a cor, cada cor da paleta original vira uma cor escolhida, nunca um tom aplicado por cima, para o sprite continuar dentro de uma paleta desenhada. A cor passa a comunicar o tipo: cada variante precisa ser reconhecível de longe e seguir uma regra consistente entre as eras. Barateia a variedade de inimigos sem gerar sprites novos.
 
 ## Perguntas em aberto
 
