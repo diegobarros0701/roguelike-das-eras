@@ -22,7 +22,9 @@
 [ext_resource type="Resource" path="res://data/run.tres" id="21_run"]
 [ext_resource type="PackedScene" path="res://scenes/levels/portal.tscn" id="22_portal"]
 [ext_resource type="PackedScene" path="res://scenes/levels/temporal_wave_view.tscn" id="23_wave"]
-[ext_resource type="Resource" path="res://data/crowd.tres" id="30_crowd"]
+[ext_resource type="Resource" uid="uid://dq3i61kmswar3" path="res://data/crowd.tres" id="30_crowd"]
+[ext_resource type="Script" uid="uid://c7vo8yvh6opb2" path="res://scenes/vfx/character_shadows.gd" id="31_shadows"]
+[ext_resource type="Resource" uid="uid://me4qyrfbtqa" path="res://data/vfx/shadow.tres" id="32_shadow_style"]
 
 [node name="Main" type="Node2D" unique_id=706914065]
 script = ExtResource("1_main")
@@ -33,6 +35,12 @@ script = ExtResource("2_ground")
 target = NodePath("../World/Player")
 
 [node name="GroundEffects" type="Node2D" parent="." unique_id=204297919]
+
+[node name="Shadows" type="Node2D" parent="GroundEffects" unique_id=1328781821 node_paths=PackedStringArray("enemies", "player")]
+script = ExtResource("31_shadows")
+style = ExtResource("32_shadow_style")
+enemies = NodePath("../../World/EnemyManager")
+player = NodePath("../../World/Player")
 
 [node name="XpGems" type="Node2D" parent="." unique_id=158490359 node_paths=PackedStringArray("target")]
 script = ExtResource("10_gems")

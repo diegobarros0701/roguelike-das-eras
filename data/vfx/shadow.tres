@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ShadowStyle" format=3 uid="uid://me4qyrfbtqa"]
+
+[ext_resource type="Script" uid="uid://7wgxyl8ihikp" path="res://scripts/data/shadow_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+color = Color(0.101960786, 0.12156863, 0.078431375, 0.41960785)

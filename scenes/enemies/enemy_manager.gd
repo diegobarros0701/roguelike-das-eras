@@ -52,6 +52,8 @@ var _types: Array[EnemyData] = []
 var _ids: PackedInt32Array = PackedInt32Array()
 var _next_id: int = 0
 var _visuals: Array[Enemy] = []
+## Visuals still playing their death (already out of the arrays).
+var _dying: Array[Enemy] = []
 var _pool: Array[Enemy] = []
 var _grid: SpatialGrid
 var _effects: PixelEffects
@@ -154,6 +156,17 @@ func kill(index: int, direction: Vector2) -> void:
 	Events.enemy_killed.emit(_positions[index], _types[index])
 	_remove(index)
 	visual.die(direction)
+	_dying.append(visual)
+
+
+## Visuals of the living enemies (index = enemy index). Read only.
+func visuals() -> Array[Enemy]:
+	return _visuals
+
+
+## Visuals still playing their death. Read only.
+func dying_visuals() -> Array[Enemy]:
+	return _dying
 
 
 ## Removes the enemy at `index` from the arrays, moving the last one into its slot.
@@ -389,6 +402,7 @@ func _physics_process(delta: float) -> void:
 
 		_positions[i] = position_now
 		var visual: Enemy = _visuals[i]
+		visual.ground_previous = visual.position
 		visual.position = position_now
 		if (i + _tick) % facing_stride == 0:
 			visual.set_facing(Directions.from_vector(to_target))
@@ -482,4 +496,5 @@ func _take_visual() -> Enemy:
 
 
 func _on_death_finished(visual: Enemy) -> void:
+	_dying.erase(visual)
 	_pool.append(visual)
