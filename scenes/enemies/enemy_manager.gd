@@ -46,6 +46,9 @@ var _detour: PackedFloat32Array = PackedFloat32Array()
 var _knock: PackedVector2Array = PackedVector2Array()
 var _health: PackedFloat32Array = PackedFloat32Array()
 var _types: Array[EnemyData] = []
+## crowd_radius of each enemy's type, copied here so the neighbor search
+## doesn't read a Resource per neighbor.
+var _crowd_radii: PackedFloat32Array = PackedFloat32Array()
 ## Unique id of each active enemy. Indices change when enemies are removed;
 ## ids don't, so systems that must remember an enemy (e.g. "already hit by
 ## this stone") keep its id.
@@ -124,6 +127,7 @@ func spawn(data: EnemyData, at: Vector2) -> void:
 	_knock.append(Vector2.ZERO)
 	_health.append(data.max_health)
 	_types.append(data)
+	_crowd_radii.append(data.crowd_radius)
 	_ids.append(_next_id)
 	_next_id += 1
 	_visuals.append(visual)
@@ -178,6 +182,7 @@ func _remove(index: int) -> void:
 	_knock[index] = _knock[last]
 	_health[index] = _health[last]
 	_types[index] = _types[last]
+	_crowd_radii[index] = _crowd_radii[last]
 	_ids[index] = _ids[last]
 	_visuals[index] = _visuals[last]
 	_positions.resize(last)
@@ -186,6 +191,7 @@ func _remove(index: int) -> void:
 	_knock.resize(last)
 	_health.resize(last)
 	_types.resize(last)
+	_crowd_radii.resize(last)
 	_ids.resize(last)
 	_visuals.resize(last)
 	count = last
@@ -439,19 +445,34 @@ func _separation(index: int, at: Vector2, radius: float, heading: Vector2, cone_
 	# Which side the neighbors in the way lean to (the detour takes the other):
 	# sum of the sines of their angles to the heading.
 	var lean: float = 0.0
-	var cell: Vector2i = _grid.cell_of(at)
+	# Hot loop (every enemy, every other tick): the grid and the arrays are
+	# read through locals, and cells by index (see SpatialGrid).
+	var grid: SpatialGrid = _grid
+	var heads: PackedInt32Array = grid.heads
+	var next: PackedInt32Array = grid.next_index
+	var positions: PackedVector2Array = _positions
+	var radii: PackedFloat32Array = _crowd_radii
+	var width: int = grid.width
+	var height: int = grid.height
+	var cell_x: int = floori(at.x / grid.cell_size) - grid.origin_x
+	var cell_y: int = floori(at.y / grid.cell_size) - grid.origin_y
 	# The search stops after max_neighbors, so it must not always start from
 	# the same side: that would push every enemy the same way.
-	var first: int = (index + _tick) % NEIGHBOR_CELLS.size()
+	var cells: int = NEIGHBOR_CELLS.size()
+	var first: int = (index + _tick) % cells
 	var limit: int = maxi(crowd.max_neighbors, 1)
-	for step: int in NEIGHBOR_CELLS.size():
-		var offset: Vector2i = NEIGHBOR_CELLS[(first + step) % NEIGHBOR_CELLS.size()]
-		var other: int = _grid.heads.get(SpatialGrid.make_key(cell.x + offset.x, cell.y + offset.y), -1)
+	for step: int in cells:
+		var offset: Vector2i = NEIGHBOR_CELLS[(first + step) % cells]
+		var x: int = cell_x + offset.x
+		var y: int = cell_y + offset.y
+		if x < 0 or y < 0 or x >= width or y >= height:
+			continue
+		var other: int = heads[y * width + x]
 		while other != -1 and found < limit:
 			if other != index:
-				var difference: Vector2 = at - _positions[other]
+				var difference: Vector2 = at - positions[other]
 				var squashed: Vector2 = Vector2(difference.x, difference.y * 2.0)
-				var min_distance: float = radius + _types[other].crowd_radius
+				var min_distance: float = radius + radii[other]
 				var distance_squared: float = squashed.length_squared()
 				if distance_squared < min_distance * min_distance:
 					if distance_squared > 0.0001:
@@ -467,7 +488,7 @@ func _separation(index: int, at: Vector2, radius: float, heading: Vector2, cone_
 					else:
 						push += Vector2.from_angle(randf() * TAU)
 					found += 1
-			other = _grid.next_index[other]
+			other = next[other]
 		if found >= limit:
 			break
 	_push[index] = push
