@@ -179,6 +179,14 @@ func _remove(index: int) -> void:
 	Events.enemy_count_changed.emit(count)
 
 
+## Whether any enemy stands inside `rect` (its position, the feet).
+func any_in_rect(rect: Rect2) -> bool:
+	for index: int in _grid.query_rect(rect):
+		if index < count and rect.has_point(_positions[index]):
+			return true
+	return false
+
+
 ## Indices of the enemies whose position is within `radius` of `center`.
 ## Indices are valid until enemies are damaged, spawned or the next tick.
 func query_radius(center: Vector2, radius: float) -> PackedInt32Array:
