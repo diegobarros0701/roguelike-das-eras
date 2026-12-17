@@ -6,7 +6,7 @@ extends Resource
 ## chosen look). Only visual.
 
 ## Color of the shadow's pixels.
-@export var color: Color = Color(0.1, 0.12, 0.08)
+@export var color: Color = Color(0.1, 0.12, 0.08, 0.42)
 ## Share of the ellipse's pixels drawn (0..1, ordered 4x4 pattern).
 @export_range(0.0, 1.0) var density: float = 0.5
 ## Enemies: half width of the shadow, as a share of the enemy's crowd_radius
