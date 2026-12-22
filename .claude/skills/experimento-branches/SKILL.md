@@ -1,6 +1,6 @@
 ---
 name: experimento-branches
-description: Fluxo para testar variações de um efeito ou mecânica em branches Git separados (como portal/* e laser/*), comparar e depois juntar a escolhida e registrar as descartadas no GDD.
+description: Fluxo para testar variações de um efeito ou mecânica em branches Git separados (como portal/* e laser/*), comparar e depois juntar a escolhida e registrar as descartadas no GDD ou no arquivo de docs/ do tema.
 ---
 
 # Experimento em branches
@@ -36,6 +36,6 @@ Use quando o usuário pedir para testar várias versões de uma mesma coisa (uma
 ## 5. Depois da escolha
 
 - Junte a variação escolhida no branch principal só depois do "Aprovado".
-- No GDD, a seção do tema passa a descrever **só a escolhida**, com os números finais. Acrescente uma lista **"Variações testadas e descartadas"** (mês/ano), com o nome do branch e uma ou duas frases do que cada uma fazia e, quando houver, por que foi descartada. Modelo: "Transição de era" no GDD.
+- A seção do tema (no arquivo de `docs/` quando o tema tiver um, como `docs/armas/laser.md`; senão, no GDD) passa a descrever **só a escolhida**, com os números finais. Acrescente uma lista **"Variações testadas e descartadas"** (mês/ano), com o nome do branch e uma ou duas frases do que cada uma fazia e, quando houver, por que foi descartada. Modelo: `docs/sistemas/transicao-de-era.md`.
 - Atualize o `CLAUDE.md` se a arquitetura mudou e refaça a medição de desempenho se o efeito pesa.
 - Não apague os branches do experimento sem o usuário pedir.

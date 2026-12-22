@@ -5,11 +5,11 @@ description: Checklist para implementar uma arma (habilidade) nova ou refazer um
 
 # Nova arma
 
-Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquitetura citada está no `CLAUDE.md` (parágrafos "Armas", "Efeitos visuais" e "Retorno visual do combate"); o design está no `docs/GDD.md`.
+Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquitetura citada está no `CLAUDE.md` (parágrafos "Armas", "Efeitos visuais" e "Retorno visual do combate"); o design está no `docs/GDD.md` e na ficha da arma, em `docs/armas/<arma>.md`.
 
 ## 0. Antes de escrever código
 
-- **A arma tem ficha no GDD?** Procure em "Conteúdo do protótipo" uma ficha no formato da Funda e do Laser: níveis (tabela), aparição, ataque, impacto, progressão até o nível 6, paleta da era e sons. Se só existe a linha da tabela "Armas", **pare e me peça a ficha**. Não invente o visual: é onde mora a diversão, e ele é decidido no planejamento.
+- **A arma tem ficha?** Procure em `docs/armas/<arma>.md` uma ficha no formato da Funda e do Laser: níveis (tabela), aparição, ataque, impacto, progressão até o nível 6, paleta da era e sons. Se só existe a linha da tabela "Armas" do GDD, **pare e me peça a ficha**. Arma nova ganha arquivo próprio em `docs/armas/` e uma linha na tabela "Fichas das armas" do GDD. Não invente o visual: é onde mora a diversão, e ele é decidido no planejamento.
 - **Teste do quadrado** ("Código, sprite ou animação" no GDD): se a forma precisa ser reconhecível (drone, clava conjurada), não desenhe um detalhe complexo por código. Avise, use um placeholder simples e deixe o ponto de troca pronto para o asset do PixelLab.
 - **Ataque de assinatura?** Se a arma for a arma de assinatura de algum personagem, siga também "Arma de assinatura e ataque de assinatura" no GDD.
 - **Fusão:** veja em "Regras de fusão" e na tabela de fusões se a arma tem parceiro. Ela precisa de um `id` estável para as receitas.
@@ -61,5 +61,5 @@ Siga este checklist ao criar uma arma nova ou ao refazer uma existente. A arquit
 ## 8. Teste e encerramento
 
 - Diga ao usuário exatamente o que testar e o que esperar: como pegar a arma (no level up; F6 dá o XP que falta para o próximo nível), com inimigos (F2) e no nível 6 (F4 cinco vezes). Peça um vídeo com inimigos na tela e outro no nível 6.
-- Se algum número ou comportamento mudar durante os ajustes, atualize a ficha no GDD no mesmo passo.
+- Se algum número ou comportamento mudar durante os ajustes, atualize a ficha (`docs/armas/<arma>.md`) no mesmo passo.
 - Commit só depois do "Aprovado", com a mensagem no padrão da regra 3 do `CLAUDE.md` (Conventional Commits, em inglês).
