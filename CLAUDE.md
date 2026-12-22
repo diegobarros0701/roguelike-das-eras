@@ -5,6 +5,9 @@
 Roguelike de sobrevivência contra hordas (estilo Vampire Survivors / Death Must Die) para PC, com a temática de Eras: o jogador atravessa eras da humanidade (Pedra, Fogo, Metal, Pólvora, Tecnologia...), cada uma com armas, passivas e inimigos próprios, e combina habilidades de eras diferentes em fusões.
 
 - **O design completo está em `docs/GDD.md`.** Ele é a fonte da verdade para regras, números e escopo. Leia a seção relevante antes de implementar qualquer sistema.
+  - **O GDD guarda as regras, as decisões e os resumos;** o detalhe longo fica em arquivos separados em `docs/`, com o link no GDD: `armas/` (uma ficha por arma), `sistemas/`, `arte/` e `ideias/`. Quando estas instruções ou uma skill falam em "ficha" de arma, é o arquivo em `docs/armas/`. Ao implementar algo, siga os links da seção do GDD.
+  - Cada informação fica num lugar só: o resumo do GDD não repete os números do arquivo. Se os dois divergirem numa regra, vale o GDD, e me avise.
+  - As ideias de `docs/ideias/`, como tudo no "Banco de ideias", não são implementadas sem pedido explícito.
 - **Fase atual: protótipo.** O único objetivo é responder "trocar de era e combinar habilidades é divertido?". O escopo está em `docs/GDD.md`, nas seções "Escopo do MVP" e "Conteúdo do protótipo". Não implemente nada que esteja em "Fica de fora por enquanto" sem eu pedir.
 
 ## Sobre mim
@@ -58,6 +61,13 @@ res://
   localization/             # translations.csv e wiki.csv (chaves + colunas por idioma)
 docs/
   GDD.md
+  armas/                    # uma ficha por arma
+  sistemas/                 # sistemas com muitos passos e valores (transicao-de-era.md)
+  arte/                     # processo dos sprites, cores, prompts, testes e migração de escala
+  ideias/                   # ideias do Banco de ideias que não cabem num parágrafo
+art/                        # arquivo de arte, fora do jogo (.gdignore)
+  pack_spritesheets.gd      # monta as folhas a partir dos quadros do jogo
+  spritesheets/Kaya/        # <animação>_<direção>.png + .json (receita)
 CHANGELOG.md                # mudanças por versão, para os jogadores (ver "Versões")
 ```
 
@@ -71,11 +81,11 @@ CHANGELOG.md                # mudanças por versão, para os jogadores (ver "Ver
    - Mudança que quebra algo já existente (save, dados, `id` estável): `!` depois do tipo e um rodapé `BREAKING CHANGE:` explicando.
    - Vale também para os commits nos branches de experimento.
 4. **Antes de decisões de arquitetura grandes** (por exemplo: física vs. colisão manual para centenas de inimigos), apresente as opções em poucas linhas e pergunte.
-5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` no mesmo passo, para o documento e o código não divergirem. **Mecânica nova que o jogador precisa entender ganha (ou atualiza) o seu artigo da wiki no mesmo passo.**
+5. **Se uma regra de design mudar durante o desenvolvimento**, atualize `docs/GDD.md` (ou o arquivo de `docs/` em que ela está) no mesmo passo, para o documento e o código não divergirem. **Mecânica nova que o jogador precisa entender ganha (ou atualiza) o seu artigo da wiki no mesmo passo.**
 6. **Efeitos e sons:** cada arma só é aprovada com os efeitos visuais (VFX) feitos. Os sons (SFX) entram quando eu fornecer os arquivos; até lá, deixe o ponto de disparo do som pronto no código. Sons precisam de limite de quantos tocam ao mesmo tempo.
-7. **Código, sprite ou animação:** por padrão, efeitos, projéteis e formas simples são feitos por código (regra e "teste do quadrado" em "Código, sprite ou animação" no GDD). Quando algo novo precisar de sprite ou animação para ser reconhecível, não improvise um desenho detalhado por código: avise, use um placeholder simples e deixe o ponto de troca pronto para quando o asset chegar do PixelLab.
+7. **Código, sprite ou animação:** por padrão, efeitos, projéteis e formas simples são feitos por código (regra e "teste do quadrado" em "Código, sprite ou animação" no GDD). Quando algo novo precisar de sprite ou animação para ser reconhecível, não improvise um desenho detalhado por código: avise, use um placeholder simples e deixe o ponto de troca pronto para quando o asset chegar.
 8. **Banco de ideias:** ideias do "Banco de ideias" do GDD não são implementadas sem pedido explícito, exceto as marcadas para o protótipo.
-9. **Mantenha o `CLAUDE.md` e o `docs/GDD.md` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte. As atualizações que vêm do planejamento chegam pela caixa `_inbox/`, na raiz do projeto, e são aplicadas com a skill `aplicar-docs` quando eu pedir `/aplicar-docs`.
+9. **Mantenha o `CLAUDE.md`, o `docs/GDD.md` e os outros arquivos de `docs/` em dia.** Ao notar que algo neles ficou desatualizado (arquivos, ambiente, números), corrija direto quando for fato verificável; quando for decisão de design, recomende a mudança e pergunte. As atualizações que vêm do planejamento chegam pela caixa `_inbox/`, na raiz do projeto, e são aplicadas com a skill `aplicar-docs` quando eu pedir `/aplicar-docs`.
 
 ## Versões (Semantic Versioning)
 
@@ -100,13 +110,13 @@ O jogo segue o **Semantic Versioning** (`MAIOR.MENOR.CORREÇÃO`), adaptado a um
 2. Inimigos que nascem fora da tela e perseguem o jogador; colisão e dano; morte do jogador
 3. Uma arma automática (a Lança)
 4. XP que cai dos inimigos, barra de XP, level up com escolha de 1 entre 3
-5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) seguindo "Transição de era" no GDD (portal com zona de proteção, prazo com colapso, onda temporal, calma na chegada), o Laser (feito; feixe de raio elétrico, escolhido entre três variações em branches `laser/*`) e o Zenith (feito; antes chamado de Ataque orbital; arma de área da Tecnologia, no lugar do Pulso EMP; variação maçarico, escolhida entre duas em branches `orbital/*`). Decidido para este passo:
+5. Funda (feito), troca de era por portal (Pedra -> Tecnologia, portal por tempo, sem chefe) seguindo "Transição de era" no GDD e em `docs/sistemas/transicao-de-era.md` (portal com zona de proteção, prazo com colapso, onda temporal, calma na chegada), o Laser (feito; feixe de raio elétrico, escolhido entre três variações em branches `laser/*`) e o Zenith (feito; antes chamado de Ataque orbital; arma de área da Tecnologia, no lugar do Pulso EMP; variação maçarico, escolhida entre duas em branches `orbital/*`). Decidido para este passo:
    - **Controle central da velocidade do jogo:** cada efeito (micro-pausa, câmera lenta da transição, pausa do level up) pede a velocidade que quer, e o jogo aplica a combinação dos pedidos ativos. Quando um termina, a velocidade volta para a dos que continuam ativos, nunca direto para 100%. Feito: `GameSpeed` (`scripts/game_speed.gd`, estático).
    - **Terceiro caminho de remoção de inimigos:** além de `kill()` (morte com XP) e `despawn()` (some na hora, sem efeito), um caminho que desfaz o inimigo em partículas **sem XP**, para a onda temporal. Feito: `EnemyManager.dissolve()`.
 6. Fusão (qual fusão da Lança vem primeiro está em "Perguntas em aberto" no GDD; até a decisão, o texto abaixo descreve a Lança de plasma): Lança + Laser no nível 6 viram a Lança de plasma e liberam um espaço, seguindo as "Regras de fusão" do GDD (carta de fusão no level up, que pode ser adiada; momento da fusão; 3 níveis próprios; visual misturando as eras). Guarde as receitas como (arma A, arma B, era em que a fusão acontece) → resultado, mesmo que no protótipo cada par tenha um único resultado: isso deixa pronta a ideia "fusão depende da era" do Banco de ideias.
 7. Tela de resultado e reiniciar
 
-Também no núcleo, quando a animação de estocada da Kaya chegar do PixelLab: o **ataque de assinatura** (ver "Arma de assinatura e ataque de assinatura" no GDD). Antes de implementar, proponha a estrutura de dados (por exemplo, o personagem define a arma de assinatura e o nome da animação de ataque).
+Também no núcleo, quando a animação de estocada da Kaya chegar: o **ataque de assinatura** (ver "Arma de assinatura e ataque de assinatura" no GDD). Antes de implementar, proponha a estrutura de dados (por exemplo, o personagem define a arma de assinatura e o nome da animação de ataque).
 
 8. Depois do núcleo validado: as outras armas, passivas e inimigos das duas eras, e os chefes abrindo o portal (ver "Escopo do MVP" no GDD)
 
@@ -117,32 +127,39 @@ Também no núcleo, quando a animação de estocada da Kaya chegar do PixelLab: 
 - O movimento do jogador é livre (8 direções pelo teclado); o sprite mostra a direção mais próxima entre as disponíveis.
 - O ordenamento de profundidade usa `y_sort_enabled`, para personagens mais abaixo na tela aparecerem na frente.
 - Resolução base de 960×540 (antes, 640×360) com escala inteira (`window/stretch/scale_mode = integer`, aspecto `expand`): a janela amplia os pixels 2x, 3x... e mostra mais mundo quando sobra espaço. A janela abre maximizada.
-  - **Decidido em dez/2026: a base é 960×540 e os personagens humanos, sprites de 80×80 com proporção adulta** (regras e tabela de tamanhos em "Escala e legibilidade" no GDD). A "Migração de escala" do GDD já foi aplicada (distâncias ligadas à tela e HUD ×1,5; distâncias e velocidades ligadas aos personagens ×1,25; inteiros de até 2 px ficam iguais). A Kaya de 80 já está no jogo; falta o lobo novo, e o raio do corpo dele é medido no sprite novo. Número novo que dependa do tamanho segue a mesma regra. Nunca acerte o tamanho de um sprite com escala no Godot: cada um é gerado no tamanho certo.
+  - **Decidido em dez/2026: a base é 960×540 e os personagens humanos, sprites de 80×80 no estilo compacto, com cabeça grande e corpo curto** (antes, proporção adulta; regras e tabela de tamanhos em "Escala e legibilidade" no GDD). A migração de escala (`docs/arte/migracao-de-escala.md`) já foi aplicada (distâncias ligadas à tela e HUD ×1,5; distâncias e velocidades ligadas aos personagens ×1,25; inteiros de até 2 px ficam iguais). A Kaya de 80 e o lobo de 56 já estão no jogo; o raio do corpo de um inimigo novo é medido no sprite dele. Número novo que dependa do tamanho segue a mesma regra. Nunca acerte o tamanho de um sprite com escala no Godot: cada um é gerado no tamanho certo.
 
-## Sprites (gerados no PixelLab)
+## Sprites (gerados com IA)
 
 - Pixel art: em Project Settings, `rendering/textures/canvas_textures/default_texture_filter = Nearest`. Use escala inteira na tela (2x, 3x...) para os pixels não deformarem. **Não** ative `rendering/2d/snap/snap_2d_transforms_to_pixel`: com a escala inteira ele arredonda as posições para o pixel do jogo (degraus de 2–3 px na tela), e o movimento em diagonal fica tremido/borrado.
-- Os arquivos vêm do export do PixelLab, cada personagem com um `metadata.json` que lista todas as poses e quadros. Leia o `metadata.json` em vez de supor nomes ou quantidades. Mantenha a estrutura de pastas do export como veio; não renomeie nem reorganize os arquivos.
+- **Duas origens:** os sprites novos dos personagens vêm do planejamento pela `_inbox/`, já recortados, em pastas `<animação>/<direção>/frame_NNN.png` e sem `metadata.json`; os antigos e o lobo vêm do export do PixelLab (abaixo). O processo está em `docs/arte/processo-de-sprites.md`. Nunca reduza as cores, espelhe direções novas nem corrija o desenho por código: aponte o problema.
+- **Export do PixelLab:** cada personagem com um `metadata.json` que lista todas as poses e quadros. Leia o `metadata.json` em vez de supor nomes ou quantidades. Mantenha a estrutura de pastas do export como veio; não renomeie nem reorganize os arquivos.
 - **Como o PixelLab organiza:** personagem → *states* (versões visuais, listadas em `"states"` no metadata) → rotações e animações de cada state.
   - A pasta `Base/` é o **state-base** do personagem. O código deve pegar o nome do state (`"folder"`) no metadata, não fixar "Base" no código.
   - As `rotations/` do state são poses estáticas de referência (uma por direção, no tamanho da tela do personagem: 80×80 na Kaya). As animações ficam em `animations/<Nome>/<direção>/frame_NNN.png`.
   - Os nomes das animações podem ser renomeados por mim no export (pasta e `metadata.json` juntos), como foi feito com `Idle`. O código lê os nomes do metadata e liga cada estado do jogo (parado, em movimento) a um nome de animação num único lugar.
   - Futuramente pode haver mais states (por exemplo, a Kaya com visual de outra era). Cada state terá o mesmo conjunto de animações; trocar de state é trocar de conjunto de animações.
-- **Kaya** (personagem jogável), em `assets/sprites/characters/Kaya/` (export de 17/12/2026, tela de 80×80, proporção adulta):
+- **Kaya** (personagem jogável), em `assets/sprites/characters/Kaya/` (export de 17/12/2026, tela de 80×80, proporção adulta, que será substituída pela compacta):
   - Parada (`Base/animations/Idle/`): respiração, 8 quadros por direção, 8 direções.
   - Correr (`Base/animations/Running/`): 8 quadros por direção, 8 direções. É a animação de movimento (`move_animation` em `data/characters/kaya.tres`); o export novo não tem `Walking`.
   - Reação ao puxão do portal (`Base/animations/Pull_resist/`): 9 quadros, só south-east (espelhada para o outro lado).
-  - Telas das animações: 112×112 em todas as direções.
-  - Ataque de assinatura (estocada com a lança): em produção no PixelLab (a estocada do export antigo, de 64, saiu junto com ele). Quando chegar, a habilidade Lança com a Kaya toca essa animação virada para a direção do ataque; até lá, a Lança continua com o efeito atual.
+  - Telas das animações: 112×112, menos a corrida em south-east (96×80) e north-east (98×80).
+  - **Estilo compacto (escolhido em dez/2026):** a Kaya nova está em `Kaya/TestCompact/` (`rotations/`, `run/`, `special/`), usada pelo visual de debug `data/debug/kaya_compact_visual.tres`. A corrida compacta de south-east e north-east também foi copiada para `Base/`, então o visual padrão está **misturado** (adulto nas outras direções) até a compacta ter todas as animações. Trocar o visual padrão é um passo à parte: só quando eu pedir.
+  - Ataque de assinatura (estocada com a lança): ainda não gerado no estilo compacto (a estocada do export antigo, de 64, saiu junto com ele). Quando chegar, a habilidade Lança com a Kaya toca essa animação virada para a direção do ataque; até lá, a Lança continua com o efeito atual.
   - O jogo não terá mecânica de correr (velocidade única, como em survivors). O movimento usa a corrida; deixe fácil trocar qual animação é usada para "em movimento".
 - **Lobo** (inimigo comum da Pedra), em `assets/sprites/enemies/Wolf/`:
   - Export de 17/12/2026, tela de 56×56 (proporções da escala nova, ao lado da Kaya de 80). Só correr (`Base/animations/Running/`): 8 direções, 8 quadros, telas de 76×76 (68×68 em north e south). O raio do corpo (`body_radius` 10 em `data/enemies/wolf.tres`) foi medido nesse sprite. Não ajuste a escala dele por código sem eu pedir.
   - Morte: o export novo não tem a animação `Death` (a do lobo antigo estava em validação), então o lobo usa a queda feita por código. Quando houver uma animação de morte, ligue em `death_animation` de `data/enemies/wolf.tres`.
   - Ataque ainda em produção no PixelLab (a primeira tentativa foi reprovada). Até chegar, vale a investida feita por código.
-- **Alinhamento:** as telas têm tamanhos diferentes entre rotações e animações (Kaya: 80 e 112; lobo: 56 e 68 a 76), e às vezes entre direções. Alinhe tudo por um ponto fixo nos pés: calcule um offset por animação e direção a partir da linha dos pés (o ponto mais baixo típico dos quadros), e não quadro a quadro, para preservar o balanço natural da passada.
-- Animações a **10–12 quadros por segundo** (as prévias do PixelLab rodam mais devagar).
+- **Alinhamento:** as telas têm tamanhos diferentes entre rotações e animações (Kaya: 80, 96 ou 98 nas corridas compactas, e 112; lobo: 56 e 68 a 76), e às vezes entre direções. Alinhe tudo por um ponto fixo nos pés: calcule um offset por animação e direção a partir da linha dos pés (o ponto mais baixo típico dos quadros), e não quadro a quadro, para preservar o balanço natural da passada.
+- Animações em loop a **10–12 quadros por segundo** (as prévias do PixelLab rodam mais devagar). Golpes têm um tempo próprio por quadro, em ms.
 - Direções nos arquivos: `south`, `south-east`, `east`, `north-east`, `north`, `north-west`, `west`, `south-west`. Talvez o jogo use só 4 diagonais no futuro; deixe o código preparado para trocar a quantidade de direções num lugar só.
 - Monte as animações com `AnimatedSprite2D` + `SpriteFrames`, uma animação por estado e direção (por exemplo `walk_south_east`).
+- **Arquivo de spritesheets (`art/spritesheets/<Personagem>/`):** cada animação aprovada tem a folha completa guardada em `<animação>_<direção>.png`, com um `.json` de mesmo nome ao lado (a receita: pasta dos quadros em `source`, colunas, linha do chão, loop, e `fps` ou `frame_ms` por quadro, com os nomes dos quadros quando existirem). O jogo não usa essas folhas: ele continua lendo os quadros soltos de `assets/`, que são o original. A folha é uma cópia, então **nunca edite a folha**: corrija o quadro solto e rode o script.
+  - **Quando eu aprovar uma animação nova ou corrigida**, antes do commit: crie a receita, se ainda não existir (basta `source`, `columns`, `loop`, `ground_row` e os tempos; o script preenche o resto), rode `--headless --path . -s res://art/pack_spritesheets.gd` e inclua as folhas no mesmo commit. O script refaz todas e só regrava as que mudaram.
+  - Se um tempo de quadro mudar no `.tres`, atualize a receita também (o script não lê os tempos do jogo).
+  - Se a pasta dos quadros mudar de lugar, atualize o `source`.
+  - As imagens brutas geradas por IA (fundo verde, testes, versões descartadas) não entram no repositório.
 
 ## Desempenho
 
