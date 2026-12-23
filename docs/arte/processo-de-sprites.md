@@ -10,9 +10,11 @@ Nano Banana, 16:9, folha de 4×2 células, sobre um molde de manequim compacto q
 
 ## 2. Corrida
 
-1. O Nano Banana desenha a pose de corrida a partir da vista parada da mesma direção.
-2. Mão ou arma fora do lugar se corrige marcando o ponto exato com uma cor, e não por texto.
-3. O PixelLab anima a partir dessa pose, numa tela de 112×112 com espaço em volta. Ele repete a pose que recebe, então a pose precisa estar certa antes.
+**Em revisão (22/12/2026):** os caminhos abaixo deram as corridas aprovadas, mas pedem ajustes demais por direção, e ainda sobram diferenças entre elas. A estratégia vai mudar antes das próximas animações (ver "Perguntas em aberto" no GDD). Não gerar mais corridas por eles sem o Diego pedir.
+
+- **Sudeste e nordeste:** o Nano Banana desenha a pose de corrida a partir da vista parada da mesma direção, e o PixelLab anima a partir dessa pose, numa tela de 112×112 com espaço em volta. Ele repete a pose que recebe, então ela precisa estar certa antes. Mão ou arma fora do lugar se corrige marcando o ponto exato com uma cor, e não por texto.
+- **Noroeste:** os quadros aprovados da nordeste, virados e em cinza, viram o molde da pose, com os braços, a lança e o tronco refeitos para o lado certo. O Nano Banana pinta os 8 quadros por cima. O espelho serve só de guia: a imagem final é sempre gerada.
+- **Quadro com a pose errada:** apagar só a parte errada na folha pronta e pedir ao Nano Banana para completar, com uma segunda imagem mostrando a pose. Só com texto, ele copia o quadro vizinho.
 
 A Kaya corre com as **duas mãos na lança**, baixa e apontada para a frente.
 
@@ -35,13 +37,16 @@ Contra a vista parada da mesma direção: altura, tamanho da cabeça, compriment
 
 Animação aprovada tem a folha completa em `art/spritesheets/` (regra no CLAUDE.md).
 
-## Situação da Kaya compacta (22/12/2026)
+## Situação da Kaya (22/12/2026)
+
+O estilo compacto é a única Kaya do jogo; a versão adulta saiu do repositório.
 
 | Animação | Situação |
 | --- | --- |
 | Parada, 8 direções | Pronta (uma pose por direção, sem respiração) |
-| Corrida sudeste e nordeste | Prontas |
-| Corrida nas outras direções | A gerar; noroeste e sudoeste primeiro |
+| Corrida sudeste, nordeste e noroeste | Aprovadas por enquanto; ainda há diferenças entre as direções |
+| Corrida nas outras direções | A gerar, depois de definir a nova estratégia; sudoeste primeiro |
 | Ataque especial, sudeste | Animação aprovada; falta a mecânica |
 | Ataque de assinatura (estocada) | A gerar |
+| Reação ao puxão do portal | A gerar no estilo compacto (a antiga era da Kaya adulta) |
 | Respiração | A gerar, por último. Feita por script foi reprovada |

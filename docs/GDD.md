@@ -168,7 +168,7 @@ O que o personagem segura e as habilidades da run são coisas separadas. Se as h
 Ideia de dez/2026: cada personagem tem um ataque especial próprio, com uma animação elaborada. **Só a animação da Kaya existe; a mecânica ainda não foi decidida, então nada além do teste de debug é implementado sem pedido explícito.**
 
 - **O da Kaya:** um giro completo arrastando a ponta da lança no chão, com preparação, giro, impacto, troca de pegada e pose final. São 35 quadros, cerca de 3,1 s, só virada para sudeste. Testado no jogo em 22/12/2026 e aprovado como animação; dá para suavizar com mais quadros depois.
-- **No teste:** a tecla E (só em debug, com o visual compacto da Kaya) pausa o jogo e toca o golpe uma vez, sem dano nem efeito.
+- **No teste:** a tecla E (só em debug) pausa o jogo e toca o golpe uma vez, sem dano nem efeito.
 - **Em aberto:** que habilidade o golpe gera, como ele é carregado ou disparado, e se durante ele o jogo pausa ou a Kaya pode se mover. Nas poses de pé plantado, movê-la faria os pés deslizarem.
 
 ### Kaya, a Caçadora (personagem do protótipo, nome provisório)
@@ -541,6 +541,7 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Monitores que não são múltiplos de 960×540 (1440p, ultrawide, 1600×900): limitar o mundo extra do `expand` com moldura decorativa? Oferecer no menu a opção "Preencher a tela" com filtro sharp bilinear?
 - [ ] Personagens em 80×80 ou maiores no futuro (a decisão atual é 80)
 - [ ] 8 direções ou só as 4 diagonais? Proposta: fechar as 4 diagonais da corrida da Kaya e testar no jogo antes de gerar as outras 4
+- [ ] Como gerar as animações dos personagens com consistência? O caminho usado nas corridas da Kaya (dez/2026) funciona, mas pede ajustes demais por direção, e ainda sobram diferenças entre elas. Definir outra estratégia antes de gerar as direções que faltam, a respiração e os outros personagens (ver [`docs/arte/processo-de-sprites.md`](arte/processo-de-sprites.md))
 - [ ] Ataque especial: que habilidade ele gera, como é disparado, e se o jogo pausa ou o personagem se move durante ele (ver "Ataque especial")
 - [x] Nome do Ataque orbital: **Zenith** (Zênite), decidido em dez/2026
 - [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Zenith, ver "Banco de ideias")? Decidir depois de jogar o Zenith sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
