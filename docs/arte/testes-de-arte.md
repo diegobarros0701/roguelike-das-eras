@@ -40,7 +40,7 @@ O teste passa se o personagem for o mesmo em todas as direções e quadros, se d
 | Redução de cores (paleta fixa, por grupo e por personagem) | Reprovada |
 | Respiração por script | Reprovada |
 | Corrida sudeste da Kaya: vídeo → guia cinza → Nano Banana | Aprovada na 5ª versão |
-| Corrida nordeste da Kaya: pose no Nano Banana, movimento no PixelLab | Aprovada; é o caminho das próximas direções |
+| Corrida nordeste da Kaya: pose no Nano Banana, movimento no PixelLab | Aprovada por enquanto; o caminho não será usado nas próximas direções, porque pede ajustes demais (ver o processo dos sprites) |
 | Nano Banana preenchendo os quadros entre duas poses de corrida | Preterido: repetiu a mesma perna em dois quadros |
 | Ataque especial da Kaya, 1ª versão (35 quadros, Nano Banana), no jogo | Aprovado: dá para gerar animações relativamente complexas. Substituído pela versão abaixo |
 | Ataque especial da Kaya, versão atual (42 quadros, boneco de palito e PixelLab), no jogo | Aprovado |
