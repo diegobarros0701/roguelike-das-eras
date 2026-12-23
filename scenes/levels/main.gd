@@ -21,6 +21,8 @@ const DEBUG_SPAWNING_KEY: Key = KEY_F1
 ## Debug: slower / faster game (GameSpeed.DEBUG_STEPS); the keypad keys too.
 const DEBUG_SLOWER_KEYS: Array[Key] = [KEY_MINUS, KEY_KP_SUBTRACT]
 const DEBUG_FASTER_KEYS: Array[Key] = [KEY_EQUAL, KEY_KP_ADD]
+## Debug: plays the special attack (animation test).
+const DEBUG_SPECIAL_KEY: Key = KEY_E
 ## Debug: pauses and resumes the game (GameSpeed pause "debug").
 const DEBUG_PAUSE_KEY: Key = KEY_P
 const DEBUG_PAUSE_ID: StringName = &"debug"
@@ -82,12 +84,13 @@ func _debug_commands() -> Array[DebugCommand]:
 				GameSettings.cycle_screen_shake),
 		DebugCommand.new(func() -> String: return tr("DEBUG_BASE_RESOLUTION").format(_base_size_args()),
 				func() -> void: DebugResolution.cycle(get_window())),
+		DebugCommand.new(func() -> String: return tr("DEBUG_SPECIAL_ATTACK"), _player.debug_play_special),
 		DebugCommand.new(func() -> String: return tr("DEBUG_NEXT_ERA"), _eras.advance),
 		DebugCommand.new(func() -> String: return tr("DEBUG_OPEN_PORTAL"), _eras.open_portal),
 		DebugCommand.new(func() -> String: return tr("DEBUG_SLOWER").format({"speed": GameSpeed.debug_scale()}),
-				func() -> void: _debug_step_speed(-1)),
+				DebugAlwaysKeys.step_speed.bind(-1)),
 		DebugCommand.new(func() -> String: return tr("DEBUG_FASTER").format({"speed": GameSpeed.debug_scale()}),
-				func() -> void: _debug_step_speed(1)),
+				DebugAlwaysKeys.step_speed.bind(1)),
 		DebugCommand.new(func() -> String: return tr("DEBUG_RESUME" if GameSpeed.is_paused_by(DEBUG_PAUSE_ID) else "DEBUG_PAUSE"),
 				DebugAlwaysKeys.toggle_pause),
 		DebugCommand.new(func() -> String: return tr("DEBUG_RESTART"), DebugAlwaysKeys.restart.bind(get_tree())),
@@ -101,11 +104,6 @@ func _base_size_args() -> Dictionary[String, int]:
 
 func _debug_toggle_spawning() -> void:
 	EnemySpawner.debug_disabled = not EnemySpawner.debug_disabled
-	Events.settings_changed.emit()
-
-
-func _debug_step_speed(direction: int) -> void:
-	GameSpeed.step_debug_scale(direction)
 	Events.settings_changed.emit()
 
 
@@ -132,8 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_eras.open_portal()
 		elif key == DEBUG_SPAWNING_KEY:
 			_debug_toggle_spawning()
-		elif key in DEBUG_SLOWER_KEYS or key in DEBUG_FASTER_KEYS:
-			_debug_step_speed(-1 if key in DEBUG_SLOWER_KEYS else 1)
+		elif key == DEBUG_SPECIAL_KEY:
+			_player.debug_play_special()
 
 
 ## Freezes the game for `duration` real seconds, then goes back to whatever
@@ -143,7 +141,8 @@ func _on_hit_stop(duration: float) -> void:
 
 
 ## Debug keys that work even while the game is paused: R restarts the run,
-## P pauses and resumes, Esc opens and closes the debug menu.
+## P pauses and resumes, Esc opens and closes the debug menu, - and + change
+## the speed (the special attack test plays with the game paused).
 class DebugAlwaysKeys extends Node:
 	var menu: DebugMenu
 
@@ -152,6 +151,10 @@ class DebugAlwaysKeys extends Node:
 			GameSpeed.unpause(DEBUG_PAUSE_ID)
 		else:
 			GameSpeed.pause(DEBUG_PAUSE_ID)
+
+	static func step_speed(direction: int) -> void:
+		GameSpeed.step_debug_scale(direction)
+		Events.settings_changed.emit()
 
 	static func restart(tree: SceneTree) -> void:
 		tree.reload_current_scene()
@@ -163,7 +166,11 @@ class DebugAlwaysKeys extends Node:
 		elif event.is_action_pressed(&"ui_cancel") and menu != null:
 			get_viewport().set_input_as_handled()
 			menu.toggle()
-		elif event is InputEventKey and event.is_pressed() and not event.is_echo() \
-				and (event as InputEventKey).physical_keycode == DEBUG_PAUSE_KEY:
-			get_viewport().set_input_as_handled()
-			toggle_pause()
+		elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+			var key: Key = (event as InputEventKey).physical_keycode
+			if key == DEBUG_PAUSE_KEY:
+				get_viewport().set_input_as_handled()
+				toggle_pause()
+			elif key in DEBUG_SLOWER_KEYS or key in DEBUG_FASTER_KEYS:
+				get_viewport().set_input_as_handled()
+				step_speed(-1 if key in DEBUG_SLOWER_KEYS else 1)
