@@ -5,6 +5,8 @@ extends CharacterBody2D
 ## (child nodes) and the passive levels, and computes the final attributes.
 
 const DEAD_COLOR: Color = Color(0.45, 0.45, 0.45)
+## Debug: name of the special attack test's pause request in GameSpeed.
+const SPECIAL_PAUSE_ID: StringName = &"special_attack"
 
 @export var data: CharacterData
 ## Look of the hurt reaction (flash, blinking, shake).
@@ -29,6 +31,12 @@ var god_mode: bool = false:
 		Events.player_god_mode_changed.emit(god_mode)
 
 var _sprite_set: PixelLabSpriteSet
+## Time of the walking bob (directions without a run loop).
+var _bob_time: float = 0.0
+## Debug: direction of the special attack being played (empty = none), and the
+## sprite color to give back when it ends.
+var _special_direction: StringName = &""
+var _color_before_special: Color = Color.WHITE
 var _facing: StringName = Directions.DEFAULT
 var _current_animation: StringName = &""
 var _invulnerable_time: float = 0.0
@@ -41,18 +49,21 @@ var _passive_levels: Dictionary[PassiveData, int] = {}
 var _in_transition: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _silhouette: PlayerSilhouette = $Silhouette
 @onready var _weapons: Node2D = $Weapons
 ## The EraDirector frames the forced pull into the portal with it.
 @onready var camera: CameraShake = $Camera2D
 
 
 func _ready() -> void:
-	_sprite_set = PixelLabSpriteSet.load_from_metadata(data.sprite_metadata_path, data.sprite_state_index)
-	_sprite.sprite_frames = _sprite_set.frames
+	# The walking bob moves the sprite by whole pixels inside physics ticks:
+	# interpolated, it would slide through half pixels.
+	_sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_sprite.animation_finished.connect(_end_special)
+	_load_sprites()
 	health = max_health()
 	# Deferred so listeners that become ready after the player also get it.
 	Events.player_health_changed.emit.call_deferred(health, max_health())
-	_play(data.idle_animation, data.idle_fps)
 	set_process(false)
 	Events.auto_aim_changed.emit.call_deferred(auto_aim, _signature_name_key())
 	if data.starting_weapon != null:
@@ -71,11 +82,75 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if input.is_zero_approx():
-		_play(data.idle_animation, data.idle_fps)
+		_play(data.idle_animation, data.visual.idle_fps)
 	else:
 		facing_direction = input.normalized()
 		_facing = Directions.from_vector(input)
-		_play(data.move_animation, data.move_fps)
+		_play(data.move_animation, data.visual.run_fps)
+	_update_bob(delta, not input.is_zero_approx())
+
+
+## Builds the animations of the character's visual and starts standing.
+func _load_sprites() -> void:
+	_sprite_set = PixelLabSpriteSet.from_stills(data.visual, data.idle_animation, data.move_animation,
+			data.pull_resist_animation)
+	_sprite.sprite_frames = _sprite_set.frames
+	_play(data.idle_animation, data.visual.idle_fps)
+
+
+## Debug: plays the character's special attack once, with the whole game paused and
+## only the player moving (animation only: no damage, cooldown or sound).
+## Ignored when the character has none, or when the game is already paused (which
+## includes a special attack still playing), or without control of the player.
+func debug_play_special() -> void:
+	if GameSpeed.is_paused() or not can_attack():
+		return
+	var direction: StringName = _sprite_set.nearest_direction(CharacterVisual.SPECIAL_ANIMATION, _facing)
+	if direction == &"":
+		return
+	_special_direction = direction
+	_update_bob(0.0, false)
+	# The hurt flash and blinking stop with the game: without this, the whole
+	# attack would play in the color of that instant.
+	_color_before_special = _sprite.modulate
+	_sprite.modulate = Color.WHITE
+	_sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+	# The silhouette copies the sprite's frame, so it has to keep running too.
+	_silhouette.process_mode = Node.PROCESS_MODE_ALWAYS
+	var anim_name: StringName = PixelLabSpriteSet.animation_name(CharacterVisual.SPECIAL_ANIMATION, direction)
+	_sprite.play(anim_name)
+	_sprite.offset = _sprite_set.offsets.get(anim_name, Vector2.ZERO)
+	GameSpeed.pause(SPECIAL_PAUSE_ID)
+
+
+## Back to the game, standing in the direction of the attack's last pose.
+func _end_special() -> void:
+	if _special_direction == &"":
+		return
+	_facing = _special_direction
+	facing_direction = Vector2.from_angle(deg_to_rad(Directions.ANGLES_DEGREES[_special_direction]))
+	_special_direction = &""
+	_sprite.process_mode = Node.PROCESS_MODE_INHERIT
+	_silhouette.process_mode = Node.PROCESS_MODE_INHERIT
+	_sprite.modulate = _color_before_special
+	_current_animation = &""
+	_play(data.idle_animation, data.visual.idle_fps)
+	GameSpeed.unpause(SPECIAL_PAUSE_ID)
+
+
+## In the directions without a run loop only (the still sprite is a one-frame
+## animation): while walking, the sprite steps up by whole pixels for the
+## first half of each step and back down for the second; standing, no bob.
+func _update_bob(delta: float, walking: bool) -> void:
+	var has_run_loop: bool = _sprite.sprite_frames.get_frame_count(_sprite.animation) > 1
+	if has_run_loop or not walking:
+		_bob_time = 0.0
+		_sprite.position.y = 0.0
+		return
+	_bob_time += delta
+	var step: float = maxf(data.visual.step_time, 0.01)
+	var up: bool = fmod(_bob_time, step) < step * 0.5
+	_sprite.position.y = -float(data.visual.bob_height) if up else 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -106,7 +181,8 @@ func current_frame_texture() -> Texture2D:
 
 
 ## Frames of the pull-resist animation facing `direction` as closely as the
-## export allows (mirrored when that is closer), or null when it doesn't exist.
+## visual allows (mirrored when that is closer), or the still pose facing it
+## when the animation doesn't exist.
 func pull_resist(direction: Vector2) -> Reaction:
 	var wanted: float = direction.angle()
 	var best: StringName = &""
@@ -128,15 +204,24 @@ func pull_resist(direction: Vector2) -> Reaction:
 				best = anim_name
 				best_mirrored = mirrored
 	if best == &"":
-		return null
+		return _still_reaction(direction)
 	var reaction: Reaction = Reaction.new()
 	for frame: int in _sprite_set.frames.get_frame_count(best):
 		reaction.textures.append(_sprite_set.frames.get_frame_texture(best, frame))
-	reaction.offset = _sprite.position + _sprite_set.offsets.get(best, Vector2.ZERO)
+	reaction.offset = _sprite_set.offsets.get(best, Vector2.ZERO)
 	reaction.mirrored = best_mirrored
 	reaction.fps = data.pull_resist_fps
 	reaction.start_frame = data.pull_resist_start_frame
 	reaction.loop_from = data.pull_resist_loop_from
+	return reaction
+
+
+## The still pose facing `direction`, never mirrored.
+func _still_reaction(direction: Vector2) -> Reaction:
+	var pose: StringName = _sprite_set.resolve(data.idle_animation, Directions.from_vector(direction))
+	var reaction: Reaction = Reaction.new()
+	reaction.textures.append(_sprite_set.frames.get_frame_texture(pose, 0))
+	reaction.offset = _sprite_set.offsets.get(pose, Vector2.ZERO)
 	return reaction
 
 
@@ -155,7 +240,7 @@ func reappear(at: Vector2) -> void:
 	_sprite.scale = Vector2.ONE
 	_sprite.visible = true
 	_weapons.show()
-	_play(data.idle_animation, data.idle_fps)
+	_play(data.idle_animation, data.visual.idle_fps)
 	_sprite.play()
 
 
@@ -334,7 +419,7 @@ func _process(delta: float) -> void:
 ## changes, keeps the current frame so the walk cycle doesn't restart.
 func _play(animation: StringName, fps: float) -> void:
 	var anim_name: StringName = _sprite_set.resolve(animation, _facing)
-	if _sprite.animation == anim_name and _sprite.is_playing():
+	if _sprite.animation == anim_name and _sprite.is_playing() and animation == _current_animation:
 		return
 
 	var keep_phase: bool = animation == _current_animation

@@ -28,20 +28,15 @@ extends Resource
 @export var starting_weapon: WeaponData
 
 @export_group("Sprites")
-## metadata.json of the character's PixelLab export.
-@export_file("*.json") var sprite_metadata_path: String = ""
-## Which state of the export to use (index in "states" of the metadata).
-@export var sprite_state_index: int = 0
-## PixelLab animation used while standing still.
+## Sprite folders and frame times of the character.
+@export var visual: CharacterVisual
+## Name of the animation used while standing still.
 @export var idle_animation: StringName = &"Idle"
-## PixelLab animation used while moving (e.g. "Walking" or "Running").
+## Name of the animation used while moving.
 @export var move_animation: StringName = &"Walking"
-## Frames per second of the idle animation.
-@export var idle_fps: float = 10.0
-## Frames per second of the move animation.
-@export var move_fps: float = 12.0
-## PixelLab animation of resisting the portal's thread (spear planted,
-## leaning back), played facing the portal while the thread holds them.
+## Name of the animation of resisting the portal's thread (spear planted,
+## leaning back), played facing the portal while the thread holds them. A
+## visual without it (no pull_resist_folder) is dragged in its still pose.
 @export var pull_resist_animation: StringName = &"Pull_resist"
 @export var pull_resist_fps: float = 12.0
 ## Frames played once at the start (from this one), then the loop from

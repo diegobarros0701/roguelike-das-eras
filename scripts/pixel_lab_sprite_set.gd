@@ -1,7 +1,8 @@
 class_name PixelLabSpriteSet
 extends RefCounted
-## Animations of one PixelLab character state, built from the export's
-## metadata.json and ready to use in an AnimatedSprite2D.
+## Animations of one character, ready to use in an AnimatedSprite2D: built from
+## a PixelLab export's metadata.json (enemies) or from the loose frames of a
+## CharacterVisual (playable characters).
 ##
 ## Each animation is named "<animation>_<direction>" in snake_case,
 ## e.g. "walking_south_east". Every animation is stored at 1 FPS; the real
@@ -45,6 +46,81 @@ static func load_from_metadata(metadata_path: String, state_index: int = 0) -> P
 
 	_cache[cache_key] = sprite_set
 	return sprite_set
+
+
+## A playable character, from the loose frames of its CharacterVisual.
+## `idle_animation` and `move_animation` play the visual's idle and run loops
+## in the directions that have them, and the still sprite in the others.
+## `pull_resist_animation` and the special attack are only added in the
+## directions that have them. Not cached (built on demand).
+static func from_stills(visual: CharacterVisual, idle_animation: StringName,
+		move_animation: StringName, pull_resist_animation: StringName) -> PixelLabSpriteSet:
+	var sprite_set: PixelLabSpriteSet = PixelLabSpriteSet.new()
+	sprite_set.frames.remove_animation(&"default")
+	for direction: StringName in Directions.ANGLES_DEGREES:
+		var still: String = "%s.png" % direction
+		if not ResourceLoader.exists(visual.stills_folder.path_join(still)):
+			continue
+		sprite_set._add_special(visual, direction)
+		var loop_folders: Dictionary[StringName, String] = {
+			idle_animation: visual.idle_folder,
+			move_animation: visual.run_folder,
+			pull_resist_animation: visual.pull_resist_folder,
+		}
+		for animation: StringName in loop_folders:
+			var loop_folder: String = loop_folders[animation]
+			var loop_dir: String = loop_folder.path_join(direction) if not loop_folder.is_empty() else ""
+			var loop_frames: Array = _png_files(loop_dir)
+			if loop_frames.is_empty():
+				if animation != pull_resist_animation:
+					sprite_set._add_animation(animation, direction, visual.stills_folder, [still])
+				continue
+			sprite_set._add_animation(animation, direction, loop_dir, loop_frames)
+			if animation == move_animation:
+				sprite_set._align_to_ground_row(animation_name(animation, direction), visual.run_ground_row)
+	return sprite_set
+
+
+## Adds the visual's special attack in `direction`, if it has one: plays once,
+## each frame with its own time (at 1 FPS, a frame's duration is in seconds).
+func _add_special(visual: CharacterVisual, direction: StringName) -> void:
+	if visual.special_folder.is_empty():
+		return
+	var folder: String = visual.special_folder.path_join(direction)
+	var files: Array = _png_files(folder)
+	if files.is_empty():
+		return
+	_add_animation(CharacterVisual.SPECIAL_ANIMATION, direction, folder, files)
+	var anim_name: StringName = animation_name(CharacterVisual.SPECIAL_ANIMATION, direction)
+	frames.set_animation_loop(anim_name, false)
+	var count: int = frames.get_frame_count(anim_name)
+	if visual.special_frame_ms.size() != count:
+		push_error("%s has %d frames but special_frame_ms has %d times" % [folder, count, visual.special_frame_ms.size()])
+	for frame: int in mini(count, visual.special_frame_ms.size()):
+		frames.set_frame(anim_name, frame, frames.get_frame_texture(anim_name, frame),
+				maxf(visual.special_frame_ms[frame] / 1000.0, 0.001))
+	_align_to_ground_row(anim_name, visual.special_ground_row)
+
+
+## Puts a fixed canvas row on the node origin, instead of the median of the
+## feet, which would sink the frames where the character is in the air.
+func _align_to_ground_row(anim_name: StringName, ground_row: int) -> void:
+	var width: int = frames.get_frame_texture(anim_name, 0).get_width()
+	offsets[anim_name] = Vector2(-floorf(width / 2.0), -(ground_row + 1))
+
+
+## PNG files in `folder`, sorted by name (empty if the folder doesn't exist).
+## Asks the ResourceLoader, not DirAccess: an exported game has only the
+## imported textures, and DirAccess wouldn't find the PNGs.
+static func _png_files(folder: String) -> Array:
+	var files: Array = []
+	if folder.is_empty():
+		return files
+	for file: String in ResourceLoader.list_directory(folder):
+		if file.get_extension() == "png":
+			files.append(file)
+	files.sort()
+	return files
 
 
 ## A stand-in for a character without sprites yet: one still frame with a
@@ -115,21 +191,26 @@ func resolve(animation: StringName, direction: StringName) -> StringName:
 ## direction closest in angle (for animations made with only 2 or 4 directions,
 ## such as deaths). Returns an empty name if the animation doesn't exist at all.
 func resolve_nearest(animation: StringName, direction: StringName) -> StringName:
-	var requested: StringName = animation_name(animation, direction)
-	if frames.has_animation(requested):
-		return requested
+	var nearest: StringName = nearest_direction(animation, direction)
+	return animation_name(animation, nearest) if nearest != &"" else &""
+
+
+## Exported direction of `animation` closest in angle to `direction`, or an
+## empty name if the animation doesn't exist at all.
+func nearest_direction(animation: StringName, direction: StringName) -> StringName:
+	if frames.has_animation(animation_name(animation, direction)):
+		return direction
 	var wanted_degrees: float = Directions.ANGLES_DEGREES[direction] if Directions.ANGLES_DEGREES.has(direction) else 90.0
 	var wanted: float = deg_to_rad(wanted_degrees)
 	var best: StringName = &""
 	var best_distance: float = INF
 	for candidate: StringName in Directions.ANGLES_DEGREES:
-		var anim_name: StringName = animation_name(animation, candidate)
-		if not frames.has_animation(anim_name):
+		if not frames.has_animation(animation_name(animation, candidate)):
 			continue
 		var distance: float = absf(angle_difference(wanted, deg_to_rad(Directions.ANGLES_DEGREES[candidate])))
 		if distance < best_distance:
 			best_distance = distance
-			best = anim_name
+			best = candidate
 	return best
 
 

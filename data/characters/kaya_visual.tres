@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterVisual" format=3 uid="uid://rdg8jtjl2wjn"]
+
+[ext_resource type="Script" uid="uid://06r6ro3h20pu" path="res://scripts/data/character_visual.gd" id="1_visual"]
+
+[resource]
+script = ExtResource("1_visual")
+stills_folder = "res://assets/sprites/characters/Kaya/rotations"
+run_folder = "res://assets/sprites/characters/Kaya/run"
+special_folder = "res://assets/sprites/characters/Kaya/special"
+special_frame_ms = PackedInt32Array(140, 80, 80, 70, 70, 80, 90, 320, 60, 50, 50, 60, 70, 80, 70, 50, 70, 70, 60, 60, 150, 70, 60, 60, 60, 60, 60, 60, 60, 60, 60, 70, 400, 100, 110)
