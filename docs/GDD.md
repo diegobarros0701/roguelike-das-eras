@@ -167,9 +167,9 @@ O que o personagem segura e as habilidades da run são coisas separadas. Se as h
 
 Ideia de dez/2026: cada personagem tem um ataque especial próprio, com uma animação elaborada. **Só a animação da Kaya existe; a mecânica ainda não foi decidida, então nada além do teste de debug é implementado sem pedido explícito.**
 
-- **O da Kaya:** um giro completo arrastando a ponta da lança no chão, com preparação, giro, impacto, troca de pegada e pose final. São 35 quadros, cerca de 3,1 s, só virada para sudeste. Testado no jogo em 22/12/2026 e aprovado como animação; dá para suavizar com mais quadros depois.
+- **O da Kaya:** ela recua a lança, gira agachada numa rasteira com a ponta riscando o chão, usa o impulso do giro para saltar e crava a lança na queda. São 42 quadros, 2,85 s, só virada para sudeste. Testado no jogo e aprovado como animação em 23/12/2026, no lugar da primeira versão (um giro em pé, arrastando a lança).
 - **No teste:** a tecla E (só em debug) pausa o jogo e toca o golpe uma vez, sem dano nem efeito.
-- **Em aberto:** que habilidade o golpe gera, como ele é carregado ou disparado, e se durante ele o jogo pausa ou a Kaya pode se mover. Nas poses de pé plantado, movê-la faria os pés deslizarem.
+- **Em aberto:** que habilidade o golpe gera, como ele é carregado ou disparado, e se durante ele o jogo pausa ou a Kaya pode se mover. Nas poses de pé plantado e na cravada, movê-la faria os pés e a lança deslizarem.
 
 ### Kaya, a Caçadora (personagem do protótipo, nome provisório)
 
@@ -393,7 +393,7 @@ Toda a arte e o áudio são feitos com IA, sem compra de assets nem contrataçã
 | --- | --- |
 | Personagem parado, nas 8 direções | Nano Banana, sobre um molde de manequim |
 | Corrida | Pose no Nano Banana, movimento no PixelLab |
-| Golpes complexos (ataque especial) | Nano Banana: folha de poses e depois os quadros do meio |
+| Golpes complexos (ataque especial) | Movimento num boneco de palito feito por código; arte no PixelLab, a partir do esqueleto do boneco |
 | Lobo (atual) | PixelLab |
 
 O passo a passo, o recorte e as conferências estão em [`docs/arte/processo-de-sprites.md`](arte/processo-de-sprites.md).
@@ -468,7 +468,7 @@ Regra prática: **o código cuida do movimento e do comportamento; o sprite cuid
 **Decisão:** arte em 2D, desenhada como pixel art. O caminho 3D (modelo animado e renderizado como pixel art) foi testado até o fim em dez/2026, com a Nova e a Kaya, e **não vira imagem final**: ao lado da pixel art desenhada, ficou muito destoante.
 
 - **O que ficou do 3D:** serve como guia de pose. Se as corridas das direções não combinarem entre si, um manequim 3D com o mesmo movimento em todas as direções pode ser o molde para gerar por cima.
-- **Quando reavaliar:** se o número de personagens e animações ficar inviável no 2D. Medida de referência: 8 personagens, 3 animações e 8 direções dão 192 folhas para gerar; com 4 diagonais, 96. O ataque especial da Kaya, sozinho, levou 11 folhas.
+- **Quando reavaliar:** se o número de personagens e animações ficar inviável no 2D. Medida de referência: 8 personagens, 3 animações e 8 direções dão 192 folhas para gerar; com 4 diagonais, 96. O ataque especial da Kaya, sozinho e numa direção só, levou 11 folhas na primeira versão e cerca de 325 gerações do PixelLab na atual (o plano dá 2.000 por mês).
 
 ### Áudio e Steam
 
@@ -541,10 +541,10 @@ Ideias aprovadas, mas sem compromisso de implementação: nenhuma entra no códi
 - [ ] Monitores que não são múltiplos de 960×540 (1440p, ultrawide, 1600×900): limitar o mundo extra do `expand` com moldura decorativa? Oferecer no menu a opção "Preencher a tela" com filtro sharp bilinear?
 - [ ] Personagens em 80×80 ou maiores no futuro (a decisão atual é 80)
 - [ ] 8 direções ou só as 4 diagonais? Proposta: fechar as 4 diagonais da corrida da Kaya e testar no jogo antes de gerar as outras 4
-- [ ] Como gerar as animações dos personagens com consistência? O caminho usado nas corridas da Kaya (dez/2026) funciona, mas pede ajustes demais por direção, e ainda sobram diferenças entre elas. Definir outra estratégia antes de gerar as direções que faltam, a respiração e os outros personagens (ver [`docs/arte/processo-de-sprites.md`](arte/processo-de-sprites.md))
+- [ ] Como gerar as animações dos personagens com consistência? O caminho usado nas corridas da Kaya (dez/2026) funciona, mas pede ajustes demais por direção, e ainda sobram diferenças entre elas. Definir outra estratégia antes de gerar as direções que faltam, a respiração e os outros personagens. O boneco de palito com o PixelLab deu certo no ataque especial; a corrida sudeste refeita no PixelLab foi reprovada em 23/12/2026 (ver [`docs/arte/processo-de-sprites.md`](arte/processo-de-sprites.md))
 - [ ] Ataque especial: que habilidade ele gera, como é disparado, e se o jogo pausa ou o personagem se move durante ele (ver "Ataque especial")
 - [x] Nome do Ataque orbital: **Zenith** (Zênite), decidido em dez/2026
 - [ ] Qual fusão da Lança na Tecnologia fazer primeiro: Lança de plasma (com o Laser) ou Lança do céu (com o Zenith, ver "Banco de ideias")? Decidir depois de jogar o Zenith sozinho. Pela regra de parceiros, a Lança tem um único parceiro na Tecnologia; o Laser ou o Orbital ficaria para outra arma da Pedra.
-- [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada.
+- [ ] Ataque de assinatura em movimento: a Kaya anda e estoca ao mesmo tempo, com o sprite virando para a direção do ataque. Validar no jogo se isso fica natural ou se ela deve parar por um instante durante a estocada. A primeira tentativa (23/12/2026, só sudeste) foi reprovada.
 - [ ] Itens de eras anteriores continuam podendo subir de nível depois da troca de era? (Hoje sim: sem isso, uma fusão Pedra + Tecnologia ficaria quase impossível. Confirmar ao testar a troca de era.)
 - [ ] Limites de partículas na tela: hoje o teto é 4000 (`MAX_PARTICLES`) e, acima de 1500 vivas (`SOFT_PARTICLE_LIMIT`), cada rajada nova sai pela metade, os dois em `scenes/vfx/pixel_effects.gd`. O teto veio com os efeitos da Funda e o corte com o retorno visual do combate (os dois em 14/12/2026), e nenhum dos dois foi medido antes de ser escolhido: o teto é uma trava de segurança, e o corte é visual, para a tela não encher. A única medição é de 15/12/2026, na base antiga de 640×360: 403 lobos desfeitos de uma vez bateram no teto de 4000, e o pior dos 30 quadros seguintes levou 6,7 ms (~150 FPS). Ela não basta, porque os lobos já tinham sumido e foi uma rajada só. Medir o FPS no jogo, com a horda cheia e um efeito grande na tela (o ataque especial da Kaya passa de 4000 partículas no teste fora do jogo), e então decidir se os limites sobem ou se os efeitos usam menos partículas.

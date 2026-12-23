@@ -28,7 +28,7 @@ O teste passa se o personagem for o mesmo em todas as direções e quadros, se d
 
 **Ataque do lobo, 1ª tentativa (14/12, PixelLab, Custom, direção north):** reprovada. O prompt pedia a boca aberta e as presas visíveis, e de costas a IA virou a cabeça para a câmera para mostrar a boca. A descrição foi reescrita (ver Lobo, "Ataque", em [prompts dos personagens](prompts-personagens.md)).
 
-## Testes de 18 a 22/12/2026
+## Testes de 18 a 23/12/2026
 
 | Teste | Resultado |
 | --- | --- |
@@ -42,4 +42,7 @@ O teste passa se o personagem for o mesmo em todas as direções e quadros, se d
 | Corrida sudeste da Kaya: vídeo → guia cinza → Nano Banana | Aprovada na 5ª versão |
 | Corrida nordeste da Kaya: pose no Nano Banana, movimento no PixelLab | Aprovada; é o caminho das próximas direções |
 | Nano Banana preenchendo os quadros entre duas poses de corrida | Preterido: repetiu a mesma perna em dois quadros |
-| Ataque especial da Kaya (35 quadros), no jogo | Aprovado: dá para gerar animações relativamente complexas |
+| Ataque especial da Kaya, 1ª versão (35 quadros, Nano Banana), no jogo | Aprovado: dá para gerar animações relativamente complexas. Substituído pela versão abaixo |
+| Ataque especial da Kaya, versão atual (42 quadros, boneco de palito e PixelLab), no jogo | Aprovado |
+| Corrida sudeste da Kaya refeita no PixelLab, no jogo | Reprovada |
+| Estocada da Kaya em movimento, sudeste (4 quadros no meio da corrida, PixelLab), no jogo | Reprovada |
