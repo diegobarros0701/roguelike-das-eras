@@ -7,4 +7,5 @@ script = ExtResource("1_visual")
 stills_folder = "res://assets/sprites/characters/Kaya/rotations"
 run_folder = "res://assets/sprites/characters/Kaya/run"
 special_folder = "res://assets/sprites/characters/Kaya/special"
-special_frame_ms = PackedInt32Array(140, 80, 80, 70, 70, 80, 90, 320, 60, 50, 50, 60, 70, 80, 70, 50, 70, 70, 60, 60, 150, 70, 60, 60, 60, 60, 60, 60, 60, 60, 60, 70, 400, 100, 110)
+special_frame_ms = PackedInt32Array(80, 50, 50, 50, 50, 50, 100, 60, 50, 50, 40, 40, 30, 30, 30, 30, 30, 40, 40, 40, 40, 40, 50, 60, 50, 50, 40, 50, 60, 80, 150, 50, 30, 110, 80, 520, 80, 70, 60, 60, 70, 110)
+special_ground_row = 115
