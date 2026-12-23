@@ -1,0 +1,10 @@
+{
+	"source": "res://assets/sprites/characters/Kaya/rotations",
+	"files": ["south.png", "south-east.png", "east.png", "north-east.png", "north.png", "north-west.png", "west.png", "south-west.png"],
+	"columns": 4,
+	"loop": false,
+	"ground_row": 78,
+	"rows": 2,
+	"frame_count": 8,
+	"cell": [80, 80]
+}

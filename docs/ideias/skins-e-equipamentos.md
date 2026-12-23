@@ -43,4 +43,4 @@ A máscara e a troca de roupa pelo Nano Banana são hipóteses. O sinal a favor:
 
 Se a máscara falhar, separar os materiais por cor e posição, com mais trabalho manual.
 
-**Material para esse dia:** as folhas completas em `art/spritesheets/` e as folhas de fundo verde do Nano Banana (fora do repositório), que servem de molde para as edições.
+**Material para esse dia:** as folhas completas em `art/<Personagem>/` e as folhas de fundo verde do Nano Banana (fora do repositório), que servem de molde para as edições.

@@ -35,7 +35,7 @@ Contra a vista parada da mesma direção: altura, tamanho da cabeça, compriment
 
 ## 6. Arquivo
 
-Animação aprovada tem a folha completa em `art/spritesheets/` (regra no CLAUDE.md).
+Cada animação aprovada e em uso tem uma pasta em `art/<Personagem>/`, com a folha, o GIF, a base da arte e a origem (regra no CLAUDE.md). O que sai de uso é apagado.
 
 ## Situação da Kaya (22/12/2026)
 

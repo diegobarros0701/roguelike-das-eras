@@ -65,9 +65,10 @@ docs/
   sistemas/                 # sistemas com muitos passos e valores (transicao-de-era.md)
   arte/                     # processo dos sprites, cores, prompts, testes e migração de escala
   ideias/                   # ideias do Banco de ideias que não cabem num parágrafo
-art/                        # arquivo de arte, fora do jogo (.gdignore)
+art/                        # arquivo de arte, fora do jogo (.gdignore): só o que está em uso
   pack_spritesheets.gd      # monta as folhas a partir dos quadros do jogo
-  spritesheets/Kaya/        # <animação>_<direção>.png + .json (receita)
+  desenhar_boneco.py        # redesenha o boneco de palito a partir do boneco.json
+  Kaya/<animação>_<direção>/  # folha + receita, GIF, base da arte e origem.md
 CHANGELOG.md                # mudanças por versão, para os jogadores (ver "Versões")
 ```
 
@@ -155,11 +156,17 @@ Também no núcleo, quando a animação de estocada da Kaya chegar: o **ataque d
 - Animações em loop a **10–12 quadros por segundo** (as prévias do PixelLab rodam mais devagar). Golpes têm um tempo próprio por quadro, em ms.
 - Direções nos arquivos: `south`, `south-east`, `east`, `north-east`, `north`, `north-west`, `west`, `south-west`. Talvez o jogo use só 4 diagonais no futuro; deixe o código preparado para trocar a quantidade de direções num lugar só.
 - Monte as animações com `AnimatedSprite2D` + `SpriteFrames`, uma animação por estado e direção (por exemplo `walk_south_east`).
-- **Arquivo de spritesheets (`art/spritesheets/<Personagem>/`):** cada animação aprovada tem a folha completa guardada em `<animação>_<direção>.png`, com um `.json` de mesmo nome ao lado (a receita: pasta dos quadros em `source`, colunas, linha do chão, loop, e `fps` ou `frame_ms` por quadro, com os nomes dos quadros quando existirem). O jogo não usa essas folhas: ele continua lendo os quadros soltos de `assets/`, que são o original. A folha é uma cópia, então **nunca edite a folha**: corrija o quadro solto e rode o script.
-  - **Quando eu aprovar uma animação nova ou corrigida**, antes do commit: crie a receita, se ainda não existir (basta `source`, `columns`, `loop`, `ground_row` e os tempos; o script preenche o resto), rode `--headless --path . -s res://art/pack_spritesheets.gd` e inclua as folhas no mesmo commit. O script refaz todas e só regrava as que mudaram.
-  - Se um tempo de quadro mudar no `.tres`, atualize a receita também (o script não lê os tempos do jogo).
+- **Arquivo de arte (`art/<Personagem>/<animação>_<direção>/`):** uma pasta por animação **aprovada e em uso no jogo**, com tudo o que a define:
+  - `spritesheet.png` e `spritesheet.json`: a folha completa e a receita (pasta dos quadros em `source`, colunas, linha do chão, loop, e `fps` ou `frame_ms` por quadro; `files` quando os quadros não se chamam `frame_*`). O jogo continua lendo os quadros soltos de `assets/`, que são o original. A folha é uma cópia, então **nunca edite a folha**: corrija o quadro solto e rode o script.
+  - `animacao.gif`: a animação na velocidade do jogo.
+  - A base de onde a arte saiu: `boneco.*` (boneco de palito), `molde.*` ou `pose_inicial.png`.
+  - `origem.md`: como foi feita, em poucas linhas.
+  - **Quando eu aprovar uma animação nova ou corrigida**, antes do commit: **substitua a pasta inteira** pela da entrega (nada da versão antiga fica), rode `--headless --path . -s res://art/pack_spritesheets.gd` e inclua a pasta no mesmo commit. O script refaz todas as folhas e só regrava as que mudaram.
+  - **Quando uma animação sair do jogo**, apague a pasta dela no mesmo commit. O histórico do Git guarda as versões antigas.
+  - Animação em teste não entra aqui. Se a folha mudar e a entrega não trouxer GIF, base ou `origem.md` novos, me avise, porque a pasta ficaria com material antigo.
+  - Se um tempo de quadro mudar no `.tres`, atualize a receita também (o script não lê os tempos do jogo) e me avise que o GIF ficou velho.
   - Se a pasta dos quadros mudar de lugar, atualize o `source`.
-  - As imagens brutas geradas por IA (fundo verde, testes, versões descartadas) não entram no repositório.
+  - Das imagens geradas por IA, só entram as bases em uso. Testes, folhas brutas e versões descartadas não entram no repositório.
 
 ## Desempenho
 

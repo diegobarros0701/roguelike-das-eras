@@ -1,8 +1,11 @@
 extends SceneTree
-## Builds the archive spritesheets in art/spritesheets/ from the loose frames
-## the game uses. Each sheet has a recipe next to it, a .json with the same
-## name: the script reads `source` and `columns`, and writes back `cell`,
-## `rows` and `frame_count`. Everything else in the recipe is left as it is.
+## Builds the archive spritesheets in art/ from the loose frames the game uses.
+## Each animation has a folder, art/<Character>/<animation>_<direction>/, with
+## the sheet and its recipe next to it, a .json with the same name: the script
+## reads `source`, `columns` and `files` (optional: the frames to use, in this
+## order, when they aren't called frame_NNN.png), and writes back `cell`, `rows`
+## and `frame_count`. Everything else in the recipe is left as it is. A .json
+## without `source` isn't a recipe (e.g. boneco.json) and is ignored.
 ##
 ## The frames are the original and the sheet is a copy: never edit the sheet,
 ## it is overwritten here.
@@ -10,7 +13,7 @@ extends SceneTree
 ## Usage: Godot --headless --path . -s res://art/pack_spritesheets.gd
 ## It rebuilds every sheet and says which ones changed. Exit code 1 on errors.
 
-const SHEETS_FOLDER: String = "res://art/spritesheets"
+const SHEETS_FOLDER: String = "res://art"
 const DEFAULT_COLUMNS: int = 8
 
 var _failed: bool = false
@@ -38,8 +41,16 @@ func _build(recipe_path: String) -> void:
 		_fail(recipe_path, "is not a valid JSON object")
 		return
 	var recipe: Dictionary = parsed
-	var source: String = str(recipe.get("source", ""))
-	var frames: Array[Image] = _load_frames(source)
+	if not recipe.has("source"):
+		return
+	var source: String = str(recipe["source"])
+	var files: PackedStringArray = _frame_files(source)
+	if recipe.has("files"):
+		files.clear()
+		var listed: Array = recipe["files"]
+		for file: Variant in listed:
+			files.append(str(file))
+	var frames: Array[Image] = _load_frames(source, files)
 	if frames.is_empty():
 		_fail(recipe_path, "has no frames in '%s'" % source)
 		return
@@ -70,14 +81,19 @@ func _build(recipe_path: String) -> void:
 	_save(recipe_path, recipe, sheet)
 
 
-## Every frame_NNN.png of the folder, in order. Read from the PNG itself, not
-## from the imported texture, so it works before the editor imports it.
-func _load_frames(folder: String) -> Array[Image]:
+## Every frame_NNN.png of the folder, in order.
+func _frame_files(folder: String) -> PackedStringArray:
 	var files: PackedStringArray = PackedStringArray()
 	for file: String in DirAccess.get_files_at(folder):
 		if file.begins_with("frame_") and file.get_extension() == "png":
 			files.append(file)
 	files.sort()
+	return files
+
+
+## Read from the PNGs themselves, not from the imported textures, so it works
+## before the editor imports them. Empty if any of them can't be read.
+func _load_frames(folder: String, files: PackedStringArray) -> Array[Image]:
 	var frames: Array[Image] = []
 	for file: String in files:
 		var image: Image = Image.new()
